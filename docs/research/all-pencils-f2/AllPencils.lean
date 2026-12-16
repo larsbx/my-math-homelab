@@ -1,8 +1,8 @@
 /-
 # All-pencils inequality over 𝔽₂ — formalization targets
 
-STATUS: statement skeleton, NOT YET TYPE-CHECKED. Written against Mathlib on Lean 4.37;
-expect small elaboration fixes. Every Tier A–C theorem is `sorry`. Not built by CI.
+STATUS: statement skeleton. Type-checks against Mathlib on Lean 4.37.0 (definitions and all
+statements elaborate; Tier D is fully proved; every other theorem is `sorry`). Not built by CI.
 
 Statement skeleton for the pure-mathematics core of the "Gowers-U4-F2 Frontier Map v1.0".
 Everything here is finite linear algebra over `ZMod 2` plus elementary arithmetic.
@@ -112,6 +112,25 @@ theorem prank_le_finrank_rowSpace (S : Submodule F₂ (Mat m n)) :
     prank S ≤ finrank F₂ (rowSpace S) := by
   sorry
 
+/-- Row/column change `A ↦ P A Q` as a linear map. -/
+def conj (P : Matrix (Fin m) (Fin m) F₂) (Q : Matrix (Fin n) (Fin n) F₂) :
+    Mat m n →ₗ[F₂] Mat m n where
+  toFun A := P * A * Q
+  map_add' A B := by rw [Matrix.mul_add, Matrix.add_mul]
+  map_smul' c A := by simp
+
+/-- `ρ` is invariant under invertible row/column change. -/
+theorem prank_map_conj (S : Submodule F₂ (Mat m n))
+    {P : Matrix (Fin m) (Fin m) F₂} {Q : Matrix (Fin n) (Fin n) F₂}
+    (hP : IsUnit P) (hQ : IsUnit Q) : prank (S.map (conj P Q)) = prank S := by
+  sorry
+
+/-- `B` is invariant under invertible row/column change. -/
+theorem bias_map_conj (S : Submodule F₂ (Mat m n))
+    {P : Matrix (Fin m) (Fin m) F₂} {Q : Matrix (Fin n) (Fin n) F₂}
+    (hP : IsUnit P) (hQ : IsUnit Q) : bias (S.map (conj P Q)) = bias S := by
+  sorry
+
 /-! ## Tier A — rank-one (Segre) geometry -/
 
 section AnyField
@@ -202,6 +221,7 @@ theorem bias_eq_pow_prank_iff (S : Submodule F₂ (Mat m n)) (hd : finrank F₂ 
         S = Submodule.span F₂ (Set.range fun i => vecMulVec (u i) (v i)) := by
   sorry
 
+open Classical in
 /-- Optional: the probabilistic reading of the bias. -/
 theorem bias_eq_card_zeros (S : Submodule F₂ (Mat m n)) :
     bias S =
