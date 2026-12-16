@@ -11,7 +11,7 @@ over `S` and `rho(S)` the pencil partition rank, the target theorem is
 | File | Content | Status |
 | --- | --- | --- |
 | `EXTRACTIONS.md` | 26 statements in five tiers, proof routes, suggested order, exclusions | prose; proofs are in the frontier-map notes |
-| `AllPencils.lean` | definitions and theorem statements | **not yet type-checked**; Tier A-C are `sorry` |
+| `AllPencils.lean` | definitions and theorem statements | type-checks on Lean 4.37.0 + Mathlib; bookkeeping lemmas proved, the other 23 theorems are `sorry` |
 | `checks/check_n4.py` | independent n = 4 check of the inequality and the diagonal calibration | runs standalone (`python3 check_n4.py 4 2500`) |
 | `checks/check_misc.py` | exponent bound, equality cases at n = 4, tensor-relation rank bound | run from `checks/` |
 
