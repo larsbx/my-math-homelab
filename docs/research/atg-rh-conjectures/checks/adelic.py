@@ -47,20 +47,30 @@ def lambda_height(c: Sequence[Fraction], W: float, lam: float) -> float:
 
 
 def power_mean_log(a: Sequence[float], beta: float) -> float:
-    """M_β(a) = (1/β)·log mean_i e^{β a_i}: log of the β-power mean of e^{a_i}."""
+    """M_β(a) = (1/β)·log mean_i e^{β a_i}: log of the β-power mean of e^{a_i}; M_∞ = max."""
     m = max(a)
+    if math.isinf(beta):
+        return m
     return m + math.log(sum(math.exp(beta * (x - m)) for x in a) / len(a)) / beta
+
+
+def _beta(v, W: float, lam: float) -> float:
+    """Inverse temperature λ / w_v; a zero-width placement (W = 0) is β = ∞ at finite v."""
+    w = _w(v, W, lam)
+    return math.inf if w == 0 else lam / w
 
 
 def lambda_height_closed(c: Sequence[Fraction], W: float, lam: float) -> float:
     """½·log r + Σ_v M_{β_v}(log|c|_v),  β_v = λ / w_v.
 
-    Each M_β is nondecreasing in β (power-mean inequality) and β_v increases with λ,
-    from mean (λ → 0; the means cancel by the product formula) to max at finite places
-    and to the quadratic mean at infinity (β → 2).
+    Each M_β is nondecreasing in β (power-mean inequality) and β_v increases with λ. For
+    W(S) > 0 it runs from the mean (λ → 0; the means cancel by the product formula) to the
+    max at finite places and to the quadratic mean at infinity (β → 2). For W(S) = 0,
+    β_v = ∞ at finite places and 2 at infinity for every λ, so the λ-height is constant
+    and equals euclidean_height.
     """
     return 0.5 * math.log(len(c)) + sum(
-        power_mean_log([heights.log_abs(Fraction(x), v) for x in c], lam / _w(v, W, lam)) for v in _places(c))
+        power_mean_log([heights.log_abs(Fraction(x), v) for x in c], _beta(v, W, lam)) for v in _places(c))
 
 
 def euclidean_height(c: Sequence[Fraction]) -> float:

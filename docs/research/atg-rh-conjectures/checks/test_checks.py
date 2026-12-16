@@ -303,3 +303,11 @@ def test_zero_temperature_limit_is_the_adelic_log_polytope():
         mono = [heights.monomial(s, u) for s in S]
         gap = adelic.euclidean_height(mono) - heights.adelic_support(S, u)
         assert -1e-9 <= gap <= 0.5 * math.log(len(S)) + 1e-9
+
+
+def test_zero_width_placement_closed_form_and_constant_height():
+    # Codex review on PR #24: W(S) = 0 (coincident points) — soft_0 = max, β_v = ∞ at finite v
+    c = [F(1), F(2)]
+    for lam in (1e-6, 1.0, 100.0):
+        assert adelic.lambda_height_closed(c, 0.0, lam) == pytest.approx(adelic.lambda_height(c, 0.0, lam))
+        assert adelic.lambda_height(c, 0.0, lam) == pytest.approx(adelic.euclidean_height(c))
