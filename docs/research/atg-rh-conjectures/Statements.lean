@@ -55,12 +55,25 @@ def IntrinsicVolumeBound (d : ℕ) (cost : Finset (EuclideanSpace ℝ (Fin d)) �
   ∀ S : Finset (EuclideanSpace ℝ (Fin d)), ∀ ε > 0, ∃ q₀ : ℕ, ∀ q ≥ q₀,
     (1 - ε) * V₁ (convexHull ℝ (S : Set _)) * Real.logb 2 q ≤ cost S q
 
-/-! ## C3 — the adelic sum of local widths is a height -/
+/-! ## C3 — the adelic log polytope
 
-/-- C3: `Σ_v W_v(S) = h(S) + O(1)` for local widths `W` and a height `h`. -/
-def AdelicWidthIsHeight {Pt Place : Type} (places : Pt → Finset Place)
-    (W : Place → Pt → ℝ) (h : Pt → ℝ) : Prop :=
-  ∃ C : ℝ, ∀ S, |(∑ v ∈ places S, W v S) - h S| ≤ C
+The literal form `Σ_v W_v = h + O(1)` is false (factor 2 on `P¹`; see CONJECTURES.md).
+What holds is that the support function of `Π(S) = Σ_v conv L_v(S)` is the height of
+monomial images. Stated over abstract places, with `logAbs v x = log|x|_v`. -/
+
+/-- C3 item 1: `Σ_v max_i Σ_j u_j·log|s_ij|_v = h(S^u)` for every integer direction `u`,
+where `monoHeight u` is the Weil height of `[s_0^u : … : s_m^u]`. -/
+def SupportIsMonomialHeight {Pt Place : Type} {m d : ℕ} (places : Finset Place)
+    (logAbs : Place → Pt → ℝ) (S : Fin (m + 1) → Fin d → Pt)
+    (monoHeight : (Fin d → ℤ) → ℝ) : Prop :=
+  ∀ u : Fin d → ℤ,
+    (∑ v ∈ places, Finset.univ.sup' Finset.univ_nonempty
+        (fun i => ∑ j, (u j : ℝ) * logAbs v (S i j))) = monoHeight u
+
+/-- C3 (revised): local ATG cost is the local log-width times `log₂ q`, asymptotically. -/
+def LocalCostIsLogWidth {Place Config : Type} (cost : Place → Config → ℕ → ℝ)
+    (W : Place → Config → ℝ) : Prop :=
+  ∀ v S, ∀ ε > 0, ∃ q₀ : ℕ, ∀ q ≥ q₀, |cost v S q - W v S * Real.logb 2 q| ≤ ε * Real.logb 2 q
 
 /-! ## C4 — effective abc with exp(O(1/ε)) constant -/
 
