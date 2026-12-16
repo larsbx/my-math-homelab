@@ -144,13 +144,16 @@ Hence, with `M_β(a) = β^{−1}·log mean_i e^{β a_i}`,
 
 > `h_λ(c) := λ^{−1}·Σ_v n_v (P_v(T_c) − H(T_c)) = ½·log r + Σ_v n_v·M_{β_v}(L_v(c))`,
 
-and it has three properties:
+and it has three properties when `W(S) > 0`:
 1. It is nondecreasing in `λ`, by the power-mean inequality.
 2. As `λ → 0` it tends to `½·log r`: the means cancel by the product formula, so the
    product inequality holds with margin `½·log r`.
 3. As `λ → ∞` it tends to the height with the Euclidean norm at infinity. For
    `c = S^u` this is `h_Π(S)(u)` up to an error in `[0, ½·log r]`, which comes only from
    the archimedean place.
+
+When `W(S) = 0` (all points coincide), `soft_0 = max` makes `β_v = ∞` at finite places
+and `β_∞ = 2` for every `λ`, so `h_λ(c)` is constant and equals that Euclidean height.
 
 So **`Π(S)` is the zero-temperature limit of the ATG adelic functionals on weighted GHZ
 tensors**, and the geometry `W(S)` sets the temperature.
