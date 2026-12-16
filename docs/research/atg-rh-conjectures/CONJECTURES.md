@@ -45,15 +45,61 @@ Notation: `S ⊂ ℝ^d` finite, `q` the index alphabet size, `V₁` the first in
 
 ## C3 — the adelic sum of local widths is a height
 
-> For `S ⊂ K^n`: `Σ_v W_v(S) = h(S) + O_K(1)`, with `W_∞` the C2 width and `W_p` the
-> width of the valuation (Newton) hull at `p`.
+### Definition of `W_v`
 
-- **Why:** R4 applies R3 place by place; the product formula makes any sum of local
-  `log`-sizes a projective invariant, i.e. a height. abc and Vojta are height inequalities.
-- **Consequence if true:** Vojta's conjecture reduces to ATG plus a hull-comparison
-  lemma; if false, ATG's abc uses something special to `P¹`.
-- **Harness:** `checks/heights.py` implements the right-hand side (Weil height as a sum of
-  local terms) and tests projective invariance. **Missing:** a definition of `W_p`.
+Let `S = (s_0, …, s_m)` with `s_i ∈ (K^*)^d`. At each place `v` take the **log image**
+`L_v(s) = (log|s_1|_v, …, log|s_d|_v) ∈ ℝ^d` and set
+
+> `W_v(S) := V₁(conv L_v(S))`,  `Π(S) := Σ_v n_v · conv L_v(S)`  (Minkowski sum).
+
+The definition is the same at every place: the C2 width of a point set in `ℝ^d`. At `p`
+the log image is `−v_p(·)·log p`, so `conv L_p(S)` is the valuation (Newton) hull. Only
+finitely many places contribute: at `p` where every coordinate is a unit, `L_p(S) = {0}`.
+`Π(S)` is the **adelic log polytope**.
+
+### What the definition gives (proved; tested in `checks/test_checks.py`)
+
+Write `S^u = [s_0^u : … : s_m^u]` for `u ∈ ℤ^d`, with `s^u = ∏_j s_j^{u_j}`. Over `ℚ`
+(`n_v = 1`; over `K` multiply by `[K:ℚ]`):
+
+1. **Support function = height.** `h_{Π(S)}(u) = h(S^u)` for `u ∈ ℤ^d`.
+   *Proof:* `h_Π(u) = Σ_v max_i ⟨u, L_v(s_i)⟩ = Σ_v max_i log|s_i^u|_v`, the Weil height.
+2. **Torus invariance.** `Π(λS) = Π(S)` for `λ ∈ (K^*)^d`: each local hull translates by
+   `L_v(λ)`, and `Σ_v L_v(λ) = 0` is the product formula. Also `0 ∈ Π(S)`.
+3. **Adelic width (Theorem B).** `Σ_v W_v(S) = V₁(Π(S))`, by Minkowski additivity of `V₁`;
+   in the plane `= ½∫_0^π H(u_θ) dθ` (Cauchy), with `H(u) = h_Π(u) + h_Π(−u)` positively
+   homogeneous and `H(u) = h(S^u) + h(S^{−u})` at `u ∈ ℤ^d`: the adelic width is the
+   mean two-sided monomial height.
+4. **Theorem A (`d = 1`).** `Σ_v W_v(S) = h(S) + h(S^{−1})`, hence
+   `(1 + 1/m)·h(S) ≤ Σ_v W_v(S) ≤ (m + 1)·h(S)`. The upper end is reached asymptotically
+   by `[1 : a : b]`, `a < b` coprime and close; for `m = 1` it is exactly `2h`.
+
+### Consequence: the original statement was wrong
+
+The literal form `Σ_v W_v = h + O(1)` is **false**: it is off by the factor 2 on `P¹`,
+and for `m ≥ 2` the ratio is not even constant. What holds is item 1, exactly and with
+no `O(1)`: the adelic log polytope's support function *is* the height of monomial images.
+So the conjectural content of C3 is entirely in the cost, not the width:
+
+> **C3 (revised).** The ATG cost of `S` at `v` satisfies `cost_v(S, q) ~ W_v(S)·log₂ q`,
+> so the adelic ATG cost is `V₁(Π(S))·log₂ q = ½∫ (h(S^u) + h(S^{−u})) du · log₂ q`.
+
+Doing this at each place is C2 applied to log images. The non-archimedean ATG cost is
+defined only in the adelic comparison preprint, which has not been read here.
+
+### abc in this language
+
+For coprime positive `a + b = c` with `a < b`, and `S = (a, b, c)` with `d = 1`:
+`W_∞ = log(c/a)`, `Σ_p W_p = log(abc)`, and the primes with `W_p > 0` have
+`Σ log p = log rad(abc)`. abc says `log c ≤ (1 + ε)·(that support) + O_ε(1)`: the
+largest height of an additive triple is controlled by where `Π` is spread, not by how
+far. This is the form to compare against the ATG abc proof.
+
+- **Consequence for Vojta:** Vojta needs heights of points on varieties, and item 1
+  realises those as support functions of one polytope. A Vojta-type inequality becomes a
+  lower bound on `Π` restricted to the image of the variety under `L`. This is untested.
+- **Harness:** `checks/heights.py`: `W`, `adelic_width`, `adelic_support`, `support`;
+  `d ≤ 2` exact, `d = 3` by quadrature.
 
 ## C4 — effective abc with `log K(ε) = O(1/ε)`
 

@@ -145,3 +145,90 @@ def test_audit_rejects_lean_errors_and_missing_theorems():
 def test_audit_requires_expected_names():
     with pytest.raises(ValueError):
         audit.audit(CLEAN, [])
+
+
+# ---- C3: adelic log-widths W_v ----------------------------------------------------------
+def _rand_point(rng, m, d=1):
+    return [tuple(F(rng.choice([-1, 1]) * rng.randint(1, 60), rng.randint(1, 40)) for _ in range(d))
+            for _ in range(m + 1)]
+
+
+def test_W_is_the_same_hull_width_at_every_place():
+    S = [(F(1),), (F(12),), (F(1, 18),)]
+    assert heights.W(S, "inf") == pytest.approx(math.log(12 * 18))
+    assert heights.W(S, 2) == pytest.approx(3 * math.log(2))   # log|·|_2 ∈ {0, -2log2, log2}
+    assert heights.W(S, 3) == pytest.approx(3 * math.log(3))   # log|·|_3 ∈ {0, -log3, 2log3}
+    assert heights.W(S, 5) == 0
+
+
+def test_W_is_torus_invariant_at_each_place():
+    rng = random.Random(3)
+    for _ in range(10):
+        S = _rand_point(rng, 3, d=2)
+        lam = (F(rng.randint(1, 50), rng.randint(1, 50)), F(-rng.randint(1, 50), rng.randint(1, 50)))
+        T = heights.scale(S, lam)
+        for v in ["inf", *heights.places_of(S + T)]:
+            assert heights.W(T, v) == pytest.approx(heights.W(S, v), abs=1e-3)
+
+
+def test_theorem_A_adelic_width_is_h_plus_h_inverse():
+    rng = random.Random(4)
+    for m in (1, 2, 4):
+        for _ in range(10):
+            S = _rand_point(rng, m)
+            P = [s[0] for s in S]
+            assert heights.adelic_width(S) == pytest.approx(heights.height(P) + heights.height(heights.inverse(P)))
+
+
+def test_P1_adelic_width_is_exactly_twice_the_height():
+    for a in (F(7), F(3, 8), F(-10, 9)):
+        assert heights.adelic_width([(F(1),), (a,)]) == pytest.approx(2 * heights.height([F(1), a]))
+
+
+def test_literal_C3_fails_for_m_ge_2():
+    # [1 : a : b], a < b coprime: adelic width = log b + log ab ≈ 3h, not h + O(1).
+    for k in (10, 20, 40):
+        a, b = F(2 ** k + 1), F(2 ** k + 3)
+        P = [F(1), a, b]
+        ratio = heights.adelic_width([(x,) for x in P]) / heights.height(P)
+        assert ratio > 2.9
+
+
+def test_abc_triple_widths_and_radical():
+    a, b, c = 3, 125, 128
+    S = [(F(a),), (F(b),), (F(c),)]
+    finite = sum(heights.W(S, p) for p in heights.places_of(S))
+    assert finite == pytest.approx(math.log(a * b * c))
+    assert heights.support(S) == pytest.approx(math.log(30))  # log rad(abc)
+
+
+def test_theorem_B_planar_width_is_mean_of_monomial_heights():
+    rng = random.Random(5)
+    S = _rand_point(rng, 3, d=2)
+    # V1 = (π/2)·mean width; the width along u summed over places is linear in u
+    lhs = heights.adelic_width(S)
+    us = geometry.directions(2, 4000)
+    rhs = math.pi / 2 * sum(heights.adelic_directional_width(S, u) for u in us) / len(us)
+    assert lhs == pytest.approx(rhs, rel=2e-3)
+    for u in [(1, 0), (0, 1), (1, 1), (2, -3)]:
+        mono = [heights.monomial(s, u) for s in S]
+        assert heights.adelic_directional_width(S, u) == pytest.approx(
+            heights.height(mono) + heights.height(heights.inverse(mono)))
+
+
+def test_adelic_polytope_support_is_monomial_height():
+    rng = random.Random(6)
+    for _ in range(5):
+        S = _rand_point(rng, 3, d=2)
+        for u in [(1, 0), (0, 1), (1, 1), (2, -3), (-1, 4)]:
+            assert heights.adelic_support(S, u) == pytest.approx(
+                heights.height([heights.monomial(s, u) for s in S]))
+
+
+def test_adelic_polytope_contains_origin_and_is_torus_invariant():
+    rng = random.Random(7)
+    S = _rand_point(rng, 3, d=2)
+    T = heights.scale(S, (F(9, 4), F(-5, 7)))
+    for u in geometry.directions(2, 50):
+        assert heights.adelic_support(S, u) >= -1e-12            # 0 ∈ Π(S)
+        assert heights.adelic_support(T, u) == pytest.approx(heights.adelic_support(S, u))
