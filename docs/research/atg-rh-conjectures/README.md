@@ -18,7 +18,7 @@ reports or is about where their methods lead.
 | `AxiomAudit.lean` | `#print axioms` template for the RH archive (C1's first question) | identifiers to fill in |
 | `checks/geometry.py` | C2: `V₁` via mean width, the paper's Gaussian `W`, extracted cost oracle `ghz_value` | tested; C2 settled except its equality clause |
 | `checks/heights.py` | C3: Weil height, adelic log-widths `W_v`, adelic log polytope `Π(S)` | tested |
-| `checks/adelic.py` | C3: extracted local functionals `P_v` on weighted GHZ tensors, `λ`-height and its closed form | tested, including the preprint's example |
+| `checks/adelic.py` | C3: extracted local functionals `P_v`; `λ`-height on weighted GHZ tensors, all matrices (local Smith/SVD) and `⊗/⊕` trees | tested, including the preprint's example |
 | `checks/abc_quality.py` | C4: empirical `K(ε)` and slope against `1/ε` | `python3 abc_quality.py 5000` (~15 s) |
 | `checks/zeta_frontier.py` | C5: Gonek ratio, Chebyshev bias | `python3 zeta_frontier.py 1000000` (<1 s) |
 | `checks/axiom_audit.py` | C1: parse `#print axioms`; fail on Lean errors, missing theorems, non-standard axioms | tested on fixtures |
@@ -27,7 +27,7 @@ reports or is about where their methods lead.
 Checks are stdlib-only Python. Next steps, in order of cost:
 1. Run the axiom audit (C1).
 2. Find a primary source for the reported ERH and abc claims, if one exists.
-3. Extend the `λ`-height closed form beyond weighted GHZ tensors (the open part of C3).
+3. Determine `P_v` on the W-tensor / little Coppersmith–Winograd tensor (the narrowed open part of C3).
 
 ## Sources
 

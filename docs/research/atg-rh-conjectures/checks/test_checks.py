@@ -311,3 +311,103 @@ def test_zero_width_placement_closed_form_and_constant_height():
     for lam in (1e-6, 1.0, 100.0):
         assert adelic.lambda_height_closed(c, 0.0, lam) == pytest.approx(adelic.lambda_height(c, 0.0, lam))
         assert adelic.lambda_height(c, 0.0, lam) == pytest.approx(adelic.euclidean_height(c))
+
+
+# ---- C3 open part: beyond weighted GHZ tensors --------------------------------------------
+def _rand_matrix(rng, m, n, rank=None):
+    def q():
+        return F(rng.choice([-1, 1]) * rng.randint(0, 12), rng.choice([1, 1, 2, 3, 5]))
+    if rank is None:
+        return [[q() for _ in range(n)] for _ in range(m)]
+    A = [[q() for _ in range(rank)] for _ in range(m)]
+    B = [[q() for _ in range(n)] for _ in range(rank)]
+    return [[sum(A[i][k] * B[k][j] for k in range(rank)) for j in range(n)] for i in range(m)]
+
+
+def test_diagonal_matrix_is_the_weighted_wire():
+    c = [F(3), F(-1, 4), F(10)]
+    M = [[c[i] if i == j else F(0) for j in range(3)] for i in range(3)]
+    for lam in (0.1, 1.0, 10.0):
+        assert adelic.matrix_lambda_height(M, 1.0, lam) == pytest.approx(adelic.lambda_height(c, 1.0, lam))
+
+
+def test_local_singular_values_hadamard():
+    M = [[F(1), F(1)], [F(1), F(-1)]]
+    assert adelic.local_log_singular_values(M, 2) == pytest.approx([0.0, -math.log(2)])  # Smith: 1, 2
+    assert adelic.local_log_singular_values(M, "inf") == pytest.approx([0.5 * math.log(2)] * 2)
+    assert 2 in adelic.matrix_places(M)                                                # entries are units at 2
+
+
+def test_matrix_values_are_invariant_under_signed_permutations():
+    rng = random.Random(11)
+    M = _rand_matrix(rng, 3, 3)
+    PM = [[-M[2][j] for j in range(3)], M[0], M[1]]
+    for lam in (0.3, 3.0):
+        assert adelic.matrix_lambda_height(PM, 1.0, lam) == pytest.approx(adelic.matrix_lambda_height(M, 1.0, lam))
+
+
+def test_local_comparison_bound_item_3():
+    # P_v(M) ≤ H(M) + λ·log F_v(M) at every place (Euclidean F at ∞, max norm at p)
+    rng = random.Random(12)
+    for _ in range(40):
+        M = _rand_matrix(rng, rng.randint(1, 4), rng.randint(1, 4))
+        if adelic.rank(M) == 0:
+            continue
+        W, lam = rng.choice([0.5, 1, 2]), 10 ** rng.uniform(-1, 1.5)
+        for v in adelic.matrix_places(M):
+            assert adelic.matrix_P(M, v, W, lam) <= adelic.matrix_H(M, W) + lam * adelic.log_F(M, v) + 1e-9
+
+
+def test_matrix_lambda_height_monotone_with_both_limits():
+    rng = random.Random(13)
+    for (m, n, r) in [(3, 3, None), (3, 4, None), (4, 4, 2), (2, 3, 1)]:
+        M = _rand_matrix(rng, m, n, r)
+        k = adelic.rank(M)
+        hs = [adelic.matrix_lambda_height(M, 1.0, 10 ** e) for e in (-3, -1, 0, 1, 3)]
+        assert all(a <= b + 1e-9 for a, b in zip(hs, hs[1:]))
+        assert adelic.matrix_lambda_height(M, 1.0, 1e-7) == pytest.approx(
+            0.5 * math.log(k) + adelic.plucker_height(M) / k, abs=1e-4)
+        assert adelic.matrix_lambda_height(M, 1.0, 1e5) == pytest.approx(adelic.frobenius_height(M), rel=1e-3)
+
+
+def test_invertible_square_matrix_small_lambda_limit_is_half_log_r():
+    rng = random.Random(14)
+    M = _rand_matrix(rng, 3, 3)
+    assert adelic.plucker_height(M) == pytest.approx(0.0, abs=1e-12)   # ∧^3 M = det, a scalar
+    assert adelic.matrix_lambda_height(M, 2.0, 1e-7) == pytest.approx(0.5 * math.log(3), abs=1e-4)
+
+
+# tensors built from scalars by ⊗ and ⊕ on point sets of width W > 0
+GHZ = ("sum", 1.0, [("c", F(2)), ("c", F(1, 3)), ("c", F(5))])
+TREE = ("sum", 1.5, [("prod", [GHZ, ("c", F(7))]),
+                     ("sum", 0.8, [("c", F(1, 2)), ("c", F(9))]),
+                     ("c", F(-4, 5))])
+
+
+def test_tree_reduces_to_weighted_ghz():
+    for lam in (0.2, 2.0):
+        assert adelic.tree_lambda_height(GHZ, lam) == pytest.approx(adelic.lambda_height([F(2), F(1, 3), F(5)], 1.0, lam))
+
+
+def test_tree_products_add():
+    T2 = ("prod", [GHZ, TREE])
+    for lam in (0.2, 2.0):
+        assert adelic.tree_lambda_height(T2, lam) == pytest.approx(
+            adelic.tree_lambda_height(GHZ, lam) + adelic.tree_lambda_height(TREE, lam))
+
+
+def test_tree_limits_entropy_and_height():
+    for T in (GHZ, TREE, ("prod", [GHZ, TREE])):
+        assert adelic.tree_lambda_height(T, 1e-7) == pytest.approx(0.5 * adelic.gibbs_entropy(T), abs=1e-4)
+        assert adelic.tree_lambda_height(T, 1e5) == pytest.approx(
+            adelic.entries_height(adelic.entries(T)), rel=1e-3)
+        hs = [adelic.tree_lambda_height(T, 10 ** e) for e in (-3, -1, 0, 1, 3)]
+        assert all(a <= b + 1e-9 for a, b in zip(hs, hs[1:]))
+
+
+def test_gap_sum_identity():
+    # Σ_v n_v gap_v = λ·(h_F(T) − h_λ(T)) ≥ 0: the abstract's "gaps ≤ λ·height", made exact
+    for lam in (0.1, 1.0, 10.0):
+        gaps = adelic.tree_gap_sum(TREE, lam)
+        assert gaps == pytest.approx(lam * (adelic.entries_height(adelic.entries(TREE)) - adelic.tree_lambda_height(TREE, lam)))
+        assert gaps >= -1e-9

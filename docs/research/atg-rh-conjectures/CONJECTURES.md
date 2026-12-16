@@ -158,9 +158,65 @@ and `β_∞ = 2` for every `λ`, so `h_λ(c)` is constant and equals that Euclid
 So **`Π(S)` is the zero-temperature limit of the ATG adelic functionals on weighted GHZ
 tensors**, and the geometry `W(S)` sets the temperature.
 
-> **C3 (open part).** Extend the closed form beyond weighted GHZ tensors. For general `T`
-> the stated rules do not determine `P_v`, and nothing here predicts the expected gaps
-> `𝔼[H + λ·log F_v − P_v]` that the abstract bounds by `λ` times the height.
+### Beyond weighted GHZ tensors (proved from the rules of `thm:Aprices`; tested)
+
+Two mechanisms in item 2 determine `P_v` on much more than weighted GHZ tensors.
+
+- **Local isometries.** A map at one point with `‖g‖_v ≤ 1` and `‖g^{−1}‖_v ≤ 1`
+  cannot change `P_v`: apply item 2 both ways. At `p` these are `GL(𝒪_v)` for the max
+  norm; at `∞` they are the unitary groups.
+- **Algebraic closure.** Additivity on `⊗` and the `soft` rule on `⊕` determine `P_v` on
+  every tensor built from scalars.
+
+Throughout, `h_λ(T) := λ^{−1}·Σ_v n_v (P_v(T) − H(T))`, and `h_F(T) = Σ_v n_v·log F_v(T)`
+is the preprint's height of the coefficient array.
+
+**Theorem M (matrices).** Let `M` sit on a wire of length `W > 0`, with rank `r`. By
+Smith normal form at `p` and the SVD at `∞`, `M` is `v`-isometric to the weighted wire on
+its local singular values `σ^{(v)}` (elementary divisors at `p`, singular values at `∞`).
+Hence `H(M) = W·log r`, `P_v(M) = soft_{w_v}(λ·log σ^{(v)})`, and
+
+> `h_λ(M) = ½·log r + Σ_v n_v·M_{β_v}(log σ^{(v)}(M))`.
+
+It is nondecreasing in `λ`, with these limits:
+- `λ → ∞`: `h_F(M)`, using the Frobenius norm at `∞`.
+- `λ → 0`: `½·log r + h(∧^r M)/r`. By Cauchy–Binet, `∏_i σ_i^{(v)} = ‖∧^r M‖_v` (the
+  Euclidean norm at `∞`, the max of `|r×r minor|_p` at `p`).
+
+The second term is the Plücker height of the matrix and vanishes for invertible square
+`M`. So **the product inequality is strict, by exactly the Plücker height, for
+rank-deficient matrices.** The local bound `P_v ≤ H + λ·log F_v` of item 3 holds at every
+place; at `∞` it is Hölder's inequality with exponent `β_∞ ≤ 2`.
+
+**Theorem T (tensors built by `⊗` and `⊕`).** Let `T` be built from scalars by products
+and direct sums on point sets of width `W > 0`. Its nonzero entries are the products of
+leaf scalars, one per position. Then:
+1. `P_v` and `H` are computed by the same recursion: leaves give `λ·log|c|_v` and `0`,
+   products add, and a direct sum on `S` combines by `soft_{w_v(S)}` (`P_v`) or
+   `soft_{W(S)}` (`H`).
+2. **Monotone, place by place.** `(P_v − H)/λ` is nondecreasing at every `v`. *Proof:*
+   `P_v(λ)` is convex in `λ`. At `p` it is a composition of log-sum-exps at fixed
+   temperature with leaves linear in `λ`. At `∞` the temperature `W + λ/2` is affine and
+   `(t, x) ↦ t·lse(x/t)` is jointly convex (a perspective) and increasing in `x`. Since
+   `P_v(0) = H`, the secant slope from `0` is nondecreasing.
+3. `λ → ∞`: `h_λ(T) → h_F(T)`.
+4. `λ → 0`: `h_λ(T) → ½·Ent(π_T)` (natural log). Here `π_T` is the `λ = 0` Gibbs measure
+   on the entries: at a direct sum on `S`, child `k` has probability
+   `∝ exp(H(T_k)/W(S))`, and products multiply. *Proof:* differentiate at `λ = 0`. The
+   finite places give `𝔼_π log|T_e|_v`, which cancels by the product formula. `∞` adds
+   `½·∂_w soft_w = ½·Ent` at each direct sum, and by the chain rule these sum to
+   `½·Ent(π)`.
+5. **Expected gaps.** `Σ_v n_v·𝔼[H + λ·log F_v − P_v] = λ·(h_F(T) − h_λ(T))`, which lies
+   in `[0, λ·(h_F(T) − ½·Ent(π_T))]`. This is the abstract's "gaps ≤ λ·height", made exact.
+
+Weighted GHZ tensors are the depth-one case: `π` is uniform, `Ent = log r`, and the
+earlier closed form is recovered.
+
+> **C3 (open part, narrowed).** Determine `P_v` on tensors that are not locally
+> isometric to a `⊗/⊕` tree. The smallest such case is three points: the W-tensor
+> `e₁e₁e₂ + e₁e₂e₁ + e₂e₁e₁`, or the little Coppersmith–Winograd tensor `U` of R3. Item 2
+> gives only sandwich bounds there: monotonicity under norm-`≤ 1` maps between tree
+> tensors. Conjecture: `h_λ` is still nondecreasing in `λ` and tends to `h_F` as `λ → ∞`.
 
 ### abc in this language
 
