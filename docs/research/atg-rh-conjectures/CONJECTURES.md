@@ -26,7 +26,8 @@ Notation: `S ⊂ ℝ^d` finite, `q` the index alphabet size, `V₁` the first in
 - **Refuted by:** a second step in the R1 proof that is specific to ℚ (class number one,
   the explicit cyclotomic units, the archimedean shape of `ℚ ⊗ ℝ`).
 - **First check:** does the formal proof take μ = 0 as an axiom? `AxiomAudit.lean` +
-  `checks/axiom_audit.py`. A clean audit means it is formalized; then locate its use.
+  `checks/axiom_audit.py`, which also fails on any Lean error and on any named theorem
+  without a report. A clean audit means it is formalized; then locate its use.
 
 ## C2 — the ATG bound is the first intrinsic volume in every dimension
 
@@ -35,7 +36,9 @@ Notation: `S ⊂ ℝ^d` finite, `q` the index alphabet size, `V₁` the first in
 
 - **Why:** `½·Per = V₁` in ℝ², and `V₁` is the only intrinsic volume that is positive on
   segments and stable under adding interior points; both are properties the planar bound has.
-- **Refuted by:** a configuration in ℝ³ with cost below `V₁·log₂ q` (`falsify_C2`).
+- **Refuted by:** a configuration in ℝ³ whose relative gap `1 − cost/(V₁·log₂ q)` stays
+  bounded away from 0 as `q → ∞`. A finite-`q` shortfall that vanishes relative to `log q`
+  is allowed; `persistent_deficits` flags only candidates with a gap along a growing tail.
 - **Harness:** `checks/geometry.py` computes `V₁` from the mean width and is tested
   against Cauchy's formula, segments and the unit cube (`V₁ = 3`). **Missing:** a cost
   oracle; it must be extracted from the ATG paper.

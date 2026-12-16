@@ -73,10 +73,17 @@ def atg_bound(S: Sequence[Point], q: int) -> float:
 CostOracle = Callable[[Sequence[Point], int], float]
 
 
-def falsify_C2(cost: CostOracle, configs: Sequence[Sequence[Point]], q: int, tol: float = 1e-6):
-    """Configurations where cost(S, q) < V1(conv S)·log2 q − tol: each one refutes C2.
+def relative_gap(cost: CostOracle, S: Sequence[Point], q: int) -> float:
+    """1 − cost / (V1·log2 q): positive means cost falls short of the bound at this q."""
+    return 1 - cost(S, q) / atg_bound(S, q)
 
-    No cost oracle exists yet: the ATG cost model is only described in the paper, not in
-    the README we could read. Supply one once it is extracted from the preprint.
+
+def persistent_deficits(cost: CostOracle, configs: Sequence[Sequence[Point]],
+                        qs: Sequence[int], gap: float = 0.01) -> list:
+    """Configurations whose relative gap is ≥ `gap` at every q in `qs` (a growing tail).
+
+    C2 is asymptotic: a shortfall at finite q that vanishes relative to log q is allowed.
+    Only a gap bounded away from 0 along the tail makes a *candidate* counterexample;
+    no finite run proves one. No cost oracle exists yet: extract it from the ATG paper.
     """
-    return [S for S in configs if cost(S, q) < atg_bound(S, q) - tol]
+    return [S for S in configs if all(relative_gap(cost, S, q) >= gap for q in qs)]

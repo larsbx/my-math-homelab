@@ -14,15 +14,15 @@ the reports or is about where their methods lead.
 | `CONJECTURES.md` | C1–C6: statement, rationale, refutation, harness | prose |
 | `Statements.lean` | C1–C5 as `Prop`s (C5 in Mathlib terms, C1–C4 over placeholders) | **not type-checked** |
 | `AxiomAudit.lean` | `#print axioms` template for the RH archive (C1's first question) | identifiers to fill in |
-| `checks/geometry.py` | C2: `V₁` via mean width, ATG bound, falsifier | tested; no cost oracle yet |
+| `checks/geometry.py` | C2: `V₁` via mean width, ATG bound, persistent-deficit search | tested; no cost oracle yet |
 | `checks/heights.py` | C3: Weil height as a sum of local terms | tested; `W_p` undefined |
 | `checks/abc_quality.py` | C4: empirical `K(ε)` and slope against `1/ε` | `python3 abc_quality.py 5000` (~15 s) |
 | `checks/zeta_frontier.py` | C5: Gonek ratio, Chebyshev bias | `python3 zeta_frontier.py 1000000` (<1 s) |
-| `checks/axiom_audit.py` | C1: parse `#print axioms`, fail on non-standard axioms | tested on fixtures |
+| `checks/axiom_audit.py` | C1: parse `#print axioms`; fail on Lean errors, missing theorems, non-standard axioms | tested on fixtures |
 | `checks/test_checks.py` | self-tests for all harnesses | `cd checks && python3 -m pytest -q` |
 
 Checks are stdlib-only Python. Next steps, in order of cost: run the axiom audit (C1),
-extract the ATG cost model to give `falsify_C2` an oracle (C2), define `W_p` (C3).
+extract the ATG cost model to give `persistent_deficits` an oracle (C2), define `W_p` (C3).
 
 ## Sources
 

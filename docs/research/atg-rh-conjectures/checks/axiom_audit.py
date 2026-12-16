@@ -1,16 +1,20 @@
 """C1 harness: does the formal RH proof take Ferrero–Washington (or anything) as an axiom?
 
 Feed it the output of `lake env lean AxiomAudit.lean` (one `#print axioms` per headline
-theorem). Exit status 0 iff every theorem depends only on Lean's three standard axioms.
-Run: lake env lean AxiomAudit.lean | python3 axiom_audit.py
+theorem) and name every theorem the file audits. The audit is clean iff Lean reported no
+error, every named theorem has a report, and each depends only on Lean's three standard
+axioms. Run: lake env lean AxiomAudit.lean 2>&1 | python3 axiom_audit.py THM1 THM2 ...
 """
 from __future__ import annotations
 
 import re
 import sys
+from collections.abc import Sequence
+from dataclasses import dataclass
 
 STANDARD = frozenset({"propext", "Classical.choice", "Quot.sound"})
 _HEAD = re.compile(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)")
+_ERROR = re.compile(r"^.*\berror:.*$", re.MULTILINE)  # Lean: "file:l:c: error: msg"
 
 
 def parse(text: str) -> dict[str, frozenset[str]]:
@@ -24,11 +28,36 @@ def nonstandard(report: dict[str, frozenset[str]]) -> dict[str, frozenset[str]]:
     return {t: ax - STANDARD for t, ax in report.items() if ax - STANDARD}
 
 
+@dataclass(frozen=True)
+class Audit:
+    report: dict[str, frozenset[str]]
+    errors: tuple[str, ...]
+    missing: tuple[str, ...]
+    nonstandard: dict[str, frozenset[str]]
+
+    @property
+    def clean(self) -> bool:
+        return not (self.errors or self.missing or self.nonstandard)
+
+
+def audit(text: str, expected: Sequence[str]) -> Audit:
+    if not expected:
+        raise ValueError("name every theorem the audit must cover")
+    report = parse(text)
+    return Audit(report=report,
+                 errors=tuple(m.strip() for m in _ERROR.findall(text)),
+                 missing=tuple(t for t in expected if t not in report),
+                 nonstandard=nonstandard(report))
+
+
 if __name__ == "__main__":
-    report = parse(sys.stdin.read())
-    if not report:
-        sys.exit("no `#print axioms` output found")
-    bad = nonstandard(report)
-    for t, ax in sorted(report.items()):
-        print(f"{'FAIL' if t in bad else 'ok  '} {t}: {sorted(ax)}")
-    sys.exit(1 if bad else 0)
+    if len(sys.argv) < 2:
+        sys.exit("usage: ... | python3 axiom_audit.py THM1 [THM2 ...]")
+    a = audit(sys.stdin.read(), sys.argv[1:])
+    for e in a.errors:
+        print(f"ERROR   {e}")
+    for t in a.missing:
+        print(f"MISSING {t}: no `#print axioms` report")
+    for t, ax in sorted(a.report.items()):
+        print(f"{'FAIL' if t in a.nonstandard else 'ok  '}    {t}: {sorted(ax)}")
+    sys.exit(0 if a.clean else 1)

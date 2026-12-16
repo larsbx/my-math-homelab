@@ -48,11 +48,27 @@ def test_interior_points_do_not_change_bound():
     assert geometry.atg_bound(UNIT_SQUARE + [(0.5, 0.5)], 2 ** 10) == approx(20)
 
 
-def test_falsifier_flags_only_violations():
-    honest = lambda S, q: geometry.atg_bound(S, q)  # noqa: E731
-    cheat = lambda S, q: 0.0  # noqa: E731
-    assert geometry.falsify_C2(honest, [UNIT_SQUARE], 4) == []
-    assert geometry.falsify_C2(cheat, [UNIT_SQUARE], 4) == [UNIT_SQUARE]
+Q_TAIL = [2 ** k for k in (10, 100, 1000)]
+
+
+def test_relative_gap():
+    assert geometry.relative_gap(lambda S, q: 0.9 * geometry.atg_bound(S, q), UNIT_SQUARE, 4) == approx(0.1)
+
+
+def test_persistent_deficits_flag_only_nonvanishing_gaps():
+    exact = lambda S, q: geometry.atg_bound(S, q)  # noqa: E731
+    zero = lambda S, q: 0.0  # noqa: E731
+    ninety = lambda S, q: 0.9 * geometry.atg_bound(S, q)  # noqa: E731
+    assert geometry.persistent_deficits(exact, [UNIT_SQUARE], Q_TAIL) == []
+    assert geometry.persistent_deficits(zero, [UNIT_SQUARE], Q_TAIL) == [UNIT_SQUARE]
+    assert geometry.persistent_deficits(ninety, [UNIT_SQUARE], Q_TAIL) == [UNIT_SQUARE]
+
+
+def test_finite_size_deficit_is_not_a_counterexample():
+    # Codex review on PR #22: cost = max(0, V1·log2 q − 1) satisfies the asymptotic C2.
+    offset = lambda S, q: max(0.0, geometry.atg_bound(S, q) - 1)  # noqa: E731
+    assert geometry.relative_gap(offset, UNIT_SQUARE, 2 ** 20) > 0
+    assert geometry.persistent_deficits(offset, [UNIT_SQUARE], Q_TAIL) == []
 
 
 # ---- C3: heights ------------------------------------------------------------------------
@@ -109,3 +125,23 @@ def test_audit_parses_wrapped_lists():
 def test_audit_flags_extra_axioms():
     assert audit.nonstandard(audit.parse(CLEAN)) == {}
     assert audit.nonstandard(audit.parse(DIRTY)) == {"GRH": frozenset({"FerreroWashington"})}
+
+
+def test_audit_clean_only_when_every_expected_theorem_reports():
+    assert audit.audit(CLEAN, ["RH", "Triv"]).clean
+    assert audit.audit(DIRTY, ["RH", "GRH"]).nonstandard == {"GRH": frozenset({"FerreroWashington"})}
+    assert not audit.audit(DIRTY, ["RH", "GRH"]).clean
+
+
+def test_audit_rejects_lean_errors_and_missing_theorems():
+    # Codex review on PR #22: a clean RH report plus an elaboration error must not pass.
+    text = "'RH' depends on axioms: [propext, Classical.choice, Quot.sound]\n" \
+           "AxiomAudit.lean:16:15: error: unknown identifier 'DirichletLZerosOnLine'"
+    r = audit.audit(text, ["RH", "DirichletLZerosOnLine"])
+    assert r.missing == ("DirichletLZerosOnLine",)
+    assert len(r.errors) == 1 and not r.clean
+
+
+def test_audit_requires_expected_names():
+    with pytest.raises(ValueError):
+        audit.audit(CLEAN, [])
