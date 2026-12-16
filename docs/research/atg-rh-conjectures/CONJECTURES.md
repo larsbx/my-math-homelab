@@ -13,8 +13,46 @@ Notation: `S ⊂ ℝ^d` finite, `q` the index alphabet size, `V₁` the first in
 | --- | --- | --- |
 | R1 | Alpöge (20 Nov 2026): Lean proof of RH and GRH for Dirichlet L-functions | kernel-checked by third parties; no human referee; Clay: open |
 | R2 | The R1 route depends on Ferrero–Washington (μ = 0, abelian fields over ℚ), "cited in neither edition" | reported by the riemann-rev map |
-| R3 | OpenAI ATG (11 Dec 2026): sharing an index among planar `S` costs ≳ `½·Per(conv S)·log₂ q` | README abstract only; paper not read |
-| R4 | OpenAI: an "adelic comparison theorem" applies R3 over a number field and its completions; claimed ERH and abc | secondary expositions, partly AI-generated |
+| R3 | OpenAI ATG (dated 9 Dec 2026, posted 11 Dec): a shared index on `S` costs `W(S)·log q`, `W` the Gaussian mean width (`= ½·Per` in ℝ²), stable under two simultaneous errors | **preprint source read**; definitions and theorem statements below; proofs not checked |
+| R4 | OpenAI adelic comparison preprint: an adelic product inequality for placed tensors | **preprint source read**. It does **not** mention RH, ERH, L-functions or abc, and neither does R3. The ERH/abc claims come only from secondary expositions, and no primary source for them was found |
+
+## The extracted ATG model
+
+Sources: `openai/math` at `preprints/<dir>/build/main.tex`, for
+`Arithmetic-tensor-geometry-December-11-2026` (428,909 bytes, SHA-256 `e2535996…ee23`)
+and `Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026` (864,284
+bytes, SHA-256 `d64a5cd8…f9c`). The definitions and theorem statements cited here were
+read in the source; the rest of each file and all proofs were not. Labels are the preprints' own.
+
+**Objects.** A *placed tensor* has legs at points of an auxiliary Euclidean space, each
+leg a based vector space. A *restriction* applies one linear map per point. For
+`∅ ≠ I ⊆ S` the shared index is `D_I(d) = Σ_{j≤d} ⊗_{x∈I} e_j`, called a *wire* when
+`|I| = 2`. Its cost is
+
+> `H(D_I(d)) = W(I)·log d`,  `W(I) = √(2π)·𝔼 max_{x∈I} ⟨G, x⟩`,  `G ~ N(0, I_D)`,
+
+and for products `w(Y) = Σ_ν W(I_ν)·log d_ν`. `W` is the Bryant–Tupper mean-width
+diversity: `½·Per` in the plane and `V₁` in general. Functionals `H` are monotone under
+restriction, additive on `⊗`, and combine direct sums by `soft_{W(S)}`, where
+`soft_w(a) = w·log Σ e^{a_j/w}`.
+
+**Arithmetic preprint.** Its main theorem is `thm:geometric-cost`, stated in the plane
+with the two errors at the end. For `Y = Z + G + L` with `Z ∈ 2^{−b}ℤ`, `G ∈ 2^qℤ`,
+`α = log(1 + 3‖L‖_F/‖Y‖_F)` and `β = b/(b+q)` with `α + β < 1`:
+`(1−α−β)(𝒫(Y) − 𝒫(Z)) ≤ (α+β)·diam(S)·log D_Y + Δ(S)·log 3`. The corollary
+`cor:no-saving` gives `liminf 𝒫(Z_n)/n ≥ w(Y)`. The flat diagonal law
+`spatial:thm:flatlaw` says `δ(V) = Δ(V) = W(V)` on any convex region of `ℝ^D` that embeds
+in a spectral space, and `modular:thm:flat` provides such flats in every dimension.
+
+**Adelic preprint.** The main theorem is `thm:Aprices`, over a totally imaginary `K` with
+`n_v = [K_v:ℚ_{v₀}]/[K:ℚ]`. For each `λ > 0` it gives local functionals `P_v`:
+- `P_v(c) = λ·log|c|_v` on scalars, and direct sums combine by `soft_{W(S)}` at finite
+  places and `soft_{W(S)+λ/2}` at infinity;
+- `P_v(T) ≤ H(T) + λ·log F_v(T)` and `Σ_v n_v(𝔼P_v(T) − H(T)) ≥ 0`, where `F_v` is the
+  Euclidean norm at infinity and the max norm at finite places.
+
+**The placement geometry is the same at every place.** Arithmetic enters only through
+the coefficients, via `λ·log|c|_v`.
 
 ## C1 — Iwasawa μ is the bottleneck for GRH over number fields
 
@@ -31,6 +69,11 @@ Notation: `S ⊂ ℝ^d` finite, `q` the index alphabet size, `V₁` the first in
 
 ## C2 — the ATG bound is the first intrinsic volume in every dimension
 
+**Status: settled by R3, except the equality clause, which is false.** By the flat
+diagonal law (Gaussian formula), `H(D_S(q)) = W(S)·log q` with `W = V₁(conv S)`
+exactly, in every dimension. Equality holds for **every** `S`: hull points cost nothing,
+so the "iff convex position" clause is wrong. The approximate version is `cor:no-saving`.
+
 > `cost(S, q) ≥ (1 − o(1))·V₁(conv S)·log₂ q` for `S ⊂ ℝ^d`, with equality to leading
 > order iff `S` is in convex position.
 
@@ -39,9 +82,11 @@ Notation: `S ⊂ ℝ^d` finite, `q` the index alphabet size, `V₁` the first in
 - **Refuted by:** a configuration in ℝ³ whose relative gap `1 − cost/(V₁·log₂ q)` stays
   bounded away from 0 as `q → ∞`. A finite-`q` shortfall that vanishes relative to `log q`
   is allowed; `persistent_deficits` flags only candidates with a gap along a growing tail.
-- **Harness:** `checks/geometry.py` computes `V₁` from the mean width and is tested
-  against Cauchy's formula, segments and the unit cube (`V₁ = 3`). **Missing:** a cost
-  oracle; it must be extracted from the ATG paper.
+- **Harness:** `checks/geometry.py`. `V₁` is computed from the mean width and tested
+  against Cauchy's formula, segments and the unit cube (`V₁ = 3`). `gaussian_mean_width`
+  is the paper's `W`, tested equal to `V₁` for `d = 2, 3`. `ghz_value` is the extracted
+  oracle: `persistent_deficits` finds no deficit, and the paper's triangle example gives
+  3/2 bits per shared bit.
 
 ## C3 — the adelic sum of local widths is a height
 
@@ -81,11 +126,38 @@ and for `m ≥ 2` the ratio is not even constant. What holds is item 1, exactly 
 no `O(1)`: the adelic log polytope's support function *is* the height of monomial images.
 So the conjectural content of C3 is entirely in the cost, not the width:
 
-> **C3 (revised).** The ATG cost of `S` at `v` satisfies `cost_v(S, q) ~ W_v(S)·log₂ q`,
-> so the adelic ATG cost is `V₁(Π(S))·log₂ q = ½∫ (h(S^u) + h(S^{−u})) du · log₂ q`.
+An earlier revision conjectured `cost_v(S, q) ~ W_v(S)·log₂ q`, with the log-image width
+as the local cost. **The extracted model refutes it.** In R4 the placement and its width
+`W(S)` are the same at every place, and the local cost of `D_S(q)` is `W(S)·log q`
+(plus `λ/2·log q` at infinity), not a log-image width. The log image enters through the
+coefficients instead, as follows.
 
-Doing this at each place is C2 applied to log images. The non-archimedean ATG cost is
-defined only in the adelic comparison preprint, which has not been read here.
+### The bridge to the model (proved from the rules of `thm:Aprices`; tested)
+
+Let `T_c = Σ_i c_i ⊗_{x∈S} e_i` be a weighted GHZ tensor: the direct sum on `S` of the
+scalars `c_1, …, c_r ∈ K^*`. Item 2's rules force `H(T_c) = W(S)·log r` and
+
+> `P_v(T_c) = soft_{w_v}(λ·log|c_i|_v)`,  `w_v = W(S)` at finite `v`, `W(S) + λ/2` at `∞`,
+
+a log-partition function of the log image `L_v(c)` at inverse temperature `β_v = λ/w_v`.
+Hence, with `M_β(a) = β^{−1}·log mean_i e^{β a_i}`,
+
+> `h_λ(c) := λ^{−1}·Σ_v n_v (P_v(T_c) − H(T_c)) = ½·log r + Σ_v n_v·M_{β_v}(L_v(c))`,
+
+and it has three properties:
+1. It is nondecreasing in `λ`, by the power-mean inequality.
+2. As `λ → 0` it tends to `½·log r`: the means cancel by the product formula, so the
+   product inequality holds with margin `½·log r`.
+3. As `λ → ∞` it tends to the height with the Euclidean norm at infinity. For
+   `c = S^u` this is `h_Π(S)(u)` up to an error in `[0, ½·log r]`, which comes only from
+   the archimedean place.
+
+So **`Π(S)` is the zero-temperature limit of the ATG adelic functionals on weighted GHZ
+tensors**, and the geometry `W(S)` sets the temperature.
+
+> **C3 (open part).** Extend the closed form beyond weighted GHZ tensors. For general `T`
+> the stated rules do not determine `P_v`, and nothing here predicts the expected gaps
+> `𝔼[H + λ·log F_v − P_v]` that the abstract bounds by `λ` times the height.
 
 ### abc in this language
 
@@ -93,13 +165,15 @@ For coprime positive `a + b = c` with `a < b`, and `S = (a, b, c)` with `d = 1`:
 `W_∞ = log(c/a)`, `Σ_p W_p = log(abc)`, and the primes with `W_p > 0` have
 `Σ log p = log rad(abc)`. abc says `log c ≤ (1 + ε)·(that support) + O_ε(1)`: the
 largest height of an additive triple is controlled by where `Π` is spread, not by how
-far. This is the form to compare against the ATG abc proof.
+far. No ATG abc proof exists in the preprints read (R4), so there is nothing to compare yet.
 
 - **Consequence for Vojta:** Vojta needs heights of points on varieties, and item 1
   realises those as support functions of one polytope. A Vojta-type inequality becomes a
   lower bound on `Π` restricted to the image of the variety under `L`. This is untested.
-- **Harness:** `checks/heights.py`: `W`, `adelic_width`, `adelic_support`, `support`;
-  `d ≤ 2` exact, `d = 3` by quadrature.
+- **Harness:** `checks/heights.py` provides `W`, `adelic_width`, `adelic_support` and
+  `support` (`d ≤ 2` exact, `d = 3` by quadrature). `checks/adelic.py` provides `P`,
+  `lambda_height`, its closed form and `euclidean_height`; it is tested on the preprint's
+  `diag(1, p^m)` example.
 
 ## C4 — effective abc with `log K(ε) = O(1/ε)`
 
@@ -107,6 +181,8 @@ far. This is the form to compare against the ATG abc proof.
 
 - **Why:** a combinatorial cost bound with explicit constant ½ should yield explicit,
   single-exponential constants, as Mason–Stothers does over `ℂ[t]`.
+- **Premise unsupported:** neither ATG preprint claims abc (R4). C4 stands as a
+  conjecture about abc, not about an existing ATG proof.
 - **Refuted by:** extracting the constant from the formal library and finding it worse.
 - **Harness:** `checks/abc_quality.py` computes empirical lower bounds for `K(ε)`.
   At `c ≤ 5000`: `K(0.05) ≥ 15.9`, `K(0.5) ≥ 1.44`; the fitted slope of `log K` against

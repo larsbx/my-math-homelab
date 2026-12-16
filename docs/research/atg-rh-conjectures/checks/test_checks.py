@@ -232,3 +232,74 @@ def test_adelic_polytope_contains_origin_and_is_torus_invariant():
     for u in geometry.directions(2, 50):
         assert heights.adelic_support(S, u) >= -1e-12            # 0 ∈ Π(S)
         assert heights.adelic_support(T, u) == pytest.approx(heights.adelic_support(S, u))
+
+
+# ---- ATG model (extracted): C2 oracle -----------------------------------------------------
+import adelic  # noqa: E402
+
+TRIANGLE = [(0.0, 0.0), (1.0, 0.0), (0.5, math.sqrt(3) / 2)]
+
+
+@pytest.mark.parametrize("S", [UNIT_SQUARE, TRIANGLE, UNIT_CUBE, [(0, 0, 0), (3, 4, 0)]])
+def test_gaussian_mean_width_is_kubota_V1(S):
+    # paper: W(S) = sqrt(2π)·E max_x ⟨G, x⟩; equals V1(conv S) in every dimension
+    assert geometry.gaussian_mean_width(S) == approx(geometry.V1(S))
+
+
+def test_ghz_value_matches_paper_examples():
+    assert geometry.ghz_value([(0, 0), (1, 0)], 2 ** 7) == approx(7)          # wire: length · log2 q
+    assert geometry.ghz_value(TRIANGLE, 2) == approx(1.5)                      # 3/2 per shared bit
+    assert geometry.ghz_value(TRIANGLE + [(0.5, 0.2)], 2) == approx(1.5)       # hull points are free
+
+
+def test_C2_holds_with_zero_gap_for_the_extracted_oracle():
+    configs = [UNIT_SQUARE, TRIANGLE, UNIT_CUBE]
+    assert geometry.persistent_deficits(geometry.ghz_value, configs, Q_TAIL, gap=1e-3) == []
+
+
+# ---- ATG model (extracted): adelic local functionals on weighted GHZ tensors -------------
+def _rand_coeffs(rng, r):
+    return [F(rng.choice([-1, 1]) * rng.randint(1, 10 ** rng.randint(1, 5)), rng.randint(1, 10 ** rng.randint(0, 3)))
+            for _ in range(r)]
+
+
+def test_paper_example_diag_1_p_m():
+    # T = diag(1, p^m), unit wire, v | p: P_v(T) = log(1 + p^{-mλ}) (natural log)
+    for p, m, lam in [(2, 1, 1.0), (3, 2, 0.5), (5, 1, 2.0)]:
+        assert adelic.P([F(1), F(p ** m)], p, W=1.0, lam=lam) == pytest.approx(math.log(1 + p ** (-m * lam)))
+
+
+def test_ghz_values_at_each_place():
+    c = [F(1)] * 5
+    assert adelic.P(c, 7, W=2.0, lam=3.0) == pytest.approx(2.0 * math.log(5))
+    assert adelic.P(c, "inf", W=2.0, lam=3.0) == pytest.approx(3.5 * math.log(5))
+
+
+def test_product_inequality_and_closed_form():
+    rng = random.Random(8)
+    for _ in range(300):
+        c, W, lam = _rand_coeffs(rng, rng.randint(2, 6)), rng.choice([0.2, 1, 3]), 10 ** rng.uniform(-2, 1.5)
+        direct = adelic.lambda_height(c, W, lam)
+        assert direct == pytest.approx(adelic.lambda_height_closed(c, W, lam), rel=1e-9, abs=1e-9)
+        assert direct >= 0.5 * math.log(len(c)) - 1e-9   # product inequality, sharpened
+
+
+def test_lambda_height_interpolates_half_log_r_to_euclidean_height():
+    rng = random.Random(9)
+    for _ in range(20):
+        c, W = _rand_coeffs(rng, 4), 1.0
+        lams = [10 ** k for k in (-4, -2, 0, 2, 4)]
+        hs = [adelic.lambda_height(c, W, l) for l in lams]
+        assert hs == sorted(hs)                                              # nondecreasing in λ
+        assert adelic.lambda_height(c, W, 1e-8) == pytest.approx(0.5 * math.log(4), abs=1e-5)
+        assert hs[-1] == pytest.approx(adelic.euclidean_height(c), rel=1e-3)
+
+
+def test_zero_temperature_limit_is_the_adelic_log_polytope():
+    # λ → ∞ on the weighted GHZ tensor of S^u recovers h_Π(S)(u), up to [0, ½ log r] at ∞
+    rng = random.Random(10)
+    S = _rand_point(rng, 3, d=2)
+    for u in [(1, 0), (0, 1), (2, -1)]:
+        mono = [heights.monomial(s, u) for s in S]
+        gap = adelic.euclidean_height(mono) - heights.adelic_support(S, u)
+        assert -1e-9 <= gap <= 0.5 * math.log(len(S)) + 1e-9

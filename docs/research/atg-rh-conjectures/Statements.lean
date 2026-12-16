@@ -70,10 +70,15 @@ def SupportIsMonomialHeight {Pt Place : Type} {m d : ℕ} (places : Finset Place
     (∑ v ∈ places, Finset.univ.sup' Finset.univ_nonempty
         (fun i => ∑ j, (u j : ℝ) * logAbs v (S i j))) = monoHeight u
 
-/-- C3 (revised): local ATG cost is the local log-width times `log₂ q`, asymptotically. -/
-def LocalCostIsLogWidth {Place Config : Type} (cost : Place → Config → ℕ → ℝ)
-    (W : Place → Config → ℝ) : Prop :=
-  ∀ v S, ∀ ε > 0, ∃ q₀ : ℕ, ∀ q ≥ q₀, |cost v S q - W v S * Real.logb 2 q| ≤ ε * Real.logb 2 q
+/-- C3 bridge (proved from the rules of the adelic comparison theorem, item 2): on the
+weighted GHZ tensor `T_c`, the normalized adelic gap sum equals `½ log r` plus a sum of
+power means of the local log images, at inverse temperatures `β v lam`. Stated over
+abstract places, with `M β a = β⁻¹ log (mean exp (β a))`. -/
+def LambdaHeightClosedForm {Place : Type} {r : ℕ} (places : Finset Place)
+    (gapSum : ℝ → ℝ) (β : Place → ℝ → ℝ) (logImage : Place → Fin (r + 1) → ℝ) : Prop :=
+  ∀ lam > 0, gapSum lam / lam = (1 / 2) * Real.log (r + 1) +
+    ∑ v ∈ places, (β v lam)⁻¹ *
+      Real.log ((∑ i, Real.exp (β v lam * logImage v i)) / (r + 1))
 
 /-! ## C4 — effective abc with exp(O(1/ε)) constant -/
 

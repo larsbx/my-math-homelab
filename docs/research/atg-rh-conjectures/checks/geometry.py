@@ -44,6 +44,26 @@ def V1(S: Sequence[Point], n: int = 20_000) -> float:
     return d * ball_volume(d) / (2 * ball_volume(d - 1)) * mean_width(S, n)
 
 
+def gaussian_mean_width(S: Sequence[Point], n: int = 20_000) -> float:
+    """The ATG paper's W(S) = sqrt(2π)·E max_{x∈S} ⟨G, x⟩, G ~ N(0, I_d).
+
+    G = R·U with R = |G| independent of U uniform on the sphere, so
+    W = sqrt(2π)·E R·E_U max⟨U, x⟩ = sqrt(2π)·E R · w̄/2, E R = √2·Γ((d+1)/2)/Γ(d/2).
+    """
+    d = len(S[0])
+    ER = math.sqrt(2) * math.gamma((d + 1) / 2) / math.gamma(d / 2)
+    return math.sqrt(2 * math.pi) * ER * mean_width(S, n) / 2
+
+
+def ghz_value(S: Sequence[Point], q: int) -> float:
+    """Extracted ATG cost of one shared index (GHZ tensor D_S(q)): W(S)·log2 q.
+
+    Exact for every geometric/spectral functional on a Euclidean flat (arithmetic
+    preprint, Theorem 'Flat diagonal law'; flats exist in every dimension).
+    """
+    return gaussian_mean_width(S) * math.log2(q)
+
+
 def half_perimeter(S: Sequence[Point]) -> float:
     """Exact ½·Per(conv S) in the plane (monotone-chain hull)."""
     P = sorted(set(map(tuple, S)))
