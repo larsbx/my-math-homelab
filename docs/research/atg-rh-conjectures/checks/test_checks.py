@@ -411,3 +411,109 @@ def test_gap_sum_identity():
         gaps = adelic.tree_gap_sum(TREE, lam)
         assert gaps == pytest.approx(lam * (adelic.entries_height(adelic.entries(TREE)) - adelic.tree_lambda_height(TREE, lam)))
         assert gaps >= -1e-9
+
+
+# ---- C3: three-point tensors (W-tensor, little Coppersmith–Winograd) ---------------------
+import threepoint as tp  # noqa: E402
+
+EQUI = [(0.0, 0.0), (1.0, 0.0), (0.5, math.sqrt(3) / 2)]
+H3 = math.log(3) - 2 / 3 * math.log(2)  # h(1/3) in nats
+
+
+def _triangles(n, seed=7):
+    rng = random.Random(seed)
+    return [[(rng.uniform(-2, 2), rng.uniform(-2, 2)) for _ in range(3)] for _ in range(n)]
+
+
+def test_gromov_weights_realise_W_on_every_subset():
+    for S in [EQUI, *_triangles(50)]:
+        th = tp.gromov(S)
+        assert min(th) >= -1e-12
+        for i, j in ((0, 1), (1, 2), (0, 2)):
+            assert th[i] + th[j] == pytest.approx(math.dist(S[i], S[j]))
+        assert sum(th) == pytest.approx(geometry.half_perimeter(S))
+
+
+def test_support_H_on_ghz_and_wires():
+    for S in _triangles(10):
+        assert tp.support_H(tp.ghz(4), S) == pytest.approx(geometry.half_perimeter(S) * math.log(4), rel=1e-6)
+        assert tp.support_H(tp.wire(3, (0, 2)), S) == pytest.approx(math.dist(S[0], S[2]) * math.log(3), rel=1e-6)
+
+
+def test_non_free_tensors_are_refused():
+    vector = {(0, 0, 0): 1, (1, 0, 0): 1}  # one leg only: not free, and not in a free basis
+    assert not tp.is_free(vector)
+    with pytest.raises(ValueError):
+        tp.support_H(vector, EQUI)
+
+
+def _random_tree(rng, legs=(0, 1, 2), depth=3):
+    """A ⊗/⊕ tree on 3 points; each sum is block-diagonal on a set I with |I| ≥ 2."""
+    if depth == 0 or rng.random() < 0.25:
+        return ("c", F(rng.choice([1, 2, 3, 5, 6, 10]), rng.choice([1, 2, 3, 7])))
+    if rng.random() < 0.4:
+        return ("prod", [_random_tree(rng, legs, depth - 1) for _ in range(2)])
+    I = tuple(sorted(rng.sample(legs, rng.choice([2, 3]) if len(legs) == 3 else 2)))
+    return ("sum", I, [_random_tree(rng, I, depth - 1) for _ in range(rng.choice([2, 3]))])
+
+
+def test_free_model_reproduces_the_tree_recursion():
+    rng = random.Random(3)
+    for S in _triangles(6):
+        for _ in range(8):
+            tree = _random_tree(rng)
+            T, abstract = tp.explicit(tree), tp.to_adelic(tree, S)
+            assert tp.is_free(T)
+            assert tp.support_H(T, S) == pytest.approx(adelic.tree_H(abstract), abs=1e-7)
+            for lam in (0.3, 2.0):
+                for v in ["inf", *heights.places(list(T.values()))]:
+                    assert tp.model_P(T, S, v, lam) == pytest.approx(adelic.tree_P(abstract, v, lam), abs=1e-7)
+
+
+def test_W_tensor_sandwich():
+    Wt = tp.w_tensor()
+    assert tp.is_free(Wt)
+    assert tp.support_H(Wt, EQUI) == pytest.approx(1.5 * H3, rel=1e-6)  # meets the subrank bound
+    for S in [EQUI, *_triangles(20)]:
+        lo, hi = tp.w_bounds_H(S)
+        assert lo - 1e-9 <= tp.support_H(Wt, S) <= hi + 1e-9
+        for lam in (0.1, 1.0, 10.0):
+            for v in ("inf", 2):
+                lo, hi = tp.w_bounds_P(S, v, lam)
+                assert lo - 1e-9 <= tp.model_P(Wt, S, v, lam) <= hi + 1e-9
+
+
+def _random_free(rng, n=6, dim=3):
+    supp = []
+    while len(supp) < n:
+        e = tuple(rng.randrange(dim) for _ in range(3))
+        if all(sum(a != b for a, b in zip(e, f)) >= 2 for f in supp):
+            supp.append(e)
+    return {e: F(rng.choice([1, 2, 3, 5, 6]), rng.choice([1, 2, 5])) for e in supp}
+
+
+def test_model_lambda_height_monotone_bounded_and_tends_to_h_F():
+    rng = random.Random(11)
+    cases = [tp.w_tensor(), tp.little_cw(2), tp.little_cw(3)] + [_random_free(rng) for _ in range(6)]
+    for T in cases:
+        S = _triangles(1, seed=len(T))[0]
+        hF = adelic.entries_height(list(T.values()))
+        hs = [tp.model_lambda_height(T, S, 10 ** e) for e in (-2, -1, 0, 1, 2, 4)]
+        assert all(b >= a - 1e-7 for a, b in zip(hs, hs[1:]))
+        assert -1e-9 <= hs[0] and hs[-1] <= hF + 1e-9
+        assert hs[-1] == pytest.approx(hF, abs=2e-3)
+
+
+def test_equilateral_W_has_constant_lambda_height():
+    for lam in (0.01, 1.0, 100.0):
+        assert tp.model_lambda_height(tp.w_tensor(), EQUI, lam) == pytest.approx(0.5 * math.log(3), abs=1e-6)
+
+
+def test_collinear_W_is_determined_and_the_model_meets_it():
+    S = [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0)]
+    lo, hi = tp.w_bounds_H(S)
+    assert lo == pytest.approx(hi) == pytest.approx(2 * math.log(2))
+    assert tp.support_H(tp.w_tensor(), S) == pytest.approx(hi, rel=1e-7)
+    # λ → 0: ½·Ent of the λ = 0 maximiser (here P = (½, 0, ½)); λ → ∞: h_F = ½·log 3
+    assert tp.model_lambda_height(tp.w_tensor(), S, 1e-6) == pytest.approx(0.5 * math.log(2), abs=1e-4)
+    assert tp.model_lambda_height(tp.w_tensor(), S, 1e6) == pytest.approx(0.5 * math.log(3), abs=1e-4)

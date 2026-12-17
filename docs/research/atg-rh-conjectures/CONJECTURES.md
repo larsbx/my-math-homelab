@@ -212,11 +212,82 @@ leaf scalars, one per position. Then:
 Weighted GHZ tensors are the depth-one case: `π` is uniform, `Ent = log r`, and the
 earlier closed form is recovered.
 
-> **C3 (open part, narrowed).** Determine `P_v` on tensors that are not locally
-> isometric to a `⊗/⊕` tree. The smallest such case is three points: the W-tensor
-> `e₁e₁e₂ + e₁e₂e₁ + e₂e₁e₁`, or the little Coppersmith–Winograd tensor `U` of R3. Item 2
-> gives only sandwich bounds there: monotonicity under norm-`≤ 1` maps between tree
-> tensors. Conjecture: `h_λ` is still nondecreasing in `λ` and tends to `h_F` as `λ → ∞`.
+### Three points: the W-tensor (bounds proved from the rules; a candidate model; tested)
+
+The rules of `thm:Aprices` do not determine `H` or `P_v` on tensors outside the classes
+above. The smallest cases sit on three points: the W-tensor
+`W = e₁e₁e₂ + e₁e₂e₁ + e₂e₁e₁` and the little Coppersmith–Winograd tensor `U`. Both are
+*free*: any two support entries differ in at least two legs. The **narrowed conjecture**
+for them: `h_λ` is still nondecreasing in `λ` and tends to `h_F` as `λ → ∞`.
+
+**Point weights.** For three points the Gromov products
+`θ_x = (|xy| + |xz| − |yz|)/2 ≥ 0` satisfy `θ_x + θ_y = W({x, y})` and
+`θ_x + θ_y + θ_z = ½·Per = W(S)`. So `W` is additive over points on every subset of size
+at least 2. This fails for four points: for the unit square, the side equations force the
+diagonal weights to sum to `2 − √2` instead of `√2`.
+
+**Proved for `W` (over `K`, unit coefficients, `h(1/3) = log 3 − ⅔·log 2`).**
+- `max(h(1/3)·W(S), max_e |e|·log 2) ≤ H(W) ≤ W(S)·log 2`.
+  - Lower bound: the asymptotic subrank of `W` is `2^{h(1/3)}`, and a degeneration of order
+    `e` costs only `log(e+1)` under additivity. Alternatively, one coordinate functional at
+    a point leaves a rank-2 wire.
+  - Upper bound: border rank 2, transferred the same way.
+- *Collinear points determine it:* with `y` between `x` and `z`, both bounds equal
+  `|xz|·log 2`.
+- `(|e| + δ_v)·log 2 ≤ P_v(W) ≤ H(W) + λ·log F_v(W)`, where `δ_∞ = λ/2`, `δ_p = 0`,
+  `F_∞ = √3` and `F_p = 1`. The coordinate functional has norm 1 at every place. The
+  GHZ-rate lower bound is *not* claimed for `P_v`, because its extraction maps are not known
+  to have norm `≤ 1`.
+- Hence `h_λ(W) ∈ [0, ½·log 3]`. If moreover `P_p = H` at every `p` (as for trees with unit
+  entries), then `liminf_{λ→∞} h_λ(W) ≥ ½·log 2`. **The rules leave the `λ → ∞` limit
+  anywhere in `[½·log 2, ½·log 3]`.** The narrowed conjecture predicts the top, `h_F = ½·log 3`.
+
+**Candidate.** For a tensor `T` written in a free basis, let `P` range over probability
+measures on its support, with marginals `P_i`. Define
+
+> `H_θ(T) = max_P Σ_i θ_i·H(P_i)`,
+> `P_p^θ(T) = max_P [Σ_i θ_i·H(P_i) + λ·𝔼_P log|T_e|_p]`,
+> `P_∞^θ(T) = max_P [Σ_i θ_i·H(P_i) + (λ/2)·H(P) + λ·𝔼_P log|T_e|]`.
+
+`H_θ` is Strassen's support functional with weights `θ`, rescaled to total weight `W(S)`.
+By Christandl–Vrana–Zuiddam (*Universal points in the asymptotic spectrum of tensors*,
+JAMS 2023), it equals `|θ|·log F^{θ/|θ|}` on free tensors, a quantum functional. That
+makes it monotone under restriction there and additive on `⊗`.
+1. **It extends the proved part.** On every `⊗`/`⊕` tree, with block sums on point sets of
+   size at least 2, the formulas reproduce `tree_H` and `tree_P` exactly. On a block sum
+   the chain rule splits off `(Σ_{i∈I} θ_i + δ_v)·H(q) = w_v(I)·H(q)`. On products,
+   subadditivity of entropy is tight for product measures.
+2. **Everything in the narrowed conjecture holds for the candidate**, on every free
+   three-point tensor:
+   - Each `P_v^θ` is a maximum of functions affine in `λ`, so it is convex. Since
+     `P_v^θ(0) = H_θ`, `h_λ` is nondecreasing.
+   - As `λ → ∞`, `h_λ → h_F`, by the Gibbs principle `max_P [½·H(P) + 𝔼_P log|T_e|] = log‖T‖₂`.
+   - As `λ → 0`, `h_λ → ½·max{H(P) : P maximises Σθ_i H(P_i)}`. This follows from Danskin's
+     theorem, with the coefficient terms cancelling by the product formula. Since this
+     limit is positive, the product inequality holds with margin.
+3. **Values for `W`.** `H_θ(W)/W(S)` covers the whole proved range: `h(1/3)` for the
+   equilateral triangle (exactly the subrank bound) up to `log 2` for collinear points
+   (the determined value). The table gives `h_λ(W)` at `λ = 10⁻⁴, 1, 10⁴`:
+
+   | placement | `H_θ(W)/W(S)` | `h_λ(W)` at `λ = 10⁻⁴, 1, 10⁴` |
+   | --- | --- | --- |
+   | equilateral | 0.6365 | 0.5493, 0.5493, 0.5493 (constant `½·log 3`) |
+   | right 3-4-5 | 0.6462 | 0.5377, 0.5398, 0.5493 |
+   | obtuse (0,0),(2,0),(1,0.3) | 0.6813 | 0.4397, 0.5028, 0.5493 |
+   | collinear | 0.6931 | 0.3471, 0.4875, 0.5493 |
+
+**Not shown.** `P_∞^θ` uses the joint entropy `H(P)`, which depends on the basis. So the
+candidate is defined only on tensors given in a free basis. Whether it extends to a
+functional satisfying item 2 at infinity, which requires invariance under local unitaries,
+is open. So is the moving-leg Lipschitz rule.
+
+> **C3′ (sharpened open part).** On three-point tensors written in a free basis, the
+> preprint's `H` equals `H_θ`, and `P_v` is supported on `P_v^θ`. Consequences:
+> - the narrowed conjecture holds for every free three-point tensor, `W` and `U` included;
+> - `H(W) = W(S)·max_p Σ θ_i·h(p_i)`, falsifiable at the equilateral triangle, where it
+>   predicts `H(W) = h(1/3)·W(S)`, the subrank bound.
+>
+> Beyond three points, point weights do not exist, and a different mechanism is needed.
 
 ### abc in this language
 
