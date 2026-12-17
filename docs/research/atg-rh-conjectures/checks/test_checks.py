@@ -1,6 +1,7 @@
 """Self-tests for the C1–C5 harnesses. Run from this directory: python3 -m pytest -q"""
 from __future__ import annotations
 
+import itertools
 import math
 import random
 from fractions import Fraction as F
@@ -551,3 +552,94 @@ def test_laminar_cut_metrics_are_tree_metrics_and_the_plane_is_not():
     for _ in range(30):
         S = [(rng.uniform(-1, 1), rng.uniform(-1, 1)) for _ in range(4)]
         assert not tp.four_point(S)  # generic planar quadruples are not tree metrics
+
+
+# ---- R5 §11: the implied CAT(0) expander statement -------------------------------------
+import cat0_expanders as cx  # noqa: E402
+
+HEAWOOD = cx.lcf(14, [5, -5])
+TUTTE_COXETER = cx.lcf(30, [-13, -9, 7, -7, 9, 13])
+
+
+def test_lcf_cages_have_known_girth_and_degree():
+    for adj, g in ((HEAWOOD, 6), (cx.lcf(24, [12, 7, -7]), 7),
+                   (TUTTE_COXETER, 8)):
+        assert {len(nb) for nb in adj} == {3}
+        assert cx.girth(adj) == g
+
+
+def test_spectral_gap_of_complete_graph_and_cycle():
+    k5 = [frozenset(j for j in range(5) if j != i) for i in range(5)]
+    assert cx.spectral_gap(k5) == pytest.approx(1 + 1 / 4, rel=1e-9)
+    c8 = [frozenset({(i - 1) % 8, (i + 1) % 8}) for i in range(8)]
+    assert cx.spectral_gap(c8) == pytest.approx(1 - math.cos(2 * math.pi / 8), rel=1e-9)
+
+
+def test_closure_balances_any_polygon_admissible_weights():
+    rng = random.Random(3)
+    for _ in range(200):
+        a = [rng.random() ** 3 for _ in range(rng.randint(2, 7))]
+        if max(a) > sum(a) / 2:
+            continue
+        us = cx.closure(a)
+        assert all(abs(math.hypot(*u) - 1) < 1e-12 for u in us)
+        assert math.hypot(sum(w * u[0] for w, u in zip(a, us)),
+                          sum(w * u[1] for w, u in zip(a, us))) < 1e-9
+
+
+def test_tree_barycenter_and_zero_izeki_nayatani_embedding():
+    rng = random.Random(4)
+    for _ in range(60):
+        T = cx.random_tree(rng.randint(2, 12), rng)
+        pts = [rng.randrange(len(T.adj)) for _ in range(rng.randint(1, 9))]
+        w = [rng.random() for _ in pts]
+        b = cx.barycenter(T, pts, w)
+        phi = cx.flat_embedding(T, pts, w, b)          # into R^2
+        D = T.dist
+        for (x, p), (y, q) in itertools.combinations(zip(pts, phi), 2):
+            assert math.dist(p, q) <= D[x][y] + 1e-9    # 1-Lipschitz
+        for x, p in zip(pts, phi):
+            assert math.hypot(*p) == pytest.approx(b.dist(T, x), abs=1e-9)
+        mean = [sum(wi * p[k] for wi, p in zip(w, phi)) for k in (0, 1)]
+        assert math.hypot(*mean) < 1e-8 * (1 + sum(w))  # δ(T) = 0
+
+
+def test_every_expander_is_a_tree_expander_with_twice_the_hilbert_constant():
+    rng = random.Random(5)
+    for _ in range(25):
+        G = cx.random_regular(rng.choice((20, 30, 40)), 3, rng)
+        lam = cx.spectral_gap(G)
+        T = cx.random_tree(rng.randint(2, 15), rng)
+        f = [rng.randrange(len(T.adj)) for _ in G]
+        V, E = cx.energies(G, lambda i, j: T.dist[f[i]][f[j]] ** 2)
+        assert V <= 2 * E / lam * (1 + 1e-6)
+
+
+def test_cone_over_a_graph_defeats_it_at_rate_girth_squared():
+    for adj in (cx.lcf(10, [5]), HEAWOOD, cx.lcf(24, [12, 7, -7]), TUTTE_COXETER,
+                cx.lcf(126, cx.TUTTE_12_CAGE)):
+        g = cx.girth(adj)
+        ratio, bound = cx.cone_ratio(adj), cx.cone_lower_bound(adj)
+        assert ratio >= bound > 0
+    assert cx.girth(cx.lcf(126, cx.TUTTE_12_CAGE)) == 12
+    assert cx.cone_ratio(cx.lcf(126, cx.TUTTE_12_CAGE)) > 4 * cx.cone_ratio(HEAWOOD)
+
+
+def test_hamming_scheme_attains_the_cube_ratio_exactly():
+    for n in range(2, 7):
+        assert cx.max_ratio(*cx.hamming(n)) == n             # η = 0: Hilbert holds Q_n
+
+
+def test_grassmann_scheme_obeys_r5_averaged_quadrilateral_bound():
+    for m in (2, 3, 4):
+        b, c, th = cx.grassmann(2, 2 * m, m)
+        for j in range(1, m + 1):
+            om = cx.omegas(b, c, th[j])
+            for r in range(1, m + 1):                     # B_r ≤ r·B_1 (Lemma 11.3 proof)
+                assert 1 - om[r] <= r * (1 - om[1])
+        assert cx.max_ratio(b, c, th) < m                 # strict: explicit η > 0 in Hilbert
+
+
+def test_grassmann_hilbert_ratio_closed_form():
+    for m in range(2, 7):                                 # sup_Hilbert B_m/B_1 = 2 − 2^{1−m}
+        assert cx.max_ratio(*cx.grassmann(2, 2 * m, m)) == 2 - F(2) ** (1 - m)
