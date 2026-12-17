@@ -65,9 +65,10 @@ So the metric corollary is checked end to end in its combinatorial and analytic 
 > dimension ≤ 2.
 
 This includes Kondo's and Mendel–Naor's cones. The same holds for C_n for every n, using
-R5's general connectivity argument. It rests on two cited facts I haven't re-proved:
-1. Ultralimits of CAT(0) spaces of dimension ≤ n have dimension ≤ n (Lytchak, Lemma 11.1,
-   as cited in [2404.19273](https://arxiv.org/abs/2404.19273)).
+R5's general connectivity argument. It rests on two cited facts, since checked at source in
+[CITED-FACTS-CHECK.md](CITED-FACTS-CHECK.md):
+1. Ultralimits of CAT(0) spaces of dimension ≤ n have dimension ≤ n (Lytchak, GAFA 2005,
+   Lemma 11.1, as restated by Caprace–Lytchak; an earlier citation here named the wrong paper).
 2. An isometric Q_ℓ in a CAT(0) space spans a flat ℓ-cube. This is R5 §4.4, audited sound;
    for ℓ = 2 it is the classical flat-rectangle theorem.
 

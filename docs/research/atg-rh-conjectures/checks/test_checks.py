@@ -777,3 +777,30 @@ def test_cube_presentation_has_hamming_sum_dimensions():
     for m in (2, 3, 4):
         for ell in range(1, m):
             assert l113.cube_ok(m, ell)
+
+
+# ---- C₂ cited facts: R5 §4.4 rectangle filling, Jung criterion ---------------------------
+import cited_facts as cf  # noqa: E402
+
+RATIONALS = [F(p, q) for p in range(1, 7) for q in range(1, 5)]
+
+
+def test_rectangle_step_bounds_are_tight_in_the_model():
+    rng = random.Random(4)
+    for _ in range(200):
+        a, b = rng.choice(RATIONALS), rng.choice(RATIONALS)
+        s, t = (F(rng.randint(0, 12), 12) for _ in range(2))
+        for name, slack in cf.rectangle_slacks(a, b, s, t).items():
+            assert slack == 0, name
+
+
+def test_quadrilateral_slack_is_not_trivially_zero():
+    # control: in the plane the slack of (4.5) is |A − B + C − D|², zero only on parallelograms
+    assert cf.quad_slack(((0, 0), (2, 0), (2, 1), (0, 2))) == 1
+
+
+def test_jung_regular_simplex_violates_and_cube_vertices_do_not():
+    for n in range(1, 8):
+        c2 = cf.jung_sq(n)
+        assert cf.ratio_sq(cf.regular_simplex(n + 1)) == cf.jung_sq(n + 1) > c2
+        assert cf.ratio_sq(cf.cube(n + 1)) == F(1, 4) <= c2

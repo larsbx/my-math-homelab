@@ -44,15 +44,33 @@ $\sup_k\gamma(\Gamma_k,\mathcal X)<\infty$.
 **Corollary B.** For every $n\ge1$ there are $b$-regular graphs $\Gamma_k$ with $|\Gamma_k|\to\infty$
 and
 $$\sup_k\ \sup\{\gamma(\Gamma_k,X): X \text{ complete CAT(0)},\ \dim X\le n\}<\infty,$$
-where $\dim$ is Kleiner's geometric dimension.
+where $\dim$ is Kleiner's geometric dimension. For CAT(0) spaces, $\dim X\le n$ iff every
+compact subset of $X$ has topological dimension $\le n$ [Kle; CL10, §2.1].
 
-*Proof of B from A, with $\ell=n+1$.*
-- Ultralimits of rescaled CAT(0) spaces of dimension $\le n$ are complete CAT(0) of
-  dimension $\le n$ [Lyt, Lemma 11.1], as cited in [arXiv:2404.19273].
-- An isometric $Q_{n+1}$ in a CAT(0) space spans an isometric solid cube $[0,1]^{n+1}$
-  [R5, §4.4]; for squares this is the flat rectangle theorem [BH, II.2].
-- That cube is a compact set of topological dimension $n+1$, so the geometric dimension
-  is $\ge n+1$ [Kle, Thm A]. Hence (U) holds. $\square$
+*Proof of B from A, with $\ell=n+1$.* Let $X_k$ be complete CAT(0) with $\dim X_k\le n$,
+and let $Y$ be an ultralimit of $(\lambda_kX_k,p_k)$. Rescaling preserves both CAT(0) and
+$\dim$, and $Y$ is complete CAT(0) [BH, II.3.10]. Let $c_n=\sqrt{n/2(n+1)}$.
+
+- **$\dim Y\le n$.** This is [Lyt05, Lemma 11.1], restated in [CL10, §2.1]. Here is a
+  direct proof from the Jung criterion [CL10, Thm 1.3]: a CAT(0) space has
+  $\dim\le n$ iff $\mathrm{rad}(B)\le c_n\,\mathrm{diam}(B)$ for every bounded $B$; and when
+  $\dim>n$, its proof exhibits a *finite* $B$ (of $n+2$ points) with strict inequality.
+  Suppose $\dim Y>n$ and take such a $B=\{\omega\text{-}\lim b^i_k\}$. With
+  $B_k=\{b^i_k\}$ we have $\mathrm{diam}\,B=\omega\text{-}\lim\mathrm{diam}\,B_k$, and the
+  circumcentres of the $B_k$ have an ultralimit within $\omega\text{-}\lim\mathrm{rad}\,B_k$
+  of every point of $B$, so $\mathrm{rad}\,B\le\omega\text{-}\lim\mathrm{rad}\,B_k$ (the
+  argument of [Iz23, Prop. 6.10]). Hence $\mathrm{rad}\,B_k>c_n\mathrm{diam}\,B_k$ for
+  $\omega$-almost every $k$, contradicting $\dim X_k\le n$.
+- **Cube filling.** An isometric $Q_{n+1}$ in a CAT(0) space spans an isometric solid
+  cube $[0,1]^{n+1}$, which is compact and convex [R5, §4.4]. The argument uses only
+  convexity of the metric [BH, II.2.2], (P1) in its general form, (P1′), and Lemma 2.1,
+  so it holds in every CAT(0) space; we rechecked it line by line
+  (`CITED-FACTS-CHECK.md`).
+- **Conclusion.** The cube is a compact set of topological dimension $n+1$, so
+  $\dim Y\ge n+1$, a contradiction. (Alternatively: a small regular $(n+1)$-simplex in the
+  convex flat cube has circumradius $c_{n+1}\mathrm{diam}>c_n\mathrm{diam}$, violating
+  the Jung criterion. The cube's vertex set alone does not: its ratio is
+  $\tfrac12\le c_n$.) Hence (U) holds. $\square$
 
 **Corollary C₂.** One sequence of bounded-degree graphs is an expander sequence, with a
 uniform constant, for every CAT(0) space of dimension $\le2$.
@@ -72,7 +90,15 @@ uniform constant, for every CAT(0) space of dimension $\le2$.
 ## 2. CAT(0) preliminaries
 
 **(P1) Midpoint inequality.** If $m$ is the midpoint of $[x,y]$, then
-$d(z,m)^2\le\tfrac12d(z,x)^2+\tfrac12d(z,y)^2-\tfrac14d(x,y)^2$.
+$d(z,m)^2\le\tfrac12d(z,x)^2+\tfrac12d(z,y)^2-\tfrac14d(x,y)^2$. More generally, for
+$p=[x,y]_s$: $d(z,p)^2\le(1-s)d(z,x)^2+s\,d(z,y)^2-s(1-s)d(x,y)^2$ [BH, II.1].
+
+**(P1′) Equality case.** If (P1) is an equality, the triangles $\Delta(x,m,z)$ and
+$\Delta(m,y,z)$ are flat. Indeed, by the law of cosines (P1) is an equality iff the
+comparison angles of the two triangles at $m$ sum to $\pi$. The Alexandrov angles at $m$
+sum to at least $\angle_m(x,y)=\pi$ and are bounded by the comparison angles
+[BH, II.1.7(4)], so each equals its comparison angle, and the Flat Triangle Lemma
+[BH, II.2.9] applies.
 
 **(P2) Barycentres** [Stu03]. A finitely supported probability measure $\mu$ on a complete
 CAT(0) space has a unique minimiser $b$ of $z\mapsto\int d(z,y)^2\,d\mu(y)$. For all $z$,
@@ -327,7 +353,7 @@ as $g\to\infty$. So every family witnessing C₂ has bounded girth.
 
 ## 7. What was checked
 
-Code and tests are in `checks/` of this directory; 83 tests pass.
+Code and tests are in `checks/` of this directory; 86 tests pass.
 
 | Step | How | Where |
 | --- | --- | --- |
@@ -340,7 +366,9 @@ Code and tests are in `checks/` of this directory; 83 tests pass.
 | Lemma 5.1 | by hand; each inequality evaluated on trees with exact barycentres (tight; a mutation check fails 72/72) | `R5-PORTS-CHECK.md` |
 | Lemma 5.2 | by hand; the involution and the three estimates evaluated on trees | `r5_ports.py` |
 | Prop. 6.1 and the tree bound | proofs; cages up to the Tutte 12-cage; 60 random trees | `cat0_expanders.py` |
-| Corollary B: ultralimit dimension; cube filling | **cited, not re-proved** [Lyt], [R5 §4.4], [Kle] | — |
+| Corollary B: ultralimit dimension | statement checked at source [Lyt05 via CL10 §2.1, IK24 Prop. 6]; direct proof from [CL10, Thm 1.3] given above | `CITED-FACTS-CHECK.md` |
+| Corollary B: cube filling | R5 §4.4 checked line by line for general CAT(0); every bound exactly tight in the model | `CITED-FACTS-CHECK.md`, `cited_facts.py` |
+| Corollary B: Jung constants, simplex vs cube | exact, $n\le7$ | `cited_facts.py` |
 
 Applying Corollary B with $n=2$ (so $\ell=3$) needs only $m=4$, which is exactly the case
 the certificate covers.
@@ -352,11 +380,17 @@ the certificate covers.
   John theorem (after Assaf Naor)*, Sém. Bourbaki 1188, arXiv:2201.12620.
 - [IN05] H. Izeki, S. Nayatani, *Combinatorial harmonic maps and discrete-group actions on
   Hadamard spaces*, Geom. Dedicata 114 (2005).
+- [CL10] P.-E. Caprace, A. Lytchak, *At infinity of finite-dimensional CAT(0) spaces*,
+  Math. Ann. 346 (2010) 1–21, arXiv:0810.2895.
+- [IK24] H. Izeki, A. Karlsson, *Torsion groups of subexponential growth cannot act on
+  finite-dimensional CAT(0)-spaces without a fixed point*, arXiv:2404.19273.
+- [Iz23] H. Izeki, *Isometric group actions with vanishing rate of escape on CAT(0)
+  spaces*, arXiv:2204.00206.
 - [Kle] B. Kleiner, *The local structure of length spaces with curvature bounded above*,
   Math. Z. 231 (1999).
 - [Kon12] T. Kondo, *CAT(0) spaces and expanders*, Math. Z. 271 (2012) 343–355.
-- [Lyt] A. Lytchak, *Open map theorem for metric spaces*, St. Petersburg Math. J. 17 (2006);
-  Lemma 11.1, as cited in arXiv:2404.19273.
+- [Lyt05] A. Lytchak, *Rigidity of spherical buildings and joins*, Geom. Funct. Anal. 15
+  (2005) 720–752, Lemma 11.1.
 - [MN13] M. Mendel, A. Naor, *Spectral calculus and Lipschitz extension for barycentric
   metric spaces*, AGMS 1 (2013), arXiv:1301.3963.
 - [MN14] M. Mendel, A. Naor, *Nonlinear spectral calculus and super-expanders*, Publ. IHÉS

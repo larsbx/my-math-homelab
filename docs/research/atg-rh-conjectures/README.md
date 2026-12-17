@@ -28,6 +28,7 @@ reports or is about where their methods lead.
 | `R5-PORTS-CHECK.md`, `checks/r5_ports.py` | R5 §11.1.2–11.1.3 re-derived and checked step by step on trees, against Mendel–Naor | correct given Lemma 11.3; MN's published product bound would not suffice |
 | `LEMMA113-CHECK.md`, `checks/lemma113.py` | Lemma 11.3's equality case: tuple-move connectivity (exhaustive), pair-level connectivity (union-find, m = 2; transvection certificate, m ≤ 4) | ✓; §11.1 now checked end to end |
 | `C2-NOTE.md` | Standalone note for experts: Theorem A (universal expanders under (U)), Corollary C₂, full proofs, sharpness, verification table; `pandoc -s C2-NOTE.md -o C2-NOTE.tex` | written; argument credited to R5 §11.1 |
+| `CITED-FACTS-CHECK.md`, `checks/cited_facts.py` | C₂'s two cited facts at source: ultralimit dimension bound (corrected citation, direct proof via the Jung criterion), R5 §4.4 cube filling line by line | ✓ both hold |
 | `checks/test_checks.py` | self-tests for all harnesses | `cd checks && python3 -m pytest -q` |
 
 Checks are stdlib-only Python. Next steps, in order of cost:
@@ -39,9 +40,10 @@ Checks are stdlib-only Python. Next steps, in order of cost:
    and it would give universal expanders for all CAT(0) spaces of dimension ≤ n.
    §11.1.2–11.1.3 check out ([R5-PORTS-CHECK.md](R5-PORTS-CHECK.md)), and so does Lemma
    11.3's connectivity step ([LEMMA113-CHECK.md](LEMMA113-CHECK.md)). The corollary C₂,
-   universal expanders for all CAT(0) spaces of dimension ≤ 2, is now checked modulo two
-   cited facts, and written up for experts in [C2-NOTE.md](C2-NOTE.md). Next, check the
-   two cited facts (Lytchak's ultralimit dimension bound, R5 §4.4 cube filling) at source.
+   universal expanders for all CAT(0) spaces of dimension ≤ 2, is written up for experts
+   in [C2-NOTE.md](C2-NOTE.md), and its two cited facts check out at source
+   ([CITED-FACTS-CHECK.md](CITED-FACTS-CHECK.md)). Next, send the note to an expert in
+   nonlinear spectral gaps; the steps most worth scrutiny are Lemmas 3.4 and 5.2.
 
 ## Sources
 
