@@ -28,10 +28,10 @@ reports or is about where their methods lead.
 Checks are stdlib-only Python. Next steps, in order of cost:
 1. Run the axiom audit (C1).
 2. Find a primary source for the reported ERH and abc claims, if one exists.
-3. Read R5 (*Euclidean geometry in the asymptotic spectrum of tensors*) past its
-   introduction. By Proposition Q, its main theorem needs spectral points that are not
-   quantum functionals as soon as four sites are on a line. Find where it constructs them,
-   and whether they decide C3′ on three sites.
+3. Check R5's planar case. Its flats of dimension ≥ 2 need spectral points whose wire metrics
+   are not tree metrics. That is the only part of R5 that is new on spectral points, and it
+   rests on the contradiction argument in its Parts II–III. The line case is already known
+   (laminar points, Botero et al. 2026).
 
 ## Sources
 
@@ -42,6 +42,9 @@ Checks are stdlib-only Python. Next steps, in order of cost:
 - [OpenAI, Arithmetic tensor geometry (LaTeX source)](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex): R3, read
 - [OpenAI, Adelic comparison for tensors and Hodge filtrations (LaTeX source)](https://github.com/openai/math/blob/main/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026/build/main.tex): R4, read
 - [OpenAI, Euclidean geometry in the asymptotic spectrum of tensors (LaTeX intro)](https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex): R5, introduction read
+- [Botero, Christandl, Fraser, Leigh, Nieuwboer, On quantum functionals for higher-order tensors (arXiv 2604.18283)](https://arxiv.org/abs/2604.18283): laminar quantum functionals anchor new spectral points
+- [Alman, Li, Pratt, The edge of the asymptotic spectrum of tensors (arXiv 2604.01386)](https://arxiv.org/abs/2604.01386)
+- [Vrana, Zuiddam, The asymptotic spectrum of tensors is connected (arXiv 2611.34664)](https://arxiv.org/abs/2611.34664)
 - [Christandl, Vrana, Zuiddam, Universal points in the asymptotic spectrum of tensors (JAMS 2023)](https://arxiv.org/abs/1709.07851): quantum functionals equal support functionals on free tensors
 - [Eto, Reading OpenAI's proof of abc](https://hexagonmath.org/2612.01760v1): self-described as primarily AI-generated
 
