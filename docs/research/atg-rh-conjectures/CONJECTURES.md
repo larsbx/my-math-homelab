@@ -15,6 +15,7 @@ Notation: `S ⊂ ℝ^d` finite, `q` the index alphabet size, `V₁` the first in
 | R2 | The R1 route depends on Ferrero–Washington (μ = 0, abelian fields over ℚ), "cited in neither edition" | reported by the riemann-rev map |
 | R3 | OpenAI ATG (dated 9 Dec 2026, posted 11 Dec): a shared index on `S` costs `W(S)·log q`, `W` the Gaussian mean width (`= ½·Per` in ℝ²), stable under two simultaneous errors | **preprint source read**; definitions and theorem statements below; proofs not checked |
 | R4 | OpenAI adelic comparison preprint: an adelic product inequality for placed tensors | **preprint source read**. It does **not** mention RH, ERH, L-functions or abc, and neither does R3. The ERH/abc claims come only from secondary expositions, and no primary source for them was found |
+| R5 | OpenAI, *Euclidean geometry in the asymptotic spectrum of tensors* (24 Nov 2026): over every field, compatible spectral points with wires priced at Euclidean length and labels at `W(S)·log q` | **introduction read** (`build/intro.tex`); the construction is not checked. By Proposition Q (C3) it needs spectral points beyond the quantum functionals |
 
 ## The extracted ATG model
 
@@ -281,13 +282,51 @@ candidate is defined only on tensors given in a free basis. Whether it extends t
 functional satisfying item 2 at infinity, which requires invariance under local unitaries,
 is open. So is the moving-leg Lipschitz rule.
 
-> **C3′ (sharpened open part).** On three-point tensors written in a free basis, the
-> preprint's `H` equals `H_θ`, and `P_v` is supported on `P_v^θ`. Consequences:
-> - the narrowed conjecture holds for every free three-point tensor, `W` and `U` included;
-> - `H(W) = W(S)·max_p Σ θ_i·h(p_i)`, falsifiable at the equilateral triangle, where it
->   predicts `H(W) = h(1/3)·W(S)`, the subrank bound.
+**What the preprints say `H` is.** Neither paper fixes a single `H`. R3's
+`thm:geometric-cost` says compatible complex systems *exist*, of the form
+`H = Δ(S)·log φ_S` with `φ_S` a Strassen spectral point on the grouped sites. It requires
+`φ_S(V ⊗ 1) = φ_I(V)^{Δ(I)/Δ(S)}` on subsets, and it writes `𝒫` for the pointwise supremum
+over all such systems. R4's `thm:Aprices` says "there is a geometric tensor functional
+`H`", and its introduction names "the singleton quantum functionals of Christandl, Vrana
+and Zuiddam" as an example. Both cite R5 for the existence. R5 is OpenAI's *Euclidean
+geometry in the asymptotic spectrum of tensors* (24 Nov 2026); only `build/intro.tex` was
+read, SHA-256 `d954afc0…5ccf`. R5's `thm:main` claims that over every field and in every
+real Hilbert space there are compatible spectral points `F_S` with
+`H = W(S)·log F_S` and `H(D_S(q)) = W(S)·log q`. Its `thm:flats` claims spectral flats in
+every dimension.
+
+**Proposition Q (quantum functionals fit only three sites; proved, tested).** A quantum
+functional `F^ϑ` (`ϑ` in the simplex on the sites) prices a label on `I` at
+`Σ_{i∈I} ϑ_i·log q`, because the GHZ state on `I` has maximally mixed marginals exactly
+there. Compatibility with `H(D_I(q)) = W(I)·log q` therefore needs **point weights**
+`θ = W(S)·ϑ` with `W(I) = Σ_{i∈I} θ_i` for every `|I| ≥ 2`. Then:
+- **Three points:** the Gromov products are the unique solution. So among quantum
+  functionals, the compatible system on three sites is unique, and it is `H_θ`.
+- **Four distinct points in the plane:** there is no solution, by cases.
+  - Convex position: the diagonals sum to strictly more than either pair of opposite
+    sides, but the pair sums would all have to equal `Σθ`.
+  - One point inside the triangle of the others: `W(S) = W(triangle)` forces the inner
+    weight to vanish. The inner point would then lie on all three sides.
+  - Three collinear points: the middle weight vanishes, which puts the middle point on a
+    segment that leaves the line.
+  - Four collinear points: the two inner weights vanish, which makes the inner points
+    coincide.
+  - Wire prices alone don't decide this: the centred equilateral triangle *is* a star
+    metric, and fails only on the full set.
+- **Consequence:** R5's `thm:main`, even restricted to a line (`thm:flats` in dimension 1)
+  with four sites, requires spectral points over `ℂ` that are **not** quantum functionals.
+  To our knowledge, quantum functionals are the only known spectral points on all complex
+  tensors of order ≥ 3. Constructing others is the open problem surveyed by
+  Wigderson–Zuiddam. So R5 claims to solve it; that is the claim to check first in R5.
+
+> **C3′ (restated).** On three sites, every compatible system is the quantum functional
+> `H_θ`. Equivalently, for every such `H`, and for `𝒫`, `H(W) = W(S)·max_p Σθ_i·h(p_i)`,
+> and `P_v` is supported on `P_v^θ`. Consequences:
+> - the narrowed conjecture holds for every free three-site tensor, `W` and `U` included;
+> - at the equilateral triangle, `𝒫(W) = h(1/3)·W(S)`, the subrank bound.
 >
-> Beyond three points, point weights do not exist, and a different mechanism is needed.
+> Proposition Q shows this is special to three sites. From four sites on, R5's systems must
+> use new spectral points, and the values of those points on `W`-like tensors are unknown.
 
 ### abc in this language
 
