@@ -1,0 +1,375 @@
+---
+title: "Universal expanders for CAT(0) spaces of bounded dimension"
+subtitle: "An extraction of §11 of an unrefereed preprint, with independent checks"
+date: "17 December 2026 (draft)"
+---
+
+> **Status.** The argument below is not ours. It is the construction of "port graphs" in
+> §11.1 of *Euclidean geometry in the asymptotic spectrum of tensors* (OpenAI preprint,
+> 24 November 2026, unrefereed; cited as [R5]). There it serves as a lemma about
+> "spectral spaces". This note isolates it, states it for arbitrary classes of CAT(0)
+> spaces, and records which steps we checked and how (§7). If it is correct, it gives a
+> positive answer, in every finite dimension, to the strong form of Question 5 in
+> [Esk22]. We would be grateful for expert scrutiny, especially of Lemma 3.4 and
+> Lemma 5.2.
+>
+> To typeset: `pandoc -s C2-NOTE.md -o C2-NOTE.tex`.
+
+## 1. Statement
+
+Graphs are finite regular multigraphs, with loops allowed. A loop counts as one arc. For
+a symmetric stochastic matrix $M$ on a finite set $V$, and a map $x\colon V\to X$ into a
+metric space, set
+
+$$
+\mathcal V(x)=\frac{1}{|V|^2}\sum_{i,j\in V}d(x_i,x_j)^2,\qquad
+\mathcal E_M(x)=\frac{1}{|V|}\sum_{i,j\in V}M_{ij}\,d(x_i,x_j)^2 .
+$$
+
+$M$ has **bound** $\gamma$ on a class $\mathcal X$ if $\mathcal V(x)\le\gamma\,\mathcal E_M(x)$
+for all $x$ into all $X\in\mathcal X$. Write $\gamma(M,\mathcal X)$ for the least such
+$\gamma$. For a graph, $M$ is its normalised adjacency matrix. In the notation of
+[MN15, Esk22] this is $\gamma(A_G,d_X^2)$. Let $Q_\ell=\{0,1\}^\ell\subset\mathbb R^\ell$
+carry the Euclidean metric.
+
+**Theorem A.** Let $\ell\ge2$, and let $\mathcal X$ be a class of complete CAT(0) spaces
+satisfying
+
+> **(U)** for all $X_k\in\mathcal X$, $\lambda_k>0$, $p_k\in X_k$ and every non-principal
+> ultrafilter, the ultralimit of $(\lambda_kX_k,p_k)$ contains no isometric copy of $Q_\ell$.
+
+Then there are $b\in\mathbb N$ and $b$-regular graphs $\Gamma_k$ with $|\Gamma_k|\to\infty$ and
+$\sup_k\gamma(\Gamma_k,\mathcal X)<\infty$.
+
+**Corollary B.** For every $n\ge1$ there are $b$-regular graphs $\Gamma_k$ with $|\Gamma_k|\to\infty$
+and
+$$\sup_k\ \sup\{\gamma(\Gamma_k,X): X \text{ complete CAT(0)},\ \dim X\le n\}<\infty,$$
+where $\dim$ is Kleiner's geometric dimension.
+
+*Proof of B from A, with $\ell=n+1$.*
+- Ultralimits of rescaled CAT(0) spaces of dimension $\le n$ are complete CAT(0) of
+  dimension $\le n$ [Lyt, Lemma 11.1], as cited in [arXiv:2404.19273].
+- An isometric $Q_{n+1}$ in a CAT(0) space spans an isometric solid cube $[0,1]^{n+1}$
+  [R5, §4.4]; for squares this is the flat rectangle theorem [BH, II.2].
+- That cube is a compact set of topological dimension $n+1$, so the geometric dimension
+  is $\ge n+1$ [Kle, Thm A]. Hence (U) holds. $\square$
+
+**Corollary C₂.** One sequence of bounded-degree graphs is an expander sequence, with a
+uniform constant, for every CAT(0) space of dimension $\le2$.
+
+**Context.**
+- **The δ method.** Every classical expander is uniform over any family with
+  Izeki–Nayatani invariant $\sup\delta<1$ [IN05, Toy10, Toy11]. This covers smooth
+  Hadamard manifolds, cocompact spaces and spaces with "bounded singularities".
+- **Dimension 2 is beyond it.** Kondo's space [Kon12] is a Euclidean cone over expanders
+  and has $\delta=1$. Mendel–Naor [MN15] show that random regular graphs are *not*
+  expanders for Euclidean cones over random graphs, with $\gamma\gtrsim(\log n)^2$. Both
+  spaces are 2-dimensional. So the graphs in C₂ must be special: they cannot be random,
+  and by Proposition 6.1 they must have bounded girth.
+- **In dimension 1** there is nothing to prove: R-trees have $\delta=0$, so every graph
+  satisfies $\gamma\le2/\lambda_1$ (§6).
+
+## 2. CAT(0) preliminaries
+
+**(P1) Midpoint inequality.** If $m$ is the midpoint of $[x,y]$, then
+$d(z,m)^2\le\tfrac12d(z,x)^2+\tfrac12d(z,y)^2-\tfrac14d(x,y)^2$.
+
+**(P2) Barycentres** [Stu03]. A finitely supported probability measure $\mu$ on a complete
+CAT(0) space has a unique minimiser $b$ of $z\mapsto\int d(z,y)^2\,d\mu(y)$. For all $z$,
+$$\int d(z,y)^2\,d\mu\ \ge\ d(z,b)^2+\int d(b,y)^2\,d\mu .$$
+
+**Lemma 2.1 (quadrilateral inequality and its equality case).** For points $A,B,C,D$,
+$$d(A,C)^2+d(B,D)^2\le d(A,B)^2+d(B,C)^2+d(C,D)^2+d(D,A)^2 .$$
+At equality, $d(A,B)=d(C,D)$ and $d(B,C)=d(D,A)$.
+
+*Proof.* Let $M$ be the midpoint of $[A,C]$, and write $XY$ for $d(X,Y)$.
+- **The inequality.** Apply (P1) with $z=B$ and with $z=D$, and use
+  $BD^2\le(BM+MD)^2\le2BM^2+2MD^2$. Adding gives the inequality.
+- **$M$ bisects $BD$.** At equality all three steps are sharp, so $BM=MD=BD/2$ and $M$ is
+  the midpoint of $[B,D]$.
+- **The other diagonal.** Apply (P1) on $[B,D]$ with $z=A$ and $z=C$, where
+  $AM=CM=AC/2$. The sum is the inequality again, which is an equality, so both
+  applications are sharp.
+- **Conclusion.** The four sharp instances say that the two squared sides at each vertex
+  sum to $\tfrac12(AC^2+BD^2)$. Comparing vertices gives $AB=CD$ and $BC=DA$. $\square$
+
+## 3. The Grassmannian gap ([R5, Lemma 11.3])
+
+**Setting.**
+- Fix $m>\ell$. Let $W=\mathbb F_2^{2m}$ and $\mathcal G=\mathrm{Gr}(m,W)$.
+- An ordered pair $(U,V)$ in $\mathcal G$ has **class** $r$ if $\dim(U+V)=m+r$, for
+  $0\le r\le m$.
+- For $f\colon\mathcal G\to X$, $B_r(f)$ is the mean of $d(f(U),f(V))^2$ over class-$r$
+  pairs.
+- $\mathrm{GL}(W)$ is transitive on each class.
+
+**Lemma 3.1.** $B_{r+s}\le B_r+B_s$ for $r,s\ge1$ with $r+s\le m$. Hence $B_r\le rB_1$.
+
+*Proof.* Take $K,R_0,R_1,S_0,S_1$ in direct sum, of dimensions $m-r-s,r,r,s,s$. The four
+spaces $K+R_i+S_j$ form a quadrilateral whose diagonals have class $r+s$ and whose sides
+have classes $r,s,r,s$. Apply Lemma 2.1 to $f\circ g$ and average over
+$g\in\mathrm{GL}(W)$. Each pair is then uniform on its class. $\square$
+
+**Lemma 3.2 (equality).** Suppose $B_1(f)=1$ and $B_m(f)=m$. Then for every $0<r<m$, every
+class-$r$ pair satisfies $d(f(U),f(V))^2=r$.
+
+*Proof.* **Every quadrilateral is flat.** For $0<r<m$,
+$m=B_m\le B_r+B_{m-r}\le r+(m-r)$, so $B_r=r$ for all $r$. Each averaged inequality of
+Lemma 3.1 is then an equality, and its deficits are nonnegative, so every single
+quadrilateral is an equality configuration. Lemma 2.1 applied to type $(r,1)$ gives
+
+$$
+d\big(f(K{+}R_0{+}S_0),f(K{+}R_1{+}S_0)\big)=d\big(f(K{+}R_0{+}S_1),f(K{+}R_1{+}S_1)\big).\tag{$\star$}
+$$
+
+It remains to show that the identities $(\star)$ connect all class-$r$ pairs.
+
+**Presentations.** A *presentation* of a class-$r$ pair is an independent tuple
+$(u_1,\dots,u_r,w_1,\dots,w_r,s_1,\dots,s_{m-r})$ with the pair equal to
+$(S+U,\,S+U')$, where $U=\langle u\rangle$, $U'=\langle w\rangle$ and $S=\langle s\rangle$.
+Every class-$r$ pair has one.
+
+*Claim T.* Let $\tau$ be an independent tuple of length $<2m$ with a prescribed subtuple
+$F$. The moves "replace one non-prescribed column by a vector outside $\langle\tau\rangle$"
+connect all independent tuples of that length that contain $F$ in the same positions.
+
+*Proof of T.* **Single-column changes reduce to moves.** Take any change $c\mapsto v$ of
+one free column that keeps the tuple independent.
+- If $v\notin\langle\tau\rangle$, it is a move.
+- Otherwise pick $y\notin\langle\tau\rangle$; one exists because the length is $<2m$.
+  Replace $c$ by $y$; then $v\notin\langle\tau-c+y\rangle$. Indeed, $v=o+\epsilon y$
+  with $o\in\langle\tau-c\rangle$ forces either $y\in\langle\tau\rangle$ or
+  $v\in\langle\tau-c\rangle$, and both are excluded. Now replace $y$ by $v$.
+
+**Such changes connect all tuples.** Extend two tuples to bases $\beta,\beta'$ of $W$. Then
+$\beta'=\beta X$, where $X$ is the identity on the coordinates of $F$. Such $X$ are
+generated by elementary column operations "add column $j$ to column $i$" with
+$i\notin F$, since over $\mathbb F_2$ the group is generated by transvections. Each
+operation either changes one column of the tuple, keeping it independent, or changes a
+column outside it. $\square$
+
+**Constancy in the completion.**
+- Fix $(u,w)$. Replacing a completion column $s_k$ by $s'\notin\langle u,w,s\rangle$ is an
+  instance of $(\star)$, with $K=\langle s_{\neq k}\rangle$, $R_0=U$, $R_1=U'$,
+  $S_0=\langle s_k\rangle$ and $S_1=\langle s'\rangle$. The direct sum has dimension
+  $m+r+1\le2m$.
+- By T, with $F=(u,w)$ and length $m+r<2m$, the distance is a function $\varphi(u,w)$ of
+  $(u,w)$ alone.
+
+**Constancy in $(u,w)$.**
+- Replace one column $z$ of $(u,w)$ by $z'\notin\langle u,w\rangle$. Choose a completion
+  containing $z+z'$; this is possible because $m-r\ge1$. Then $S+U$ and $S+U'$ do not
+  change, so $\varphi$ is invariant.
+- By T, with $F=\varnothing$ and length $2r<2m$, $\varphi$ is constant. It therefore
+  equals $B_r=r$. $\square$
+
+**Lemma 3.3 (cube).** Under the conclusion of Lemma 3.2, $f$ contains an isometric $Q_\ell$.
+
+*Proof.* Take independent columns $a_1,b_1,\dots,a_\ell,b_\ell,c_1,\dots,c_{m-\ell}$; their
+number $m+\ell$ is at most $2m$. Put $e^0_i=a_i$ and $e^1_i=b_i$, and for
+$\sigma\in\{0,1\}^\ell$ let $P_\sigma=\langle c_1,\dots,c_{m-\ell},e^{\sigma_1}_1,\dots,e^{\sigma_\ell}_\ell\rangle$. The pair $(P_\sigma,P_\tau)$ has class
+equal to the Hamming distance $|\sigma-\tau|$, which is $<m$. Hence
+$d(f(P_\sigma),f(P_\tau))^2=|\sigma-\tau|$. $\square$
+
+**Lemma 3.4 (gap).** Assume (U). There is an $\eta>0$, depending on $\mathcal X$ and $m$, with
+$B_m(f)\le(m-\eta)B_1(f)$ for all $X\in\mathcal X$ and all $f\colon\mathcal G\to X$.
+
+*Proof.*
+- **Normalise.** If $B_1=0$ then $B_m=0$. Otherwise suppose the lemma fails. Then there
+  are $f_k\colon\mathcal G\to X_k$, rescaled so that $B_1=1$, with $B_m\to m$.
+- **Bounded data.** Every squared distance in class $r$ is at most $N_r\cdot r$, where
+  $N_r$ is the number of class-$r$ pairs. So the finitely many distances are bounded.
+- **Pass to the limit.** In the ultralimit of $(X_k,f_k(U_0))$ the maps converge to an
+  $f$ with $B_1=1$ and $B_m=m$.
+- **Contradiction.** Lemmas 3.2 and 3.3 then give an isometric $Q_\ell$ in the
+  ultralimit, which (U) forbids. $\square$
+
+*Sharpness.* Without (U), $\eta$ can be $0$.
+- **The example.** Let $K=\mathbb F_2((t))$, $O=\mathbb F_2[[t]]$ and $L_0=O^{2m}$. The
+  map $U\mapsto tL_0+\tilde UO$ embeds $(\mathcal G,\sqrt{2r})$ isometrically into the
+  Bruhat–Tits building of $\mathrm{PGL}_{2m}(K)$. The reason: an $\mathbb F_2$-basis
+  adapted to $U$ and $U'$ lifts to an apartment that contains both lattices, at the
+  vertices $1-1_I$ and $1-1_J$.
+- **Hilbert space.** In contrast, $\sup B_m/B_1=2-2^{1-m}$, computed exactly for
+  $m\le6$. So Hilbert space has a large gap even though it contains every cube.
+
+## 4. Sparse matrices with slowly growing bound ([R5, §11.1.2])
+
+Fix $m$ a power of two with $m>\ell$. Shrink $\eta$ so that $m-\eta>1$, and pick $\varepsilon>0$
+with $1<\alpha:=(m-\eta)(1+\varepsilon)<m$. Bounds are taken on $\mathcal X$.
+
+**Lemma 4.1.** For every power of two $D\ge2$ and every $j\ge0$, there is a symmetric
+stochastic matrix $M_{D,j}$ on $D^{m^j}$ points with row support $\le C_jD$ and bound
+$\le C'\alpha^j$. Here $C'$ is independent of $D$ and $j$.
+
+*Proof.* Induct on $j$. Take $M_{D,0}=J/D$, which has bound $1$. Given $M=M_{D,j}$ on $N$
+points with bound $\gamma$, let $E=\mathbb F_2^{\log_2N}$ and $\Omega=E^m$.
+
+**Vertex laws.** Fix an ordered basis of each $U\in\mathcal G$. A uniform linear
+$\phi\colon W\to E$ defines $\omega_U(\phi)=(\phi u_1,\dots,\phi u_m)\in\Omega$.
+- $\omega_U$ is uniform.
+- For complementary $U,V$, the variables $\omega_U,\omega_V$ are independent.
+- For an adjacent pair, with $I=U\cap V$ of dimension $m-1$, they are independent given
+  $\rho=\phi|_I$. Each is uniform on a fiber $F_U(\rho)$, respectively $F_V(\rho)$, of
+  size $N$. For each endpoint these fibers partition $\Omega$; they are the fibers of a
+  surjective linear map $\Omega\to\mathrm{Hom}(I,E)$.
+
+**Apply the gap.** Given $x\colon\Omega\to X$, Lemma 3.4 applied to $U\mapsto x(\omega_U)$ and
+averaged over $\phi$ gives
+$$\mathcal V(x)\le(m-\eta)\cdot\mathrm{avg}_{(U,V)\ \mathrm{adj}}\ \mathbb E\,d(x_{\omega_U},x_{\omega_V})^2 .$$
+
+**Compare through a permutation.** Fix an adjacent pair $(U,V)$.
+- Choose bijections $F_U(\rho)\to F_V(\rho)$. Together they form a permutation $\pi$ of
+  $\Omega$. Let $P=(\Pi+\Pi^{\top})/2$, where $\Pi$ is its permutation matrix.
+- Let $G_{UV}$ be the direct sum of copies of $M$ on the fibers $F_U(\rho)$.
+- Write $a=\omega_U$ and $b=\omega_V$. Then $\pi^{-1}b$ and $a$ are independent and uniform
+  on $F_U(\rho)$, and $b$ is uniform on $\Omega$. Hence
+$$\mathbb E\,d(x_a,x_b)^2\le(1+\varepsilon)\gamma\,\mathcal E_{G_{UV}}(x)+(1+\tfrac1\varepsilon)\,\mathcal E_{P}(x).$$
+
+**Normalise.** Average over adjacent pairs and normalise by
+$c=(1+\varepsilon)\gamma+1+1/\varepsilon$. The resulting symmetric stochastic matrix has bound
+$\alpha\gamma+(m-\eta)(1+1/\varepsilon)$, size $N^m$, and row support at most a fixed multiple
+of the old support plus a constant. Iterating gives $\gamma_j\le C'\alpha^j$. $\square$
+
+**Lemma 4.2 (rounding).** Let $M$ have row support $\le s$ and bound $\gamma$, and let $h$
+be a power of two with $2s\le h\le4s$. The arc counts $\lceil hM_{uv}/2\rceil$, with each
+row padded by loops to total $h$, form an $h$-regular multigraph with bound $\le2\gamma$.
+
+*Proof.* Before padding, each row sum is $\le h/2+s\le h$. Off the diagonal the new
+normalised entries are $\ge M_{uv}/2$. $\square$
+
+## 5. Amplification ([R5, §11.1.3])
+
+**Lemma 5.1 (lazy Cesàro).** Let $G$ have bound $\gamma\ge1$, put $A=(I+G)/2$, let $t$ be
+even, and let $S=t^{-1}\sum_{h=1}^tA^h$. Then $S$ has bound $\le\max\{12,48\gamma/t\}$.
+
+*Proof.*
+- **Barycentric flow.** Set $x^0=x$, and let $x^{g+1}_i$ be the barycentre of
+  $(x^g_j)_j$ with weights $A_{ij}$. Put
+  $E_g=|V|^{-1}\sum A_{ij}d(x^{g+1}_i,x^g_j)^2$ and
+  $D_g=|V|^{-1}\sum_i d(x^g_i,x_i)^2$.
+- **The flow inequality.** Run a stationary walk $i_0,\dots,i_h$. Apply (P2) at each step
+  backwards from $i_h$, with test point $x_{i_0}$. This gives
+  $\mathcal E_{A^h}(x)\ge D_h+\sum_{g<h}E_g$.
+- **Choose $g$.** Summing over $h\le t$, and using $D_0=0$, gives some $g<t/2$ with
+  $D_g+\tfrac t2E_g\le2\mathcal E_S(x)$.
+- **Laziness.** Comparing through $x^{g+1}_i$ gives $\mathcal E_G(x^g)\le4E_g$, because
+  half of each row of $A$ stays put.
+- **Assemble.** $\mathcal V(x)\le3(2D_g+\mathcal V(x^g))\le6D_g+12\gamma E_g$. Considering
+  the cases $\gamma\le t/4$ and $\gamma>t/4$ gives the bound. $\square$
+
+**Lemma 5.2 (one replacement step).** Suppose:
+- $\Gamma$ is $b$-regular on $V$ with bound $\gamma\ge1$;
+- $t$ is even and $t(2b)^t$ divides $Q$;
+- $H$ is $(b/2)$-regular on $[Q]$ with bound $\beta\ge1$.
+
+Then there is a $b$-regular graph $\Gamma'$ on $V\times[Q]$ with bound
+$\le C_1\beta\,(1+C_0(1+\gamma/t))$, where $C_0=48$ and $C_1=54$.
+
+*Proof.*
+
+**Construction.** This is the balanced replacement product [RVW02, Def. 6.6] of the
+$Q$-regular multigraph of $S$ with $H$. The entries of $S$ lie in $(t(2b)^t)^{-1}\mathbb Z$,
+so $QS$ is integral.
+- Split cloud $u$ into parts of sizes $QS_{uv}$.
+- Match part $(u,v)$ with part $(v,u)$; for $u=v$ use fixed points. This is an involution
+  $\mu$ of the ports.
+- $\Gamma'$ uses $H$ inside each cloud and $\mu$ between clouds, with $b/2$ arcs each. Its
+  matrix is $\tfrac12(I\otimes H)+\tfrac12\mu$.
+
+**Energy terms.** Let $y_u$ be the barycentre of cloud $u$, and let $V_0$ be the mean
+squared distance from a port to its own barycentre. Then:
+- $V_0\le\beta\,\mathcal E_{\rm in}$, by minimisation;
+- $\mathcal E_S(y)\le3(2V_0+\mathcal E_{\rm match})$, by three segments, since $\mu$ preserves
+  the uniform law;
+- $\mathcal V(x)\le3(2V_0+\mathcal V(y))$.
+
+With $\mathcal V(y)\le C_0(1+\gamma/t)\,\mathcal E_S(y)$ and
+$\mathcal E_{\Gamma'}=\tfrac12(\mathcal E_{\rm in}+\mathcal E_{\rm match})$, these combine
+to the stated bound. $\square$
+
+*Remark.* [MN14, Thm 1.13(V)] bounds the balanced replacement product by
+$6\gamma_+(G_1)\gamma_+(G_2)^2$. That is quadratic in $\beta$, and below it would require
+$\alpha^2<m$. Lemma 5.2 needs, and proves, a bound linear in $\beta$; the linearity comes
+from CAT(0) barycentres.
+
+*Proof of Theorem A.*
+- **Fix $j$.** Let $\beta=\max\{1,2C'\alpha^j\}$ and $t=m^j/4$. Choose $j$ so large that
+  $t$ is an even power of two and $C_1C_0\beta/t\le\tfrac12$. This is possible because
+  $\beta/t=O((\alpha/m)^j)$.
+- **Fix $D$, then the cloud graph.** Choose a power of two $D$ so large that
+  $t(16C_jD)^t\le D^{4t}=:Q$. Let $H$ be the rounding (Lemma 4.2) of $M_{D,j}$. It is
+  $h$-regular, with $h\le4C_jD$ a power of two. Put $b=2h$. Everything is a power of two,
+  so $t(2b)^t$ divides $Q$.
+- **Iterate.** Start from one vertex with $b$ loops, and apply Lemma 5.2 repeatedly. Then
+  $\gamma_{k+1}\le C_1\beta(1+C_0)+\gamma_k/2$, so every $\gamma_k$ is bounded and
+  $|\Gamma_k|=Q^k$. $\square$
+
+## 6. Remarks
+
+**Proposition 6.1 (necessary bounded girth).** Let $G$ be $d$-regular with girth $g$.
+Then $\mathrm{Cone}(G)$, with edge angle $2\pi/g$, is a 2-dimensional CAT(0) space. Send
+the vertices to radius $1$. This gives
+$$\gamma\ \ge\ (1-\beta_g)\,\frac{g^2}{2\pi^2},$$
+where $\beta_g$ is the fraction of pairs at distance $<g/4$. By the Moore bound, $\beta_g\to0$
+as $g\to\infty$. So every family witnessing C₂ has bounded girth.
+
+**Further remarks.**
+- **Effectivity.** $\eta$ comes from compactness, so neither $b$ nor the constant is
+  explicit. Explicit bounds would need an effective form of Lemma 3.4 on the class.
+- **Dimension 1.** An R-tree has $\delta=0$: the map
+  $\varphi(x)=d(x,b)\,u_{\mathrm{branch}(x)}$ into $\mathbb R^2$, with polygon-closing
+  unit vectors, works. Hence $\gamma(G,\text{trees})\le2/\lambda_1(G)$ for *every* graph.
+- **Questions.**
+  - Can (U) be weakened to a quantitative local condition?
+  - Is the dependence on $n$ necessary?
+  - Do the $\Gamma_k$ of C₂ also work for some CAT(0) spaces of infinite dimension?
+
+## 7. What was checked
+
+Code and tests are in `checks/` of this directory; 83 tests pass.
+
+| Step | How | Where |
+| --- | --- | --- |
+| Lemma 2.1 | by hand | §2 |
+| Lemma 3.1, its Hilbert value and building sharpness | exact rational computation, $m\le6$; proof | `CAT0-EXPANDER-TEST.md` |
+| Lemma 3.2, connectivity | exhaustive tuple-move BFS ($n=4,6$), union-find ($m=2$), $\mathrm{GL}(2m,2)$ transvection certificate ($m\le4$), with controls | `LEMMA113-CHECK.md`, `lemma113.py` |
+| Lemma 3.3 | exhaustive, $m\le4$ | `lemma113.py` |
+| Lemma 4.1, vertex laws | exact enumeration, $m=2$, $N\in\{2,4\}$ | `r5_ports.py` |
+| Lemma 4.2 | randomised property test | `r5_ports.py` |
+| Lemma 5.1 | by hand; each inequality evaluated on trees with exact barycentres (tight; a mutation check fails 72/72) | `R5-PORTS-CHECK.md` |
+| Lemma 5.2 | by hand; the involution and the three estimates evaluated on trees | `r5_ports.py` |
+| Prop. 6.1 and the tree bound | proofs; cages up to the Tutte 12-cage; 60 random trees | `cat0_expanders.py` |
+| Corollary B: ultralimit dimension; cube filling | **cited, not re-proved** [Lyt], [R5 §4.4], [Kle] | — |
+
+Applying Corollary B with $n=2$ (so $\ell=3$) needs only $m=4$, which is exactly the case
+the certificate covers.
+
+## References
+
+- [BH] M. Bridson, A. Haefliger, *Metric spaces of non-positive curvature*, Springer 1999.
+- [Esk22] A. Eskenazis, *Average distortion embeddings, nonlinear spectral gaps, and a metric
+  John theorem (after Assaf Naor)*, Sém. Bourbaki 1188, arXiv:2201.12620.
+- [IN05] H. Izeki, S. Nayatani, *Combinatorial harmonic maps and discrete-group actions on
+  Hadamard spaces*, Geom. Dedicata 114 (2005).
+- [Kle] B. Kleiner, *The local structure of length spaces with curvature bounded above*,
+  Math. Z. 231 (1999).
+- [Kon12] T. Kondo, *CAT(0) spaces and expanders*, Math. Z. 271 (2012) 343–355.
+- [Lyt] A. Lytchak, *Open map theorem for metric spaces*, St. Petersburg Math. J. 17 (2006);
+  Lemma 11.1, as cited in arXiv:2404.19273.
+- [MN13] M. Mendel, A. Naor, *Spectral calculus and Lipschitz extension for barycentric
+  metric spaces*, AGMS 1 (2013), arXiv:1301.3963.
+- [MN14] M. Mendel, A. Naor, *Nonlinear spectral calculus and super-expanders*, Publ. IHÉS
+  119 (2014), arXiv:1207.4705.
+- [MN15] M. Mendel, A. Naor, *Expanders with respect to Hadamard spaces and random graphs*,
+  Duke Math. J. 164 (2015), arXiv:1306.5434.
+- [R5] OpenAI, *Euclidean geometry in the asymptotic spectrum of tensors*, preprint,
+  24 Nov 2026, github.com/openai/math (unrefereed).
+- [RVW02] O. Reingold, S. Vadhan, A. Wigderson, *Entropy waves, the zig-zag graph product,
+  and new constant-degree expanders*, Ann. Math. 155 (2002).
+- [Stu03] K.-T. Sturm, *Probability measures on metric spaces of nonpositive curvature*,
+  Contemp. Math. 338 (2003).
+- [Toy10] T. Toyoda, *CAT(0) spaces on which a certain type of singularity is bounded*, Kodai
+  Math. J. 33 (2010), arXiv:1010.1963.
+- [Toy11] T. Toyoda, *Fixed point property for a CAT(0) space which admits a proper cocompact
+  group action*, arXiv:1102.0729.
