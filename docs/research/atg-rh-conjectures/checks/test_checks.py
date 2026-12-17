@@ -643,3 +643,137 @@ def test_grassmann_scheme_obeys_r5_averaged_quadrilateral_bound():
 def test_grassmann_hilbert_ratio_closed_form():
     for m in range(2, 7):                                 # sup_Hilbert B_m/B_1 = 2 − 2^{1−m}
         assert cx.max_ratio(*cx.grassmann(2, 2 * m, m)) == 2 - F(2) ** (1 - m)
+
+
+# ---- R5 §11.1.2–11.1.3, step by step on trees (non-Hilbert CAT(0)) -----------------------
+import r5_ports as rp  # noqa: E402
+
+
+def _random_points(T, k, rng):
+    pts = []
+    for _ in range(k):
+        a = rng.randrange(len(T.adj))
+        c = rng.choice(list(T.adj[a])) if T.adj[a] else a
+        pts.append(cx.Point(a, c, rng.uniform(0, T.adj[a][c]) if c != a else 0.0))
+    return pts
+
+
+def test_tree_barycenter_of_points_beats_a_fine_grid():
+    rng = random.Random(6)
+    for _ in range(40):
+        T = cx.random_tree(rng.randint(2, 8), rng)
+        pts, w = _random_points(T, rng.randint(1, 6), rng), [rng.random() for _ in range(6)]
+        b = cx.barycenter_of(T, pts, w)
+        F = lambda z: sum(wi * cx.pdist(T, p, z) ** 2 for p, wi in zip(pts, w))  # noqa: E731
+        grid = [cx.Point(a, c, ell * s / 50) for a in range(len(T.adj))
+                for c, ell in T.adj[a].items() for s in range(51)]
+        assert F(b) <= min(map(F, grid)) + 1e-9
+
+
+def test_barycentric_flow_inequalities_on_trees():
+    rng = random.Random(7)
+    for _ in range(12):
+        G = cx.random_regular(16, 3, rng)
+        A = rp.lazy(G)
+        T = cx.random_tree(rng.randint(3, 10), rng)
+        xs = [rp.flow_start(T, rng.randrange(len(T.adj))) for _ in G]
+        flow = rp.flow(T, A, xs, 6)
+        d2 = rp.sq(T)
+        for h in range(1, 7):                              # E_{A^h} ≥ D_h + Σ_{g<h} E_g
+            lhs = rp.energy(rp.power(A, h), d2(xs, xs))
+            D_h = sum(cx.pdist(T, p, q) ** 2 for p, q in zip(flow[h], xs)) / len(G)
+            assert lhs >= D_h + sum(rp.flow_energy(T, A, flow, g) for g in range(h)) - 1e-9
+        for g in range(6):                                 # E_G(x^g) ≤ 4 E_g
+            Gm = [[(1 / 3 if j in G[i] else 0) for j in range(16)]
+                  for i in range(16)]
+            assert rp.energy(Gm, d2(flow[g], flow[g])) <= 4 * rp.flow_energy(T, A, flow, g) + 1e-9
+
+
+def test_lazy_cesaro_bound_on_trees():
+    rng = random.Random(8)
+    for _ in range(10):
+        G = cx.random_regular(20, 3, rng)
+        gamma = 2 / cx.spectral_gap(G)                     # valid tree bound (T1)
+        T = cx.random_tree(rng.randint(3, 12), rng)
+        xs = [rp.flow_start(T, rng.randrange(len(T.adj))) for _ in G]
+        d2 = rp.sq(T)(xs, xs)
+        for t in (2, 4, 8):
+            S = rp.cesaro(rp.lazy(G), t)
+            assert rp.variance(d2) <= max(12, 48 * gamma / t) * rp.energy(S, d2) + 1e-9
+
+
+def test_grassmannian_vertex_laws_are_exact():
+    for m, N in ((2, 2), (2, 4)):
+        assert rp.grassmann_laws(m, N)                     # complementary: independent uniform
+        #                                                    adjacent: fibers of size N, partition
+
+
+def test_rounding_to_a_regular_multigraph_loses_at_most_half():
+    rng = random.Random(9)
+    for _ in range(20):
+        n = rng.randint(3, 9)
+        M = rp.random_sparse_stochastic(n, rng)
+        h = rp.rounding_degree(M)
+        R = rp.round_regular(M, h)
+        assert all(sum(r) == h for r in R) and all(R[i][j] == R[j][i] for i in range(n) for j in range(n))
+        for i in range(n):
+            for j in range(n):
+                if i != j:
+                    assert R[i][j] / h >= M[i][j] / 2 - 1e-12
+
+
+def test_balanced_replacement_step_inequalities_on_trees():
+    rng = random.Random(10)
+    outer = [frozenset({(i - 1) % 5, (i + 1) % 5}) for i in range(5)]      # b = 2, t = 2
+    S = rp.cesaro(rp.lazy(outer), 2)
+    Q = 2 * 4 ** 2                                                          # t(2b)^t = 32
+    inv = rp.port_involution(S, Q)
+    assert rp.realizes(inv, S, Q)
+    H = cx.random_regular(Q, 3, rng)
+    for _ in range(5):
+        T = cx.random_tree(rng.randint(3, 12), rng)
+        x = {(u, p): rp.flow_start(T, rng.randrange(len(T.adj))) for u in range(5) for p in range(Q)}
+        V0, Ein, Ematch, ES_y, Vy, Vx = rp.replacement_terms(T, outer, H, S, inv, x)
+        assert ES_y <= 3 * (2 * V0 + Ematch) + 1e-9
+        assert Vx <= 3 * (2 * V0 + Vy) + 1e-9
+        assert V0 <= (2 / cx.spectral_gap(H)) * Ein + 1e-9                  # V0 ≤ β E_in
+
+
+# ---- R5 Lemma 11.3: the connectivity step ------------------------------------------------
+import lemma113 as l113  # noqa: E402
+
+
+def test_single_column_moves_connect_independent_tuples_shorter_than_n():
+    # R5: tuples of length < 2m with a fixed prefix; move = replace one free column
+    # by a vector outside the current total span.
+    for n, f, k in ((4, 0, 1), (4, 0, 2), (4, 0, 3), (4, 1, 2), (4, 2, 1), (4, 1, 1),
+                    (6, 0, 2), (6, 2, 2), (6, 4, 1), (6, 2, 3), (6, 3, 2)):
+        assert l113.tuple_moves_connected(n, f, k)
+
+
+def test_tuple_moves_disconnect_full_bases():
+    # control: at length n there is no vector outside the span, so nothing moves
+    assert not l113.tuple_moves_connected(4, 2, 2)
+    assert not l113.tuple_moves_connected(4, 0, 4)
+
+
+def test_r1_quadrilateral_sides_make_each_class_one_component_m2_direct():
+    assert l113.direct_components(2, 1) == 1
+
+
+def test_transvection_certificate_agrees_with_direct_count_and_has_teeth():
+    assert l113.certificate(2, 1)
+    for m in (2, 3, 4):
+        assert not l113.certificate(m, 1, with_move=False)   # stabiliser alone: proper
+
+
+def test_lemma_113_connectivity_for_m_up_to_4():
+    for m in (2, 3, 4):
+        for r in range(1, m):
+            assert l113.certificate(m, r), (m, r)
+
+
+def test_cube_presentation_has_hamming_sum_dimensions():
+    for m in (2, 3, 4):
+        for ell in range(1, m):
+            assert l113.cube_ok(m, ell)

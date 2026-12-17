@@ -148,21 +148,55 @@ class Point:
         return min(T.dist[x][self.a] + self.t, T.dist[x][self.c] + ell - self.t)
 
 
-def barycenter(T: Tree, pts: Sequence[int], w: Sequence[float]) -> Point:
-    """argmin_p Σ w_x d(x, p)²: the energy is convex on the tree, so minimise edge by edge."""
+def vertex(x: int) -> Point:
+    return Point(x, x, 0.0)
+
+
+def _ends(T: Tree, p: Point) -> list[tuple[int, float]]:
+    return [(p.a, 0.0)] if p.c == p.a else [(p.a, p.t), (p.c, T.adj[p.a][p.c] - p.t)]
+
+
+def _pos(T: Tree, p: Point, a: int, c: int) -> float | None:
+    """Position of p along the edge a→c, or None if p is not on that closed edge."""
+    ell = T.adj[a][c]
+    if p.c == p.a:
+        return 0.0 if p.a == a else ell if p.a == c else None
+    if {p.a, p.c} != {a, c}:
+        return None
+    return p.t if p.a == a else ell - p.t
+
+
+def pdist(T: Tree, p: Point, q: Point) -> float:
+    if p.c != p.a and (pos := _pos(T, q, p.a, p.c)) is not None:
+        return abs(pos - p.t)
+    if q.c != q.a and (pos := _pos(T, p, q.a, q.c)) is not None:
+        return abs(pos - q.t)
+    return min(dp + T.dist[u][v] + dq for u, dp in _ends(T, p) for v, dq in _ends(T, q))
+
+
+def barycenter_of(T: Tree, pts: Sequence[Point], w: Sequence[float]) -> Point:
+    """argmin_z Σ w d(p, z)². On an edge a→c each term is (τ − κ)² for a fixed κ, so the
+    restricted minimiser is the clipped weighted mean; the energy is convex on the tree."""
+    if len(T.adj) == 1:
+        return vertex(0)
+    W = sum(w[: len(pts)])
+
     def edge_min(a: int, c: int) -> tuple[float, Point]:
         ell = T.adj[a][c]
-        near = [T.dist[x][a] < T.dist[x][c] for x in pts]
-        # F(t) = Σ_near w (d_a + t)² + Σ_far w (d_c + ℓ − t)²
-        W = sum(w)
-        lin = sum(wi * (T.dist[x][a] if s else -(T.dist[x][c] + ell)) for x, wi, s in zip(pts, w, near))
-        t = min(max(-lin / W, 0.0), ell)
-        p = Point(a, c, t)
-        return sum(wi * p.dist(T, x) ** 2 for x, wi in zip(pts, w)), p
-    if len(T.adj) == 1:
-        return Point(0, 0, 0.0)
+        def kappa(p: Point) -> float:
+            pos = _pos(T, p, a, c)
+            if pos is not None:
+                return pos
+            da, dc = pdist(T, p, vertex(a)), pdist(T, p, vertex(c))
+            return -da if da < dc else ell + dc
+        z = Point(a, c, min(max(sum(wi * kappa(p) for p, wi in zip(pts, w)) / W, 0.0), ell))
+        return sum(wi * pdist(T, p, z) ** 2 for p, wi in zip(pts, w)), z
     return min((edge_min(a, c) for a in range(len(T.adj)) for c in T.adj[a] if a < c),
-               key=lambda fp: fp[0])[1]
+               key=lambda fz: fz[0])[1]
+
+
+def barycenter(T: Tree, pts: Sequence[int], w: Sequence[float]) -> Point:
+    return barycenter_of(T, [vertex(x) for x in pts], w)
 
 
 def closure(a: Sequence[float]) -> list[tuple[float, float]]:
