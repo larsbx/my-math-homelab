@@ -49,3 +49,10 @@ import C2Core
 #print axioms C2Core.cubeSub_eq
 #print axioms C2Core.lemma33
 #print axioms C2Core.cube_4_3
+#print axioms C2Core.comparison_vertex
+#print axioms C2Core.CAT0.cn
+#print axioms C2Core.CAT0.midpointSpace
+#print axioms C2Core.geod_real
+#print axioms C2Core.comparison_real
+#print axioms C2Core.cat0_real
+#print axioms C2Core.cube_4_3_cat0
