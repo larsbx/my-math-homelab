@@ -98,7 +98,11 @@ $\Delta(m,y,z)$ are flat. Indeed, by the law of cosines (P1) is an equality iff 
 comparison angles of the two triangles at $m$ sum to $\pi$. The Alexandrov angles at $m$
 sum to at least $\angle_m(x,y)=\pi$ and are bounded by the comparison angles
 [BH, II.1.7(4)], so each equals its comparison angle, and the Flat Triangle Lemma
-[BH, II.2.9] applies.
+[BH, II.2.9] applies. (An angle-free proof of the part used below, that every point of
+$[x,y]$ is at its comparison distance from every point of $[x,z]$ and of $[y,z]$, is
+formalized in `lean/` as `CAT0.p1_eq`: along a geodesic $d(q,\beta_s)^2-s^2$ is convex,
+so $d^2$ minus its comparison value is convex and $\le0$, and one interior zero makes it
+vanish.)
 
 **(P2) Barycentres** [Stu03]. A finitely supported probability measure $\mu$ on a complete
 CAT(0) space has a unique minimiser $b$ of $z\mapsto\int d(z,y)^2\,d\mu(y)$. For all $z$,
@@ -369,7 +373,7 @@ also proved in `lean/` (Lean 4 + Mathlib, kernel-checked, standard axioms only; 
 | Lemma 5.2 | by hand; the involution and the three estimates evaluated on trees | `r5_ports.py` |
 | Prop. 6.1 and the tree bound | proofs; cages up to the Tutte 12-cage; 60 random trees | `cat0_expanders.py` |
 | Corollary B: ultralimit dimension | statement checked at source [Lyt05 via CL10 §2.1, IK24 Prop. 6]; direct proof from [CL10, Thm 1.3] given above | `CITED-FACTS-CHECK.md` |
-| Corollary B: cube filling | R5 §4.4 checked line by line for general CAT(0); every bound exactly tight in the model; **Lean**: tightness for all real $a,b,s,t$ and the convexity step | `CITED-FACTS-CHECK.md`, `cited_facts.py`, `lean/` |
+| Corollary B: cube filling | R5 §4.4 checked line by line for general CAT(0); every bound exactly tight in the model; **Lean**: tightness for all real $a,b,s,t$, the convexity step, and (P1′) (`CAT0.p1_eq`) | `CITED-FACTS-CHECK.md`, `cited_facts.py`, `lean/` |
 | Corollary B: Jung constants, simplex vs cube | exact, $n\le7$; **Lean**, all $n$ | `cited_facts.py`, `lean/` |
 
 Applying Corollary B with $n=2$ (so $\ell=3$) needs only $m=4$, which is exactly the case

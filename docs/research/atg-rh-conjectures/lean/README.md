@@ -24,6 +24,7 @@ lake env lean Axioms.lean
 | Lemma 3.2, reduction | `star_act`, `orbit_const`, `lemma32`, `lemma32_coord` | (★) and class r are GL-invariant; if δ cannot tell w·x₀ from w·(u·x₀) for generators u, it is constant on the orbit; so any δ equal on (★)-related pairs is constant on class r |
 | **Lemma 3.2** | `lemma32_m_r`, m ≤ 4, 0 < r < m | For every class: any δ on pairs of m-subspaces of 𝔽₂^{2m} with δ x = δ y for (★)-related x, y is constant on class r |
 | CAT(0) ⇒ (P1) | `CAT0`, `comparison_vertex`, `CAT0.cn`, `CAT0.midpointSpace` | CAT(0) defined by comparison triangles in ℂ [BH II.1.1]; comparison triangles exist; the CN inequality follows from comparing a vertex with the opposite midpoint (Apollonius); so every CAT(0) space, complete or not, is a `MidpointSpace` |
+| **(P1′)** | `CAT0.comp'`, `CAT0.stewart`, `CAT0.convex_dist_sq`, `CAT0.flat_line`, `CAT0.flat_vertex`, `CAT0.flat_cevian`, `CAT0.flat`, `CAT0.p1_eq` | Sharp (P1) at the midpoint of [x, y] puts every point of [x, y] at its comparison distance from every point of [x, z] and of [y, z]. No angles: along a geodesic, d(q, β s)² − s² is convex, so d² − model² is convex and ≤ 0, and one interior zero forces it to vanish; cevians, then a limit along [z, m], carry this to [x, z] |
 | Definition check | `geod_real`, `comparison_real`, `cat0_real` | ℝ is CAT(0), with equality in every comparison: its geodesics are affine and its comparison triangles are affine isometric images |
 | Lemma 3.1, type (k, 1) | `B_class`, `B_quad`, `CoordCert.step_le` | B f x, the GL-mean of d(f(gU), f(gV))², depends only on the class of x; averaging Lemma 2.1 gives B_{k+1} ≤ B_k + B_1 |
 | Lemma 3.2, averaging | `B_quad_eq`, `lemma32_avg` | Equality of the averages makes every quadrilateral g·(P, P′, gP′, gP) flat; with B₁ = 1 and B_m = m, B_k = k for 1 ≤ k ≤ m and every class-r pair has d² = r |
@@ -46,8 +47,9 @@ lake env lean Axioms.lean
 - **Lemma 3.1 beyond type (k, 1)**: only the (k, 1) quadrilaterals of the certificates
   are formalized; they are all Lemma 3.2 needs (B_m ≤ B_{m−1} + B_1 ≤ … replaces
   B_m ≤ B_r + B_{m−r}).
-- **More CAT(0) geometry**: the equality case (P1′) via the Flat Triangle Lemma, and the
-  metric chaining of R5 §4.4. (`CAT0` is defined here, by comparison triangles, since
+- **More CAT(0) geometry**: the metric chaining of R5 §4.4 (rectangles, then cubes).
+  (P1′) is proved in the form §4.4 uses (side-to-side distances), not as BH's full
+  Flat Triangle Lemma (interior points, isometric convex hull). (`CAT0` is defined here, by comparison triangles, since
   Mathlib has no CAT(0) spaces; `cat0_real` checks it on the line.)
 - **Everything analytic**: Lemma 3.4 (compactness, ultralimits), Lemmas 4.1–5.2,
   Theorem A, the ultralimit dimension bound and the Jung criterion (Caprace–Lytchak).

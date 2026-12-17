@@ -56,3 +56,11 @@ import C2Core
 #print axioms C2Core.comparison_real
 #print axioms C2Core.cat0_real
 #print axioms C2Core.cube_4_3_cat0
+#print axioms C2Core.CAT0.comp'
+#print axioms C2Core.CAT0.stewart
+#print axioms C2Core.CAT0.convex_dist_sq
+#print axioms C2Core.CAT0.flat_line
+#print axioms C2Core.CAT0.flat_vertex
+#print axioms C2Core.CAT0.flat_cevian
+#print axioms C2Core.CAT0.flat
+#print axioms C2Core.CAT0.p1_eq
