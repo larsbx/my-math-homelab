@@ -45,3 +45,7 @@ import C2Core
 #print axioms C2Core.lemma32_full_2
 #print axioms C2Core.lemma32_full_3
 #print axioms C2Core.lemma32_full_4
+#print axioms C2Core.cube_classR
+#print axioms C2Core.cubeSub_eq
+#print axioms C2Core.lemma33
+#print axioms C2Core.cube_4_3

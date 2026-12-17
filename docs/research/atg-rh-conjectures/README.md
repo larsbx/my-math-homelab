@@ -29,7 +29,7 @@ reports or is about where their methods lead.
 | `LEMMA113-CHECK.md`, `checks/lemma113.py` | Lemma 11.3's equality case: tuple-move connectivity (exhaustive), pair-level connectivity (union-find, m = 2; transvection certificate, m ≤ 4) | ✓; §11.1 now checked end to end |
 | `C2-NOTE.md` | Standalone note for experts: Theorem A (universal expanders under (U)), Corollary C₂, full proofs, sharpness, verification table; `pandoc -s C2-NOTE.md -o C2-NOTE.tex` | written; argument credited to R5 §11.1 |
 | `CITED-FACTS-CHECK.md`, `checks/cited_facts.py` | C₂'s two cited facts at source: ultralimit dimension bound (corrected citation, direct proof via the Jung criterion), R5 §4.4 cube filling line by line | ✓ both hold |
-| `lean/` (`C2Core`), `checks/lean_certs.py` | Lean 4 + Mathlib proofs of C₂'s finite core: Lemma 2.1, Lemma 3.2 in full (m ≤ 4: certificate, transitivity, orbit argument, averaging), Lemma 3.1 for type (k, 1), coordinate dimensions, Lemma 3.3, R5 §4.4's algebra and convexity step, Jung constants. Not built by CI | ✓ builds, standard axioms only |
+| `lean/` (`C2Core`), `checks/lean_certs.py` | Lean 4 + Mathlib proofs of C₂'s finite core: Lemma 2.1, Lemma 3.2 in full (m ≤ 4: certificate, transitivity, orbit argument, averaging), Lemma 3.1 for type (k, 1), coordinate dimensions, Lemma 3.3 (the isometric cube), R5 §4.4's algebra and convexity step, Jung constants. Not built by CI | ✓ builds, standard axioms only |
 | `checks/test_checks.py` | self-tests for all harnesses | `cd checks && python3 -m pytest -q` |
 
 Checks are stdlib-only Python. Next steps, in order of cost:
@@ -46,8 +46,9 @@ Checks are stdlib-only Python. Next steps, in order of cost:
    ([CITED-FACTS-CHECK.md](CITED-FACTS-CHECK.md)). Its finite core is proved in Lean
    ([lean/README.md](lean/README.md)), including all of Lemma 3.2 for m ≤ 4: B₁ = 1 and
    B_m = m force d² = r on class r, for any map into a space with unique midpoints and
-   (P1). Next in Lean: Lemma 3.3 as a dimension statement, then that complete CAT(0)
-   spaces satisfy (P1). Expert review of the analytic steps (Lemmas 3.4 and 5.2) is deferred.
+   (P1). Lemma 3.3 follows: B₁ = 1 and B₄ = 4 give an
+   isometric Q₃. Next in Lean: that complete CAT(0) spaces satisfy (P1) (BH II.1.9),
+   which needs a CAT(0) API Mathlib lacks. Expert review of the analytic steps (Lemmas 3.4 and 5.2) is deferred.
 
 ## Sources
 
