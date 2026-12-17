@@ -26,7 +26,8 @@ lake env lean Axioms.lean
 | Lemma 3.1, type (k, 1) | `B_class`, `B_quad`, `CoordCert.step_le` | B f x, the GL-mean of d(f(gU), f(gV))², depends only on the class of x; averaging Lemma 2.1 gives B_{k+1} ≤ B_k + B_1 |
 | Lemma 3.2, averaging | `B_quad_eq`, `lemma32_avg` | Equality of the averages makes every quadrilateral g·(P, P′, gP′, gP) flat; with B₁ = 1 and B_m = m, B_k = k for 1 ≤ k ≤ m and every class-r pair has d² = r |
 | **Lemma 3.2, complete** | `lemma32_full_m`, m = 2, 3, 4 | For any f from subspaces of 𝔽₂^{2m} to a `MidpointSpace`: B₁ = 1 and B_m = m imply d(f(U), f(V))² = r for every class-r pair, 0 < r < m |
-| Lemma 3.3 | `cube_classes`, ℓ < m ≤ 4 | P_σ has m coordinates, P_σ ∪ P_τ has m + Hamming(σ, τ), and Hamming(σ, τ) < m |
+| Lemma 3.3, counts | `cube_classes`, ℓ < m ≤ 4 | P_σ has m coordinates, P_σ ∪ P_τ has m + Hamming(σ, τ), and Hamming(σ, τ) < m |
+| **Lemma 3.3** | `cube_classR`, `lemma33`, `cube_4_3` | (P_σ, P_τ) has class Hamming(σ, τ), and class 0 means equal; so under Lemma 3.2's conclusion d(f(P_σ), f(P_τ))² = Hamming(σ, τ). For C₂ (m = 4, ℓ = 3): B₁ = 1 and B₄ = 4 give an isometric Q₃ |
 | R5 §4.4 | `Rectangle.slacks` | Every bound the filling uses is an equality in the model rectangle, for all real a, b, s, t |
 | R5 §4.4 | `Rectangle.convex_of_cat0`, `Rectangle.convex_zero` | The CAT(0) inequality along a geodesic makes d(z, γt)² − L²t² convex; a convex function on [0, 1] vanishing at 0, s, 1 vanishes identically |
 | Cor. B, Jung | `jung_strict`, `cube_le_jung`, `simplex_centroid`, `simplex_edge`, `cube_centre` | c_n² < c_{n+1}² and 1/4 ≤ c_n² (n ≥ 1); centroid and edge distances of the regular simplex and the cube |
@@ -37,8 +38,6 @@ lake env lean Axioms.lean
 ## What is *not* proved here (hypotheses of the whole argument)
 
 - **Lemma 3.2 for m > 4**: the certificate is only generated for m ≤ 4 (all C₂ needs).
-- **Lemma 3.3 as a dimension statement**: `cube_classes` counts coordinates; reading it
-  through `finrank_coordSub` and `coordSub_union` is immediate but not written out.
 - **B as a class mean**: Lean's `B f x` averages over GL(2m, 𝔽₂); that this is the mean over
   the class of x (the note's B_r) is orbit–stabilizer, not written out. Since B is
   class-invariant (`B_class`), the hypotheses B₁ = 1, B_m = m mean the same either way.

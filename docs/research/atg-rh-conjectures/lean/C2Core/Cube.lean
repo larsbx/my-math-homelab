@@ -3,8 +3,8 @@
 
 * `cube_classes`: in `𝔽₂^{2m}` with basis `a_i, b_i (i < ℓ)` and `c_k (k < m − ℓ)`, the
   coordinate subspaces `P_σ = ⟨c, (σ_i ? b_i : a_i)⟩` have dimension `m` and
-  `dim (P_σ + P_τ) = m + |σ − τ|`, with `|σ − τ| < m`; checked for all `ℓ < m ≤ 4`.
-  (For coordinate subspaces, dimension = number of coordinates, and the sum is the union.)
+  `m + |σ − τ|` coordinates in their union, with `|σ − τ| < m`; checked for all `ℓ < m ≤ 4`.
+  `Lemma33` reads this as dimensions and gives the isometric cube.
 * `jung_strict`, `cube_le_jung`: `c_n² < c_{n+1}²` and `1/4 ≤ c_n²` for `n ≥ 1`, where
   `c_n² = n / 2(n+1)` is the squared Jung constant; and the squared ratios of the regular
   simplex and the cube, computed from coordinates.
@@ -14,16 +14,15 @@ import Mathlib
 namespace C2Core
 
 /-- Coordinates of `P_σ` in `Fin (2m)`: `a_i = i`, `b_i = ℓ + i`, `c_k = 2ℓ + k`. -/
-def cubeMask (m ℓ : ℕ) (σ : Fin ℓ → Bool) : Finset ℕ :=
-  (Finset.range (m - ℓ)).image (2 * ℓ + ·) ∪
+def cubeMask (m ℓ : ℕ) (σ : Fin ℓ → Bool) : Finset (Fin (2 * m)) :=
+  Finset.univ.filter fun k => k.val ∈ (Finset.range (m - ℓ)).image (2 * ℓ + ·) ∪
     Finset.univ.image fun i : Fin ℓ => if σ i then ℓ + i.val else i.val
 
 def hamming {ℓ : ℕ} (σ τ : Fin ℓ → Bool) : ℕ := (Finset.univ.filter fun i => σ i ≠ τ i).card
 
 def CubeOK (m ℓ : ℕ) : Prop :=
   ∀ σ τ : Fin ℓ → Bool, (cubeMask m ℓ σ).card = m ∧
-    (cubeMask m ℓ σ ∪ cubeMask m ℓ τ).card = m + hamming σ τ ∧ hamming σ τ < m ∧
-    ∀ k ∈ cubeMask m ℓ σ, k < 2 * m
+    (cubeMask m ℓ σ ∪ cubeMask m ℓ τ).card = m + hamming σ τ ∧ hamming σ τ < m
 
 instance (m ℓ : ℕ) : Decidable (CubeOK m ℓ) := by unfold CubeOK; infer_instance
 
