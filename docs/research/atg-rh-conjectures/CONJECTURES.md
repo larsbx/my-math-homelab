@@ -15,7 +15,7 @@ Notation: `S ⊂ ℝ^d` finite, `q` the index alphabet size, `V₁` the first in
 | R2 | The R1 route depends on Ferrero–Washington (μ = 0, abelian fields over ℚ), "cited in neither edition" | reported by the riemann-rev map |
 | R3 | OpenAI ATG (dated 9 Dec 2026, posted 11 Dec): a shared index on `S` costs `W(S)·log q`, `W` the Gaussian mean width (`= ½·Per` in ℝ²), stable under two simultaneous errors | **preprint source read**; definitions and theorem statements below; proofs not checked |
 | R4 | OpenAI adelic comparison preprint: an adelic product inequality for placed tensors | **preprint source read**. It does **not** mention RH, ERH, L-functions or abc, and neither does R3. The ERH/abc claims come only from secondary expositions, and no primary source for them was found |
-| R5 | OpenAI, *Euclidean geometry in the asymptotic spectrum of tensors* (24 Nov 2026): over every field, compatible spectral points with wires priced at Euclidean length and labels at `W(S)·log q` | **introduction read** (`build/intro.tex`); the construction is not checked. Its line case follows from laminar points (Botero et al. 2026). Its planar case needs wire metrics that are not tree metrics, which no known point gives; that part is proved by contradiction in Parts II–III, not checked |
+| R5 | OpenAI, *Euclidean geometry in the asymptotic spectrum of tensors* (24 Nov 2026): over every field, compatible spectral points with wires priced at Euclidean length and labels at `W(S)·log q` | **introduction read** (`build/intro.tex`); the construction is not checked. Its line case follows from laminar points (Botero et al. 2026). Its planar case needs wire metrics that are not tree metrics, which no known point gives; that part is proved by contradiction in Parts II–III; audited in [R5-PLANAR-AUDIT.md](R5-PLANAR-AUDIT.md): no demonstrable error, not verified, non-constructive |
 
 ## The extracted ATG model
 
@@ -336,7 +336,8 @@ there. Compatibility with `H(D_I(q)) = W(I)·log q` therefore needs **point weig
     a tree metric, and no singleton or laminar point gives it. Crossing weightings are where
     upper and lower quantum functionals separate (Botero et al.). R5's proof of this case is
     a contradiction argument through Parts II–III (≈ 3,500 lines of routing, compression and
-    a diagonal argument), not read here.
+    a diagonal argument). It was audited in [R5-PLANAR-AUDIT.md](R5-PLANAR-AUDIT.md): no
+    demonstrable error was found, but four sketched steps remain unverified.
   - *So:* R5 does not solve the explicit-construction problem: every step is existential
     (Zorn, compactness, ultralimits, contradiction). Conditional on Parts II–III, it adds
     the existence of spectral points whose wire metrics are not tree metrics. That is the
