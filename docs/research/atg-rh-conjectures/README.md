@@ -23,15 +23,16 @@ reports or is about where their methods lead.
 | `checks/abc_quality.py` | C4: empirical `K(ε)` and slope against `1/ε` | `python3 abc_quality.py 5000` (~15 s) |
 | `checks/zeta_frontier.py` | C5: Gonek ratio, Chebyshev bias | `python3 zeta_frontier.py 1000000` (<1 s) |
 | `checks/axiom_audit.py` | C1: parse `#print axioms`; fail on Lean errors, missing theorems, non-standard axioms | tested on fixtures |
+| `R5-PLANAR-AUDIT.md` | audit of R5's planar case (§4, §7–16): proof map, per-part verdicts, weakest links, minor defects | no demonstrable error; not verified |
 | `checks/test_checks.py` | self-tests for all harnesses | `cd checks && python3 -m pytest -q` |
 
 Checks are stdlib-only Python. Next steps, in order of cost:
 1. Run the axiom audit (C1).
 2. Find a primary source for the reported ERH and abc claims, if one exists.
-3. Check R5's planar case. Its flats of dimension ≥ 2 need spectral points whose wire metrics
-   are not tree metrics. That is the only part of R5 that is new on spectral points, and it
-   rests on the contradiction argument in its Parts II–III. The line case is already known
-   (laminar points, Botero et al. 2026).
+3. R5's planar case is audited in [R5-PLANAR-AUDIT.md](R5-PLANAR-AUDIT.md): no
+   demonstrable error, not verified. Next, test its implied metric theorem: CAT(0) families
+   that exclude a cube would have common expanders. Then check Lemma 11.3's connectivity
+   step.
 
 ## Sources
 
