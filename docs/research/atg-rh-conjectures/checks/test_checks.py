@@ -804,3 +804,18 @@ def test_jung_regular_simplex_violates_and_cube_vertices_do_not():
         c2 = cf.jung_sq(n)
         assert cf.ratio_sq(cf.regular_simplex(n + 1)) == cf.jung_sq(n + 1) > c2
         assert cf.ratio_sq(cf.cube(n + 1)) == F(1, 4) <= c2
+
+
+# ---- Lean certificate is in sync with its generator ------------------------------------
+def test_lean_certificate_matches_generator():
+    import contextlib
+    import io
+    import pathlib
+
+    import lean_certs
+
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        lean_certs.main([2, 3, 4])
+    path = pathlib.Path(__file__).parent.parent / "lean" / "C2Core" / "Certificate.lean"
+    assert buf.getvalue() == path.read_text()

@@ -353,22 +353,24 @@ as $g\to\infty$. So every family witnessing C₂ has bounded girth.
 
 ## 7. What was checked
 
-Code and tests are in `checks/` of this directory; 86 tests pass.
+Code and tests are in `checks/` of this directory; 87 tests pass. Rows marked **Lean** are
+also proved in `lean/` (Lean 4 + Mathlib, kernel-checked, standard axioms only; see
+`lean/README.md` for exactly what is and is not formalized).
 
 | Step | How | Where |
 | --- | --- | --- |
-| Lemma 2.1 | by hand | §2 |
+| Lemma 2.1 | by hand; **Lean** (`quad_ineq`, `quad_eq`, from (P1) and unique midpoints) | §2, `lean/` |
 | Lemma 3.1, its Hilbert value and building sharpness | exact rational computation, $m\le6$; proof | `CAT0-EXPANDER-TEST.md` |
-| Lemma 3.2, connectivity | exhaustive tuple-move BFS ($n=4,6$), union-find ($m=2$), $\mathrm{GL}(2m,2)$ transvection certificate ($m\le4$), with controls | `LEMMA113-CHECK.md`, `lemma113.py` |
-| Lemma 3.3 | exhaustive, $m\le4$ | `lemma113.py` |
+| Lemma 3.2, connectivity | exhaustive tuple-move BFS ($n=4,6$), union-find ($m=2$), $\mathrm{GL}(2m,2)$ transvection certificate ($m\le4$), with controls; **Lean**: the certificate ⟨Stab gens, g⟩ = GL(2m, 2) for $m\le4$, every class (`CertMR.generate`) | `LEMMA113-CHECK.md`, `lemma113.py`, `lean/` |
+| Lemma 3.3 | exhaustive, $m\le4$; **Lean** (`cube_classes`) | `lemma113.py`, `lean/` |
 | Lemma 4.1, vertex laws | exact enumeration, $m=2$, $N\in\{2,4\}$ | `r5_ports.py` |
 | Lemma 4.2 | randomised property test | `r5_ports.py` |
 | Lemma 5.1 | by hand; each inequality evaluated on trees with exact barycentres (tight; a mutation check fails 72/72) | `R5-PORTS-CHECK.md` |
 | Lemma 5.2 | by hand; the involution and the three estimates evaluated on trees | `r5_ports.py` |
 | Prop. 6.1 and the tree bound | proofs; cages up to the Tutte 12-cage; 60 random trees | `cat0_expanders.py` |
 | Corollary B: ultralimit dimension | statement checked at source [Lyt05 via CL10 §2.1, IK24 Prop. 6]; direct proof from [CL10, Thm 1.3] given above | `CITED-FACTS-CHECK.md` |
-| Corollary B: cube filling | R5 §4.4 checked line by line for general CAT(0); every bound exactly tight in the model | `CITED-FACTS-CHECK.md`, `cited_facts.py` |
-| Corollary B: Jung constants, simplex vs cube | exact, $n\le7$ | `cited_facts.py` |
+| Corollary B: cube filling | R5 §4.4 checked line by line for general CAT(0); every bound exactly tight in the model; **Lean**: tightness for all real $a,b,s,t$ and the convexity step | `CITED-FACTS-CHECK.md`, `cited_facts.py`, `lean/` |
+| Corollary B: Jung constants, simplex vs cube | exact, $n\le7$; **Lean**, all $n$ | `cited_facts.py`, `lean/` |
 
 Applying Corollary B with $n=2$ (so $\ell=3$) needs only $m=4$, which is exactly the case
 the certificate covers.
