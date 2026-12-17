@@ -27,7 +27,8 @@ import C2Core
 #print axioms C2Core.smul_coordSub
 #print axioms C2Core.exists_equiv_pair
 #print axioms C2Core.star_act
-#print axioms C2Core.eqvGen_orbit
+#print axioms C2Core.orbit_const
+#print axioms C2Core.class_const
 #print axioms C2Core.lemma32
 #print axioms C2Core.lemma32_coord
 #print axioms C2Core.lemma32_2_1
@@ -36,3 +37,11 @@ import C2Core
 #print axioms C2Core.lemma32_4_1
 #print axioms C2Core.lemma32_4_2
 #print axioms C2Core.lemma32_4_3
+#print axioms C2Core.B_class
+#print axioms C2Core.B_quad
+#print axioms C2Core.B_quad_eq
+#print axioms C2Core.CoordCert.step_le
+#print axioms C2Core.lemma32_avg
+#print axioms C2Core.lemma32_full_2
+#print axioms C2Core.lemma32_full_3
+#print axioms C2Core.lemma32_full_4

@@ -5,8 +5,11 @@
   and an invertible matrix with `MapsInto S T` carries `𝔽₂^S` onto `𝔽₂^T` when `|S| = |T|`.
 * `GL(n, 𝔽₂)` acts on subspaces (and pairs) by images; class `r` and the (★) relation are
   invariant, and the action is transitive on class-`r` pairs (`Transitivity`).
-* `eqvGen_orbit`: if generators of `G` send `x₀` into its (★)-component, so does all of `G`.
+* `orbit_const`: if no `δ`-value tells `w·x₀` from `w·(u·x₀)` for generators `u`, then `δ` is
+  constant on the orbit of `x₀` (the `u` with this property form a subgroup).
 * `lemma32`: hence any `δ` with `δ x = δ y` for (★)-related `x, y` is constant on class `r`.
+* `CoordCert`: a certificate bundled with its finite checks, for `lemma32_coord` and
+  `Averaging.lemma32_avg`.
 -/
 import C2Core.Grassmann
 import C2Core.Transitivity
@@ -118,6 +121,12 @@ def actP (u : GL (Fin n) (ZMod 2)) (x : Pair n) : Pair n := (act u x.1, act u x.
 def ClassR (m r : ℕ) (x : Pair n) : Prop :=
   finrank (ZMod 2) x.1 = m ∧ finrank (ZMod 2) x.2 = m ∧ finrank (ZMod 2) ↥(x.1 ⊔ x.2) = m + r
 
+theorem classR_act {m r : ℕ} (u : GL (Fin n) (ZMod 2)) {x : Pair n} (h : ClassR m r x) :
+    ClassR m r (actP u x) := by
+  obtain ⟨h1, h2, h3⟩ := h
+  exact ⟨by rw [actP, finrank_act, h1], by rw [actP, finrank_act, h2],
+    by rw [actP, ← act_sup, finrank_act, h3]⟩
+
 /-- (★): `x = (K+R₀+S₀, K+R₁+S₀)` and `y = (K+R₀+S₁, K+R₁+S₁)` for a direct sum
 `K ⊕ R₀ ⊕ R₁ ⊕ S₀ ⊕ S₁` of dimensions `m−r−1, r, r, 1, 1` (a quadrilateral of type (r, 1)). -/
 def Star (m r : ℕ) (x y : Pair n) : Prop :=
@@ -137,50 +146,50 @@ theorem star_act {m r : ℕ} (u : GL (Fin n) (ZMod 2)) {x y : Pair n} (h : Star 
 
 /-! ### The orbit argument -/
 
-section orbit
+theorem actP_one (x : Pair n) : actP 1 x = x := by simp [actP, act_one]
 
-variable {G X : Type*} [Group G] (act : G → X → X) (h1 : ∀ x, act 1 x = x)
-  (hmul : ∀ a b x, act (a * b) x = act a (act b x)) {R : X → X → Prop}
-  (hR : ∀ g x y, R x y → R (act g x) (act g y))
+theorem actP_mul (a b : GL (Fin n) (ZMod 2)) (x : Pair n) :
+    actP (a * b) x = actP a (actP b x) := by simp [actP, act_mul]
 
-omit [Group G] in
-include hR in
-theorem eqvGen_act (g : G) {x y : X} (h : Relation.EqvGen R x y) :
-    Relation.EqvGen R (act g x) (act g y) := by
-  induction h with
-  | rel x y h => exact .rel _ _ (hR g x y h)
-  | refl x => exact .refl _
-  | symm x y _ ih => exact .symm _ _ ih
-  | trans x y z _ _ ih1 ih2 => exact .trans _ _ _ ih1 ih2
+/-- `GL(n, 𝔽₂)` is transitive on class `r`. -/
+theorem exists_actP {m r : ℕ} {x y : Pair n} (hx : ClassR m r x) (hy : ClassR m r y) :
+    ∃ u, actP u x = y := by
+  obtain ⟨a1, a2, a3⟩ := hx
+  obtain ⟨b1, b2, b3⟩ := hy
+  have i1 := finrank_sup_add_finrank_inf_eq x.1 x.2
+  have i2 := finrank_sup_add_finrank_inf_eq y.1 y.2
+  obtain ⟨e, he1, he2⟩ := exists_equiv_pair x.1 x.2 y.1 y.2 (by omega) (by omega) (by omega)
+  obtain ⟨u, hu⟩ := exists_gl e
+  exact ⟨u, Prod.ext (by simp [actP, hu, he1]) (by simp [actP, hu, he2])⟩
 
-include h1 hmul hR in
-/-- If every generator sends `x₀` into its `R`-component, every group element does. -/
-theorem eqvGen_orbit (x₀ : X) {gens : Set G} (hgen : Subgroup.closure gens = ⊤)
-    (hstep : ∀ g ∈ gens, Relation.EqvGen R x₀ (act g x₀)) (g : G) :
-    Relation.EqvGen R x₀ (act g x₀) := by
-  let H : Subgroup G :=
-    { carrier := {g | Relation.EqvGen R x₀ (act g x₀)}
-      one_mem' := by simp only [Set.mem_setOf_eq, h1]; exact .refl x₀
-      mul_mem' := fun {a b} ha hb => by
-        simp only [Set.mem_setOf_eq, hmul] at *
-        exact .trans _ _ _ ha (eqvGen_act act hR a hb)
-      inv_mem' := fun {a} ha => by
-        simp only [Set.mem_setOf_eq] at *
-        have := eqvGen_act act hR a⁻¹ ha
-        rw [← hmul, inv_mul_cancel, h1] at this
-        exact .symm _ _ this }
-  have : Subgroup.closure gens ≤ H := (Subgroup.closure_le H).2 hstep
-  exact (hgen ▸ this) (Subgroup.mem_top g)
+/-- If no `δ`-value tells `w·x₀` from `w·(u·x₀)`, for any `w` and generator `u`, then `δ` is
+constant on the orbit of `x₀`. -/
+theorem orbit_const {α : Type*} (x₀ : Pair n) {gens : Set (GL (Fin n) (ZMod 2))}
+    (hgen : Subgroup.closure gens = ⊤) (δ : Pair n → α)
+    (h : ∀ u ∈ gens, ∀ w, δ (actP w (actP u x₀)) = δ (actP w x₀)) (u : GL (Fin n) (ZMod 2)) :
+    δ (actP u x₀) = δ x₀ := by
+  let H : Subgroup (GL (Fin n) (ZMod 2)) :=
+    { carrier := {a | ∀ w, δ (actP w (actP a x₀)) = δ (actP w x₀)}
+      one_mem' := fun w => by rw [actP_one]
+      mul_mem' := fun {a b} ha hb w =>
+        calc δ (actP w (actP (a * b) x₀)) = δ (actP (w * a) (actP b x₀)) := by
+              rw [actP_mul, actP_mul]
+          _ = δ (actP (w * a) x₀) := hb _
+          _ = δ (actP w x₀) := by rw [actP_mul]; exact ha w
+      inv_mem' := fun {a} ha w =>
+        calc δ (actP w (actP a⁻¹ x₀)) = δ (actP (w * a⁻¹) x₀) := by rw [actP_mul]
+          _ = δ (actP (w * a⁻¹) (actP a x₀)) := (ha _).symm
+          _ = δ (actP w x₀) := by rw [actP_mul, ← actP_mul a⁻¹, inv_mul_cancel, actP_one] }
+  have := (hgen ▸ (Subgroup.closure_le H).2 h) (Subgroup.mem_top u) 1
+  simpa [actP_one] using this
 
-end orbit
-
-theorem eqvGen_const {X α : Type*} {R : X → X → Prop} {δ : X → α}
-    (hδ : ∀ x y, R x y → δ x = δ y) {a b : X} (h : Relation.EqvGen R a b) : δ a = δ b := by
-  induction h with
-  | rel _ _ h => exact hδ _ _ h
-  | refl => rfl
-  | symm _ _ _ ih => exact ih.symm
-  | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
+/-- `orbit_const` on a whole class. -/
+theorem class_const {α : Type*} {m r : ℕ} {x₀ : Pair n} (hx₀ : ClassR m r x₀)
+    {gens : Set (GL (Fin n) (ZMod 2))} (hgen : Subgroup.closure gens = ⊤) (δ : Pair n → α)
+    (h : ∀ u ∈ gens, ∀ w, δ (actP w (actP u x₀)) = δ (actP w x₀)) :
+    ∀ x, ClassR m r x → δ x = δ x₀ := fun _ hx => by
+  obtain ⟨u, rfl⟩ := exists_actP hx₀ hx
+  exact orbit_const x₀ hgen δ h u
 
 /-! ### Lemma 3.2 -/
 
@@ -191,59 +200,95 @@ theorem lemma32 {α : Type*} {m r : ℕ} (x₀ : Pair n) (hx₀ : ClassR m r x�
     (gens : List (Mat n)) (hgen : Subgroup.closure {u : GL (Fin n) (ZMod 2) | u.1 ∈ gens} = ⊤)
     (hstep : ∀ u : GL (Fin n) (ZMod 2), u.1 ∈ gens → actP u x₀ = x₀ ∨ Star m r x₀ (actP u x₀))
     (δ : Pair n → α) (hδ : ∀ x y, Star m r x y → δ x = δ y) :
-    ∀ x, ClassR m r x → δ x = δ x₀ := by
-  intro x hx
-  obtain ⟨a1, a2, a3⟩ := hx₀
-  obtain ⟨b1, b2, b3⟩ := hx
-  have i1 := finrank_sup_add_finrank_inf_eq x₀.1 x₀.2
-  have i2 := finrank_sup_add_finrank_inf_eq x.1 x.2
-  obtain ⟨e, he1, he2⟩ := exists_equiv_pair x₀.1 x₀.2 x.1 x.2 (by omega) (by omega) (by omega)
-  obtain ⟨u, hu⟩ := exists_gl e
-  have hux : actP u x₀ = x := Prod.ext (by simp [actP, hu, he1]) (by simp [actP, hu, he2])
-  have key := eqvGen_orbit actP (fun x => by simp [actP, act_one])
-    (fun a b x => by simp [actP, act_mul]) (fun g _ _ h => star_act g h) x₀ hgen
-    (fun v hv => (hstep v hv).elim (fun h => by rw [h]; exact .refl _) (.rel _ _)) u
-  rw [hux] at key
-  exact (eqvGen_const hδ key).symm
+    ∀ x, ClassR m r x → δ x = δ x₀ :=
+  class_const hx₀ hgen δ fun u hu w => (hstep u hu).elim (fun e => by rw [e])
+    fun e => (hδ _ _ (star_act w e)).symm
 
-/-! ### Lemma 3.2 from a coordinate certificate -/
+/-! ### Coordinate certificates -/
 
-/-- `lemma32` with `x₀ = (𝔽₂^P, 𝔽₂^P')` and generators given as a certificate: the first `N`
-fix `P` and `P'` entrywise, the last is a move `g` with `gP = K ∪ R₀ ∪ {s₁}`, etc. All
-hypotheses but `hgen` are finite checks. -/
-theorem lemma32_coord {α : Type*} {m r : ℕ} (P P' gP gP' Kc R0 R1 : Finset (Fin n))
-    (s₀ s₁ : Fin n) (gens : List (Mat n)) (N : ℕ) (g : Mat n)
-    (hlen : gens.length = N + 1) (hlast : gens.getD N 0 = g)
-    (hstab : ∀ k < N, MapsInto P P (gens.getD k 0) ∧ MapsInto P' P' (gens.getD k 0))
-    (hmP : MapsInto P gP g) (hmP' : MapsInto P' gP' g)
-    (hgen : Subgroup.closure {u : GL (Fin n) (ZMod 2) | u.1 ∈ gens} = ⊤)
-    (hP : P = Kc ∪ R0 ∪ {s₀}) (hP' : P' = Kc ∪ R1 ∪ {s₀}) (hgP : gP = Kc ∪ R0 ∪ {s₁})
-    (hgP' : gP' = Kc ∪ R1 ∪ {s₁}) (hK : Kc.card + r + 1 = m) (h0 : R0.card = r)
-    (h1 : R1.card = r) (hsum : (Kc ∪ R0 ∪ R1 ∪ {s₀} ∪ {s₁}).card = m + r + 1)
-    (hc : P.card = m) (hc' : P'.card = m) (hcu : (P ∪ P').card = m + r) (hgc : gP.card = m)
-    (hgc' : gP'.card = m) (δ : Pair n → α) (hδ : ∀ x y, Star m r x y → δ x = δ y) :
-    ∀ x, ClassR m r x → δ x = δ (coordSub P, coordSub P') := by
-  refine lemma32 _ ⟨by rw [finrank_coordSub, hc], by rw [finrank_coordSub, hc'],
-    by rw [← coordSub_union, finrank_coordSub, hcu]⟩ gens hgen ?_ δ hδ
-  intro u hu
+theorem classR_coord {m r : ℕ} {P Q : Finset (Fin n)} (hP : P.card = m) (hQ : Q.card = m)
+    (hu : (P ∪ Q).card = m + r) : ClassR m r (coordSub P, coordSub Q) :=
+  ⟨by rw [finrank_coordSub, hP], by rw [finrank_coordSub, hQ],
+    by rw [← coordSub_union, finrank_coordSub, hu]⟩
+
+/-- A certificate for class `r` of `Gr(m, 𝔽₂^n)`: base pair `x₀ = (𝔽₂^P, 𝔽₂^P')`; generators
+of `GL(n, 𝔽₂)`, the first `N` fixing `P` and `P'` entrywise and the last a move `g` to
+`y₀ = (𝔽₂^gP, 𝔽₂^gP')`, with `P = K ∪ R₀ ∪ {s₀}`, `gP = K ∪ R₀ ∪ {s₁}`, etc. The cards fix
+the classes of the quadrilateral `P, P', gP', gP`. All fields but `hgen` are finite checks. -/
+structure CoordCert (n m r : ℕ) where
+  (P P' gP gP' Kc R0 R1 : Finset (Fin n))
+  (s₀ s₁ : Fin n)
+  gens : List (Mat n)
+  N : ℕ
+  g : Mat n
+  hlen : gens.length = N + 1
+  hlast : gens.getD N 0 = g
+  hstab : ∀ k < N, MapsInto P P (gens.getD k 0) ∧ MapsInto P' P' (gens.getD k 0)
+  hmP : MapsInto P gP g
+  hmP' : MapsInto P' gP' g
+  hgen : Subgroup.closure {u : GL (Fin n) (ZMod 2) | u.1 ∈ gens} = ⊤
+  hP : P = Kc ∪ R0 ∪ {s₀}
+  hP' : P' = Kc ∪ R1 ∪ {s₀}
+  hgP : gP = Kc ∪ R0 ∪ {s₁}
+  hgP' : gP' = Kc ∪ R1 ∪ {s₁}
+  hK : Kc.card + r + 1 = m
+  h0 : R0.card = r
+  h1 : R1.card = r
+  hsum : (Kc ∪ R0 ∪ R1 ∪ {s₀} ∪ {s₁}).card = m + r + 1
+  hc : P.card = m
+  hc' : P'.card = m
+  hgc : gP.card = m
+  hgc' : gP'.card = m
+  hPP' : (P ∪ P').card = m + r
+  hgg : (gP' ∪ gP).card = m + r
+  hP'g : (P' ∪ gP').card = m + 1
+  hgP0 : (gP ∪ P).card = m + 1
+  hPg : (P ∪ gP').card = m + r + 1
+  hP'g' : (P' ∪ gP).card = m + r + 1
+
+namespace CoordCert
+
+variable {m r : ℕ} (c : CoordCert n m r)
+
+def x₀ : Pair n := (coordSub c.P, coordSub c.P')
+
+def y₀ : Pair n := (coordSub c.gP, coordSub c.gP')
+
+theorem classR : ClassR m r c.x₀ := classR_coord c.hc c.hc' c.hPP'
+
+/-- Every generator fixes `x₀` or moves it to `y₀`. -/
+theorem step (u : GL (Fin n) (ZMod 2)) (hu : u.1 ∈ c.gens) :
+    actP u c.x₀ = c.x₀ ∨ actP u c.x₀ = c.y₀ := by
   obtain ⟨k, hk, hku⟩ := List.mem_iff_getElem.1 hu
-  have hget : gens.getD k 0 = u.1 := by rw [List.getD_eq_getElem _ _ hk, hku]
-  rcases Nat.lt_or_ge k N with hkN | hkN
+  have hget : c.gens.getD k 0 = u.1 := by rw [List.getD_eq_getElem _ _ hk, hku]
+  rcases Nat.lt_or_ge k c.N with hkN | hkN
   · left
-    obtain ⟨a, b⟩ := hstab k hkN
+    obtain ⟨a, b⟩ := c.hstab k hkN
     rw [hget] at a b
     exact Prod.ext (smul_coordSub a rfl) (smul_coordSub b rfl)
   · right
-    have hkN' : k = N := by omega
+    have hkN' : k = c.N := by have := c.hlen; omega
     subst hkN'
-    rw [hlast] at hget
+    rw [c.hlast] at hget
+    have hmP := c.hmP; have hmP' := c.hmP'
     rw [hget] at hmP hmP'
-    refine ⟨coordSub Kc, coordSub R0, coordSub R1, coordSub {s₀}, coordSub {s₁},
-      by rw [finrank_coordSub, hK], by rw [finrank_coordSub, h0], by rw [finrank_coordSub, h1],
-      by rw [finrank_coordSub, Finset.card_singleton],
-      by rw [finrank_coordSub, Finset.card_singleton],
-      by rw [← coordSub_union, ← coordSub_union, ← coordSub_union, ← coordSub_union,
-        finrank_coordSub, hsum], ?_, ?_⟩
-    · rw [← coordSub_union, ← coordSub_union, ← coordSub_union, ← coordSub_union, ← hP, ← hP']
-    · rw [actP, smul_coordSub hmP (hc.trans hgc.symm), smul_coordSub hmP' (hc'.trans hgc'.symm),
-        ← coordSub_union, ← coordSub_union, ← coordSub_union, ← coordSub_union, ← hgP, ← hgP']
+    exact Prod.ext (smul_coordSub hmP (c.hc.trans c.hgc.symm))
+      (smul_coordSub hmP' (c.hc'.trans c.hgc'.symm))
+
+/-- `(x₀, y₀)` is a (★) pair. -/
+theorem star : Star m r c.x₀ c.y₀ := by
+  refine ⟨coordSub c.Kc, coordSub c.R0, coordSub c.R1, coordSub {c.s₀}, coordSub {c.s₁},
+    by rw [finrank_coordSub, c.hK], by rw [finrank_coordSub, c.h0],
+    by rw [finrank_coordSub, c.h1], by rw [finrank_coordSub, Finset.card_singleton],
+    by rw [finrank_coordSub, Finset.card_singleton],
+    by rw [← coordSub_union, ← coordSub_union, ← coordSub_union, ← coordSub_union,
+      finrank_coordSub, c.hsum], ?_, ?_⟩ <;>
+  simp only [x₀, y₀, ← coordSub_union, ← c.hP, ← c.hP', ← c.hgP, ← c.hgP']
+
+end CoordCert
+
+/-- `lemma32` from a coordinate certificate. -/
+theorem lemma32_coord {α : Type*} {m r : ℕ} (c : CoordCert n m r) (δ : Pair n → α)
+    (hδ : ∀ x y, Star m r x y → δ x = δ y) : ∀ x, ClassR m r x → δ x = δ c.x₀ :=
+  lemma32 _ c.classR c.gens c.hgen
+    (fun u hu => (c.step u hu).imp_right fun e => by rw [e]; exact c.star) δ hδ

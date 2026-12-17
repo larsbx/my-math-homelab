@@ -360,8 +360,8 @@ also proved in `lean/` (Lean 4 + Mathlib, kernel-checked, standard axioms only; 
 | Step | How | Where |
 | --- | --- | --- |
 | Lemma 2.1 | by hand; **Lean** (`quad_ineq`, `quad_eq`, from (P1) and unique midpoints) | §2, `lean/` |
-| Lemma 3.1, its Hilbert value and building sharpness | exact rational computation, $m\le6$; proof | `CAT0-EXPANDER-TEST.md` |
-| Lemma 3.2, connectivity | exhaustive tuple-move BFS ($n=4,6$), union-find ($m=2$), $\mathrm{GL}(2m,2)$ transvection certificate ($m\le4$), with controls; **Lean**: for $m\le4$ and every class, the certificate ⟨Stab gens, g⟩ = GL(2m, 2) and the whole reduction (transitivity, invariance, orbit argument), so δ is constant on class r (`lemma32_m_r`) | `LEMMA113-CHECK.md`, `lemma113.py`, `lean/` |
+| Lemma 3.1, its Hilbert value and building sharpness | exact rational computation, $m\le6$; proof; **Lean** for type $(k,1)$ (`CoordCert.step_le`) | `CAT0-EXPANDER-TEST.md` |
+| Lemma 3.2, connectivity | exhaustive tuple-move BFS ($n=4,6$), union-find ($m=2$), $\mathrm{GL}(2m,2)$ transvection certificate ($m\le4$), with controls; **Lean**: for $m\le4$ and every class, the certificate ⟨Stab gens, g⟩ = GL(2m, 2) and the whole reduction (transitivity, invariance, orbit argument), so δ is constant on class r (`lemma32_m_r`); and the averaging step, so B₁ = 1, B_m = m give d² = r on class r for maps into any `MidpointSpace` (`lemma32_full_m`) | `LEMMA113-CHECK.md`, `lemma113.py`, `lean/` |
 | Lemma 3.3 | exhaustive, $m\le4$; **Lean** (`cube_classes`) | `lemma113.py`, `lean/` |
 | Lemma 4.1, vertex laws | exact enumeration, $m=2$, $N\in\{2,4\}$ | `r5_ports.py` |
 | Lemma 4.2 | randomised property test | `r5_ports.py` |
