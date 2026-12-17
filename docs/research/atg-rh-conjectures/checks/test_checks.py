@@ -737,3 +737,43 @@ def test_balanced_replacement_step_inequalities_on_trees():
         assert ES_y <= 3 * (2 * V0 + Ematch) + 1e-9
         assert Vx <= 3 * (2 * V0 + Vy) + 1e-9
         assert V0 <= (2 / cx.spectral_gap(H)) * Ein + 1e-9                  # V0 ≤ β E_in
+
+
+# ---- R5 Lemma 11.3: the connectivity step ------------------------------------------------
+import lemma113 as l113  # noqa: E402
+
+
+def test_single_column_moves_connect_independent_tuples_shorter_than_n():
+    # R5: tuples of length < 2m with a fixed prefix; move = replace one free column
+    # by a vector outside the current total span.
+    for n, f, k in ((4, 0, 1), (4, 0, 2), (4, 0, 3), (4, 1, 2), (4, 2, 1), (4, 1, 1),
+                    (6, 0, 2), (6, 2, 2), (6, 4, 1), (6, 2, 3), (6, 3, 2)):
+        assert l113.tuple_moves_connected(n, f, k)
+
+
+def test_tuple_moves_disconnect_full_bases():
+    # control: at length n there is no vector outside the span, so nothing moves
+    assert not l113.tuple_moves_connected(4, 2, 2)
+    assert not l113.tuple_moves_connected(4, 0, 4)
+
+
+def test_r1_quadrilateral_sides_make_each_class_one_component_m2_direct():
+    assert l113.direct_components(2, 1) == 1
+
+
+def test_transvection_certificate_agrees_with_direct_count_and_has_teeth():
+    assert l113.certificate(2, 1)
+    for m in (2, 3, 4):
+        assert not l113.certificate(m, 1, with_move=False)   # stabiliser alone: proper
+
+
+def test_lemma_113_connectivity_for_m_up_to_4():
+    for m in (2, 3, 4):
+        for r in range(1, m):
+            assert l113.certificate(m, r), (m, r)
+
+
+def test_cube_presentation_has_hamming_sum_dimensions():
+    for m in (2, 3, 4):
+        for ell in range(1, m):
+            assert l113.cube_ok(m, ell)

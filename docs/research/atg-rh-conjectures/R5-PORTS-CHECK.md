@@ -24,10 +24,10 @@ constant, and found no gap. The two pages do not rely on Mendel–Naor:
   constant, and it would not close R5's iteration.
 - R5's linear bound, which rests on CAT(0) barycentres, does close it.
 
-So §11 now hinges on one step only: Lemma 11.3, specifically its connectivity argument at
-L2900–2912. If Lemma 11.3 holds, Prop. 11.2 and the corollary C_n of
-[CAT0-EXPANDER-TEST.md](CAT0-EXPANDER-TEST.md) follow. C_n says there are universal
-expanders for CAT(0) spaces of dimension ≤ n.
+At the time of this check, §11 hinged on Lemma 11.3's connectivity argument (L2900–2912).
+That step is now checked in [LEMMA113-CHECK.md](LEMMA113-CHECK.md), so Prop. 11.2 and the
+corollary C_n of [CAT0-EXPANDER-TEST.md](CAT0-EXPANDER-TEST.md) follow, modulo the two cited
+facts listed there. C_n says there are universal expanders for CAT(0) spaces of dimension ≤ n.
 
 ## §11.1.2: sparse matrices
 
@@ -96,10 +96,7 @@ Tested on trees, a non-Hilbert CAT(0) space:
 
 ## What remains
 
-- **Lemma 11.3**, the strict Grassmannian gap. Its averaging step (B_{r+s} ≤ B_r + B_s) is
-  consistent with the exact Hilbert computation. Its equality argument, in particular the
-  column-move connectivity at L2900–2912, is the last unverified link in §11. It's
-  combinatorial over F₂ and could be checked by machine for m = 4: the vertex count of
-  Gr(4, 8) is computed in the audit.
+- **Lemma 11.3** is now checked too, including its connectivity step: see
+  [LEMMA113-CHECK.md](LEMMA113-CHECK.md).
 - **The preamble's post-processing** (duplication to powers of two, removing loops) was
   not re-checked here.

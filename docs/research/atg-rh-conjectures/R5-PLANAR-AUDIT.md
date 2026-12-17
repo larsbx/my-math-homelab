@@ -68,7 +68,8 @@ and the coordinator re-checked every concrete flag against the source.
 **Weakest links** (sketched in the paper, not verified here):
 - Lemma 11.3's connectivity argument (L2900–2912), the crux of the port graphs; η is
   non-effective.
-  The rest of §11.1 (§11.1.2–11.1.3) is now checked: [R5-PORTS-CHECK.md](R5-PORTS-CHECK.md).
+  Now checked by machine for m ≤ 4 ([LEMMA113-CHECK.md](LEMMA113-CHECK.md)), as is the rest of
+  §11.1 ([R5-PORTS-CHECK.md](R5-PORTS-CHECK.md)). §11 is no longer a weak link.
 - Lemma 13.2's tag-offset and role counting (L3365–3395).
 - Prop 9.3's neighbourhood/finite-subcover step (L1901) and the stopping-rule round bounds
   (L1944–1968).
