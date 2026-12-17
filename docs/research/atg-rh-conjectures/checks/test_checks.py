@@ -517,3 +517,19 @@ def test_collinear_W_is_determined_and_the_model_meets_it():
     # λ → 0: ½·Ent of the λ = 0 maximiser (here P = (½, 0, ½)); λ → ∞: h_F = ½·log 3
     assert tp.model_lambda_height(tp.w_tensor(), S, 1e-6) == pytest.approx(0.5 * math.log(2), abs=1e-4)
     assert tp.model_lambda_height(tp.w_tensor(), S, 1e6) == pytest.approx(0.5 * math.log(3), abs=1e-4)
+
+
+def test_point_weights_exist_on_three_points_only():
+    """A quantum functional F^θ on the sites prices a label on I at Σ_{i∈I} θ_i; compatibility
+    with the flat law needs W(I) = Σ_{i∈I} θ_i for every |I| ≥ 2."""
+    for S in _triangles(20):
+        assert tp.point_weights(S) == pytest.approx(tp.gromov(S))
+    rng = random.Random(5)
+    quads = [[(0, 0), (1, 0), (1, 1), (0, 1)],               # convex position
+             [(0, 0), (1, 0), (2, 0), (3, 0)],               # collinear
+             [(0, 0), (1, 0), (2, 0), (1, 1)],               # three collinear
+             [(0, 0), (1, 0), (0.5, math.sqrt(3) / 2), (0.5, math.sqrt(3) / 6)]]  # centred: a star metric
+    quads += [[(rng.uniform(-1, 1), rng.uniform(-1, 1)) for _ in range(4)] for _ in range(30)]
+    for S in quads:
+        assert tp.point_weights(S) is None
+    assert tp.is_star_metric(quads[3]) and not tp.is_star_metric(quads[0])  # pairs alone don't decide

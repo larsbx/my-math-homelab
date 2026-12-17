@@ -21,10 +21,12 @@ A tensor is a dict {(i, j, k): coefficient}; natural logs throughout.
 """
 from __future__ import annotations
 
+import itertools
 import math
 from collections.abc import Mapping, Sequence
 from fractions import Fraction
 
+import geometry
 import heights
 
 Index = tuple[int, int, int]
@@ -33,9 +35,36 @@ H3 = math.log(3) - 2 / 3 * math.log(2)  # h(1/3): log asymptotic subrank of W
 
 
 # ---- geometry ---------------------------------------------------------------------------
-def gromov(S: Sequence[Sequence[float]]) -> tuple[float, float, float]:
+def _star(S: Sequence[Sequence[float]]) -> list[float]:
+    """Gromov product at each point against the first two others: the only candidate weights."""
     d = lambda i, j: math.dist(S[i], S[j])  # noqa: E731
-    return tuple((d(i, j) + d(i, k) - d(j, k)) / 2 for i, j, k in ((0, 1, 2), (1, 0, 2), (2, 0, 1)))
+    return [(d(a, b) + d(a, c) - d(b, c)) / 2
+            for a in range(len(S)) for b, c in [[i for i in range(len(S)) if i != a][:2]]]
+
+
+def gromov(S: Sequence[Sequence[float]]) -> tuple[float, float, float]:
+    assert len(S) == 3
+    return tuple(_star(S))
+
+
+def is_star_metric(S, tol: float = 1e-9) -> bool:
+    """d(a, b) = θ_a + θ_b with θ ≥ 0: the wire prices of any quantum functional have this form."""
+    th = _star(S)
+    return min(th) >= -tol and all(abs(th[a] + th[b] - math.dist(S[a], S[b])) <= tol
+                                   for a, b in itertools.combinations(range(len(S)), 2))
+
+
+def point_weights(S, tol: float = 1e-9) -> tuple[float, ...] | None:
+    """θ with W(I) = Σ_{i∈I} θ_i for every I ⊆ S, |I| ≥ 2 (planar S), or None if there is none.
+
+    These are exactly the weights a quantum functional F^{θ/W(S)} needs to be compatible
+    with the flat law on S. They exist on every 3-point set and on no 4 distinct planar points.
+    """
+    th = _star(S)
+    subsets = (I for k in range(2, len(S) + 1) for I in itertools.combinations(range(len(S)), k))
+    ok = min(th) >= -tol and all(
+        abs(geometry.half_perimeter([S[i] for i in I]) - sum(th[i] for i in I)) <= tol for I in subsets)
+    return tuple(th) if ok else None
 
 
 def width(S, I: Sequence[int]) -> float:

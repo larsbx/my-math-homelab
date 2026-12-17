@@ -19,7 +19,7 @@ reports or is about where their methods lead.
 | `checks/geometry.py` | C2: `V₁` via mean width, the paper's Gaussian `W`, extracted cost oracle `ghz_value` | tested; C2 settled except its equality clause |
 | `checks/heights.py` | C3: Weil height, adelic log-widths `W_v`, adelic log polytope `Π(S)` | tested |
 | `checks/adelic.py` | C3: extracted local functionals `P_v`; `λ`-height on weighted GHZ tensors, all matrices (local Smith/SVD) and `⊗/⊕` trees | tested, including the preprint's example |
-| `checks/threepoint.py` | C3′: Gromov point weights; support-functional candidate for `H`, `P_v` on free three-point tensors (W, little CW); proved bounds for `W` | tested; the candidate matches every tree |
+| `checks/threepoint.py` | C3′: Gromov point weights and the four-site obstruction (Proposition Q); support-functional candidate for `H`, `P_v` on free three-point tensors (W, little CW); proved bounds for `W` | tested; the candidate matches every tree |
 | `checks/abc_quality.py` | C4: empirical `K(ε)` and slope against `1/ε` | `python3 abc_quality.py 5000` (~15 s) |
 | `checks/zeta_frontier.py` | C5: Gonek ratio, Chebyshev bias | `python3 zeta_frontier.py 1000000` (<1 s) |
 | `checks/axiom_audit.py` | C1: parse `#print axioms`; fail on Lean errors, missing theorems, non-standard axioms | tested on fixtures |
@@ -28,9 +28,10 @@ reports or is about where their methods lead.
 Checks are stdlib-only Python. Next steps, in order of cost:
 1. Run the axiom audit (C1).
 2. Find a primary source for the reported ERH and abc claims, if one exists.
-3. Test C3′ against the preprint's construction of `H`: the sharpest single check is
-   `H(W) = h(1/3)·W(S)` at an equilateral placement. Then decide whether the candidate's
-   `P_∞` can be made unitarily invariant.
+3. Read R5 (*Euclidean geometry in the asymptotic spectrum of tensors*) past its
+   introduction. By Proposition Q, its main theorem needs spectral points that are not
+   quantum functionals as soon as four sites are on a line. Find where it constructs them,
+   and whether they decide C3′ on three sites.
 
 ## Sources
 
@@ -40,6 +41,7 @@ Checks are stdlib-only Python. Next steps, in order of cost:
 - [OpenAI ATG README](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/README.md)
 - [OpenAI, Arithmetic tensor geometry (LaTeX source)](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex): R3, read
 - [OpenAI, Adelic comparison for tensors and Hodge filtrations (LaTeX source)](https://github.com/openai/math/blob/main/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026/build/main.tex): R4, read
+- [OpenAI, Euclidean geometry in the asymptotic spectrum of tensors (LaTeX intro)](https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex): R5, introduction read
 - [Christandl, Vrana, Zuiddam, Universal points in the asymptotic spectrum of tensors (JAMS 2023)](https://arxiv.org/abs/1709.07851): quantum functionals equal support functionals on free tensors
 - [Eto, Reading OpenAI's proof of abc](https://hexagonmath.org/2612.01760v1): self-described as primarily AI-generated
 
