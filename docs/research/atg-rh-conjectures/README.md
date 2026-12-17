@@ -25,6 +25,7 @@ reports or is about where their methods lead.
 | `checks/axiom_audit.py` | C1: parse `#print axioms`; fail on Lean errors, missing theorems, non-standard axioms | tested on fixtures |
 | `R5-PLANAR-AUDIT.md` | audit of R5's planar case (§4, §7–16): proof map, per-part verdicts, weakest links, minor defects | no demonstrable error; not verified |
 | `CAT0-EXPANDER-TEST.md`, `checks/cat0_expanders.py` | R5 §11's implied metric statement: trees (δ = 0), girth obstruction for 2-dim cones, Grassmannian gap in Hilbert space and in a Bruhat–Tits building | no counterexample; hypothesis shown sharp |
+| `R5-PORTS-CHECK.md`, `checks/r5_ports.py` | R5 §11.1.2–11.1.3 re-derived and checked step by step on trees, against Mendel–Naor | correct given Lemma 11.3; MN's published product bound would not suffice |
 | `checks/test_checks.py` | self-tests for all harnesses | `cd checks && python3 -m pytest -q` |
 
 Checks are stdlib-only Python. Next steps, in order of cost:
@@ -33,9 +34,10 @@ Checks are stdlib-only Python. Next steps, in order of cost:
 3. R5's planar case is audited in [R5-PLANAR-AUDIT.md](R5-PLANAR-AUDIT.md): no
    demonstrable error, not verified. Its implied metric theorem is tested in
    [CAT0-EXPANDER-TEST.md](CAT0-EXPANDER-TEST.md): consistent with every known constraint,
-   and it would give universal expanders for all CAT(0) spaces of dimension ≤ n. Next, check
-   §11.1.2–11.1.3 against Mendel–Naor's Hadamard zigzag estimates, then Lemma 11.3's
-   connectivity step.
+   and it would give universal expanders for all CAT(0) spaces of dimension ≤ n.
+   §11.1.2–11.1.3 check out ([R5-PORTS-CHECK.md](R5-PORTS-CHECK.md)), so §11 now rests on
+   Lemma 11.3 alone. Next, check its equality argument (column-move connectivity, L2900–2912),
+   by machine for m = 4 if possible.
 
 ## Sources
 

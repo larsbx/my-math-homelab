@@ -151,9 +151,8 @@ overreach.
 - **The open part:** C_2 would be a new theorem: universal expanders for all 2-dimensional
   CAT(0) spaces, including every cone over a graph. Unless §11 contains an error, R5
   proves it in passing.
-- **Next check:** the decisive and self-contained one is §11.1.2–11.1.3 (two pages) against
-  Mendel–Naor's Hadamard zigzag estimates, which R5 cites: [21, Thm 1.13(V), §8],
-  [20, Cor 1.9], [22, Thm 3.4]. The base step, Lemma 11.3, is consistent with the sharp
-  example above.
+- **Next check:** §11.1.2–11.1.3 are now verified in [R5-PORTS-CHECK.md](R5-PORTS-CHECK.md):
+  correct, and self-contained rather than reliant on Mendel–Naor. C_n now rests on Lemma 11.3
+  alone, whose base step is consistent with the sharp example above.
 - **Not done:** the girth of R5's actual port graphs, and any explicit η for a
   2-dimensional class. R5's η is obtained by compactness and is not effective.
