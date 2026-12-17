@@ -22,3 +22,17 @@ import C2Core
 #print axioms C2Core.simplex_centroid
 #print axioms C2Core.simplex_edge
 #print axioms C2Core.cube_centre
+#print axioms C2Core.finrank_coordSub
+#print axioms C2Core.coordSub_union
+#print axioms C2Core.smul_coordSub
+#print axioms C2Core.exists_equiv_pair
+#print axioms C2Core.star_act
+#print axioms C2Core.eqvGen_orbit
+#print axioms C2Core.lemma32
+#print axioms C2Core.lemma32_coord
+#print axioms C2Core.lemma32_2_1
+#print axioms C2Core.lemma32_3_1
+#print axioms C2Core.lemma32_3_2
+#print axioms C2Core.lemma32_4_1
+#print axioms C2Core.lemma32_4_2
+#print axioms C2Core.lemma32_4_3
