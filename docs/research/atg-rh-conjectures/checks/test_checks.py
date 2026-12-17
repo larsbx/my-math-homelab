@@ -807,7 +807,8 @@ def test_jung_regular_simplex_violates_and_cube_vertices_do_not():
 
 
 # ---- Lean certificate is in sync with its generator ------------------------------------
-def test_lean_certificate_matches_generator():
+@pytest.mark.parametrize("name", ["Certificate", "Lemma32"])
+def test_lean_files_match_generator(name):
     import contextlib
     import io
     import pathlib
@@ -816,6 +817,6 @@ def test_lean_certificate_matches_generator():
 
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        lean_certs.main([2, 3, 4])
-    path = pathlib.Path(__file__).parent.parent / "lean" / "C2Core" / "Certificate.lean"
+        {"Certificate": lean_certs.main, "Lemma32": lean_certs.main_lemma32}[name]([2, 3, 4])
+    path = pathlib.Path(__file__).parent.parent / "lean" / "C2Core" / f"{name}.lean"
     assert buf.getvalue() == path.read_text()

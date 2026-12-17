@@ -4,3 +4,7 @@ import C2Core.Certificate
 import C2Core.Quadrilateral
 import C2Core.Rectangle
 import C2Core.Cube
+import C2Core.Transitivity
+import C2Core.Reduction
+import C2Core.Lemma32
+import C2Core.Averaging
