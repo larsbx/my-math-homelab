@@ -54,6 +54,17 @@ def is_star_metric(S, tol: float = 1e-9) -> bool:
                                    for a, b in itertools.combinations(range(len(S)), 2))
 
 
+def four_point(S, tol: float = 1e-9) -> bool:
+    """Buneman's four-point condition on every quadruple: the metric is a tree metric, i.e. a
+    nonnegative sum of compatible (laminar) cut metrics. These are the wire metrics of laminar
+    quantum functionals."""
+    d = lambda i, j: math.dist(S[i], S[j])  # noqa: E731
+    def ok(a, b, c, e):
+        s = sorted((d(a, b) + d(c, e), d(a, c) + d(b, e), d(a, e) + d(b, c)))
+        return s[2] - s[1] <= tol
+    return all(ok(*q) for q in itertools.combinations(range(len(S)), 4))
+
+
 def point_weights(S, tol: float = 1e-9) -> tuple[float, ...] | None:
     """θ with W(I) = Σ_{i∈I} θ_i for every I ⊆ S, |I| ≥ 2 (planar S), or None if there is none.
 

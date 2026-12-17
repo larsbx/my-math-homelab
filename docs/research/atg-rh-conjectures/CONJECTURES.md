@@ -15,7 +15,7 @@ Notation: `S ⊂ ℝ^d` finite, `q` the index alphabet size, `V₁` the first in
 | R2 | The R1 route depends on Ferrero–Washington (μ = 0, abelian fields over ℚ), "cited in neither edition" | reported by the riemann-rev map |
 | R3 | OpenAI ATG (dated 9 Dec 2026, posted 11 Dec): a shared index on `S` costs `W(S)·log q`, `W` the Gaussian mean width (`= ½·Per` in ℝ²), stable under two simultaneous errors | **preprint source read**; definitions and theorem statements below; proofs not checked |
 | R4 | OpenAI adelic comparison preprint: an adelic product inequality for placed tensors | **preprint source read**. It does **not** mention RH, ERH, L-functions or abc, and neither does R3. The ERH/abc claims come only from secondary expositions, and no primary source for them was found |
-| R5 | OpenAI, *Euclidean geometry in the asymptotic spectrum of tensors* (24 Nov 2026): over every field, compatible spectral points with wires priced at Euclidean length and labels at `W(S)·log q` | **introduction read** (`build/intro.tex`); the construction is not checked. By Proposition Q (C3) it needs spectral points beyond the quantum functionals |
+| R5 | OpenAI, *Euclidean geometry in the asymptotic spectrum of tensors* (24 Nov 2026): over every field, compatible spectral points with wires priced at Euclidean length and labels at `W(S)·log q` | **introduction read** (`build/intro.tex`); the construction is not checked. Its line case follows from laminar points (Botero et al. 2026). Its planar case needs wire metrics that are not tree metrics, which no known point gives; that part is proved by contradiction in Parts II–III, not checked |
 
 ## The extracted ATG model
 
@@ -289,8 +289,8 @@ is open. So is the moving-leg Lipschitz rule.
 over all such systems. R4's `thm:Aprices` says "there is a geometric tensor functional
 `H`", and its introduction names "the singleton quantum functionals of Christandl, Vrana
 and Zuiddam" as an example. Both cite R5 for the existence. R5 is OpenAI's *Euclidean
-geometry in the asymptotic spectrum of tensors* (24 Nov 2026); only `build/intro.tex` was
-read, SHA-256 `d954afc0…5ccf`. R5's `thm:main` claims that over every field and in every
+geometry in the asymptotic spectrum of tensors* (24 Nov 2026); `build/intro.tex` (SHA-256 `d954afc0…5ccf`) and `build/prices.tex`
+(SHA-256 `46297bc9…0243`, including `thm:extension` and its proof) were read; the rest was not. R5's `thm:main` claims that over every field and in every
 real Hilbert space there are compatible spectral points `F_S` with
 `H = W(S)·log F_S` and `H(D_S(q)) = W(S)·log q`. Its `thm:flats` claims spectral flats in
 every dimension.
@@ -313,11 +313,34 @@ there. Compatibility with `H(D_I(q)) = W(I)·log q` therefore needs **point weig
     coincide.
   - Wire prices alone don't decide this: the centred equilateral triangle *is* a star
     metric, and fails only on the full set.
-- **Consequence:** R5's `thm:main`, even restricted to a line (`thm:flats` in dimension 1)
-  with four sites, requires spectral points over `ℂ` that are **not** quantum functionals.
-  To our knowledge, quantum functionals are the only known spectral points on all complex
-  tensors of order ≥ 3. Constructing others is the open problem surveyed by
-  Wigderson–Zuiddam. So R5 claims to solve it; that is the claim to check first in R5.
+- **What follows, and what doesn't** (corrected; the earlier wording overclaimed). R5's
+  `thm:main`, even on a line with four sites, needs spectral points that are not
+  *singleton* quantum functionals. That is no longer new.
+  - *Literature in 2026.* Botero, Christandl, Fraser, Leigh and Nieuwboer
+    (arXiv 2604.18283, Apr 2026) show that *laminar* quantum functionals anchor new spectral
+    points on a sub-semiring containing all graph tensors, hence all wires. Alman, Li and
+    Pratt (arXiv 2604.01386) prove further higher-mode points exist, and give explicit
+    points over arbitrary fields. Vrana and Zuiddam (arXiv 2611.34664) prove the spectrum
+    is path-connected for every order `k ≥ 3`.
+  - *Why the line case is not new.* A weighting on subsets prices a wire at the total weight
+    of the sets separating its ends. A laminar family gives a sum of compatible cuts, which
+    is a tree metric (Buneman). Nested prefixes realise any line metric. So spectral lines
+    already follow from the laminar points (tested).
+  - *What R5's line proof is.* R5 obtains its line from `thm:extension` (prescribed wire
+    splits at an inserted site), a Hahn–Banach-type existence argument. Its one-page proof
+    was read and checked step by step: compactness gives a finite violated list, strict
+    spectral comparison gives a restriction, and contracting at the new site contradicts the
+    monomial targets. It is sound as far as read, and nonconstructive.
+  - *What would be new.* Flats of dimension ≥ 2 (R5 `thm:flats`). Four planar points in
+    convex position violate the four-point condition, so their Euclidean wire metric is not
+    a tree metric, and no singleton or laminar point gives it. Crossing weightings are where
+    upper and lower quantum functionals separate (Botero et al.). R5's proof of this case is
+    a contradiction argument through Parts II–III (≈ 3,500 lines of routing, compression and
+    a diagonal argument), not read here.
+  - *So:* R5 does not solve the explicit-construction problem: every step is existential
+    (Zorn, compactness, ultralimits, contradiction). Conditional on Parts II–III, it adds
+    the existence of spectral points whose wire metrics are not tree metrics. That is the
+    claim in R5 to check.
 
 > **C3′ (restated).** On three sites, every compatible system is the quantum functional
 > `H_θ`. Equivalently, for every such `H`, and for `𝒫`, `H(W) = W(S)·max_p Σθ_i·h(p_i)`,
@@ -325,8 +348,9 @@ there. Compatibility with `H(D_I(q)) = W(I)·log q` therefore needs **point weig
 > - the narrowed conjecture holds for every free three-site tensor, `W` and `U` included;
 > - at the equilateral triangle, `𝒫(W) = h(1/3)·W(S)`, the subrank bound.
 >
-> Proposition Q shows this is special to three sites. From four sites on, R5's systems must
-> use new spectral points, and the values of those points on `W`-like tensors are unknown.
+> Proposition Q shows this is special to three sites. From four sites on, R5's systems use
+> points beyond the singleton quantum functionals: laminar ones on a line, and on the plane
+> points not known to exist outside R5. Their values on `W`-like tensors are unknown.
 
 ### abc in this language
 

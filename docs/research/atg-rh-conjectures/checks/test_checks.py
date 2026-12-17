@@ -533,3 +533,21 @@ def test_point_weights_exist_on_three_points_only():
     for S in quads:
         assert tp.point_weights(S) is None
     assert tp.is_star_metric(quads[3]) and not tp.is_star_metric(quads[0])  # pairs alone don't decide
+
+
+def test_laminar_cut_metrics_are_tree_metrics_and_the_plane_is_not():
+    """A laminar weighting prices a wire at the total weight of the sets separating its ends: a
+    nested-cut (tree) metric. Lines are such metrics (Botero et al. 2026 anchor spectral points
+    for them); four planar points in convex position are not, so R5's flats of dimension ≥ 2
+    claim wire metrics no known spectral point gives."""
+    line = [(0.0, 0.0), (0.25, 0.0), (0.5, 0.0), (1.0, 0.0)]
+    prefixes = [{0}, {0, 1}, {0, 1, 2}]
+    weights = [0.25, 0.25, 0.5]
+    cut = lambda a, b: sum(w for A, w in zip(prefixes, weights) if (a in A) != (b in A))  # noqa: E731
+    assert all(cut(a, b) == pytest.approx(math.dist(line[a], line[b])) for a in range(4) for b in range(4))
+    assert tp.four_point(line)
+    assert not tp.four_point([(0, 0), (1, 0), (1, 1), (0, 1)])
+    rng = random.Random(9)
+    for _ in range(30):
+        S = [(rng.uniform(-1, 1), rng.uniform(-1, 1)) for _ in range(4)]
+        assert not tp.four_point(S)  # generic planar quadruples are not tree metrics
