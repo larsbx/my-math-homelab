@@ -26,8 +26,8 @@ constant, and found no gap. The two pages do not rely on Mendel–Naor:
 
 At the time of this check, §11 hinged on Lemma 11.3's connectivity argument (L2900–2912).
 That step is now checked in [LEMMA113-CHECK.md](LEMMA113-CHECK.md), so Prop. 11.2 and the
-corollary C_n of [CAT0-EXPANDER-TEST.md](CAT0-EXPANDER-TEST.md) follow, modulo the two cited
-facts listed there. C_n says there are universal expanders for CAT(0) spaces of dimension ≤ n.
+corollary C_n of [CAT0-EXPANDER-TEST.md](CAT0-EXPANDER-TEST.md) follow, with the two cited
+facts checked in [CITED-FACTS-CHECK.md](CITED-FACTS-CHECK.md). C_n says there are universal expanders for CAT(0) spaces of dimension ≤ n.
 
 ## §11.1.2: sparse matrices
 

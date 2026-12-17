@@ -154,6 +154,7 @@ overreach.
 - **Next check:** §11.1.2–11.1.3 are now verified in [R5-PORTS-CHECK.md](R5-PORTS-CHECK.md):
   correct, and self-contained rather than reliant on Mendel–Naor. Lemma 11.3's connectivity
   step is checked by machine in [LEMMA113-CHECK.md](LEMMA113-CHECK.md). C_n is therefore
-  checked end to end, modulo two cited facts listed there.
+  checked end to end; its two cited facts are checked at source in
+  [CITED-FACTS-CHECK.md](CITED-FACTS-CHECK.md).
 - **Not done:** the girth of R5's actual port graphs, and any explicit η for a
   2-dimensional class. R5's η is obtained by compactness and is not effective.
