@@ -102,7 +102,9 @@ compiled PDF contains them, so it is the authoritative text.
   uniformly excluding the `(k+1)`-cube has common bounded-degree expanders.* For k = 1
   this is plausible: the spaces are tree-like, and trees embed in L¹. For larger k it
   should be checked against Kondo's CAT(0) spaces, which defeat some expander families,
-  and against the Mendel–Naor programme. This is the cheapest independent test of R5.
+  and against the Mendel–Naor programme. This is the cheapest independent test of R5. It is now tested in
+  [CAT0-EXPANDER-TEST.md](CAT0-EXPANDER-TEST.md): no counterexample, and Lemma 11.3's
+  hypothesis is sharp (η = 0 in a Bruhat–Tits building).
 - **Non-effectivity.** ε in step 1, η in Lemma 11.3 and the routing menus all come from
   compactness. No quantity in the proof can be computed, so numerical spot checks of the
   core are impossible.
