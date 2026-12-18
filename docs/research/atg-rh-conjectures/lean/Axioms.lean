@@ -123,3 +123,10 @@ import C2Core
 #print axioms C2Core.offdiag_le
 #print axioms C2Core.energy_round
 #print axioms C2Core.round_bound
+#print axioms C2Core.sq_split
+#print axioms C2Core.coupling
+#print axioms C2Core.fibre_bound
+#print axioms C2Core.step_symmStoch
+#print axioms C2Core.step_supp
+#print axioms C2Core.permSym_energy
+#print axioms C2Core.step_bound

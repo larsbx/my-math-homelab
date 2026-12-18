@@ -22,7 +22,7 @@ open Finset
 variable {N s h : ℕ} {M : Matrix (Fin N) (Fin N) ℝ}
 
 /-- Row support `≤ s`. -/
-def RowSupp (M : Matrix (Fin N) (Fin N) ℝ) (s : ℕ) : Prop :=
+def RowSupp {V : Type*} [Fintype V] (M : Matrix V V ℝ) (s : ℕ) : Prop :=
   ∀ u, (univ.filter fun v => M u v ≠ 0).card ≤ s
 
 /-- Off-diagonal arc counts `⌈h M_{uv}/2⌉`. -/
