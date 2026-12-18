@@ -108,7 +108,7 @@ dimension `≤ n`; `CAT0` itself is defined in `CAT0.lean` and needs review. -/
 def JungCAT0 (n : ℕ) : SpaceClass.{u} := fun X _ => CAT0 X ∧ CompleteSpace X ∧ JungBound n X
 
 /-- **Target: Corollary C₂** (Jung form). One expander sequence for every complete CAT(0)
-space with the 2-dimensional Jung bound. Not proved here. -/
+space with the 2-dimensional Jung bound. Proved as `jungC2` (`Lemma34.lean`). -/
 def JungC2 : Prop := IsExpanderSeq (JungCAT0.{u} 2)
 
 /-! ### Checks and first pieces -/

@@ -387,10 +387,14 @@ the certificate covers.
 
 **Definitions.** C₂ is stated in Lean as `JungC2`, with "dimension $\le2$" replaced by the
 Jung bound (the two agree by [CL10, Thm 1.3], cited). A Lean proof means C₂ only if the
-definitions match this note and the literature. Those needing independent review (above
-all `CAT0`, the normalisation of $\mathcal V$ and $\mathcal E_M$ against [MN15, Esk22], and
-the finite form of the Jung criterion) are listed in `lean/README.md`, "Definitions to
-review", and marked **Review:** in the Lean sources.
+definitions match this note and the literature. The three main ones are now settled
+against the sources: `CAT0` with completeness is proved equivalent to [Esk22, §5.3]'s CN
+definition (`eskCAT0_iff`, via Bruhat–Tits); $\gamma$ is proved equal to [Esk22]'s and
+within a factor in $[1,2]$ of [MN15]'s (`hasBound_iff_esk`, `hasBound_iff_mn`); and the
+finite form of the Jung criterion is checked in [CL10]'s proof of Thm 1.3. `jungC2_esk`
+states C₂ (Jung form) in [Esk22]'s own definitions, as an answer to [Esk22, Q5] on the Jung
+class. What is left to review (short transcriptions of the sources' definitions) is listed
+in `lean/README.md`, "Definitions to review", and marked **Review:** in the Lean sources.
 
 ## References
 
