@@ -25,3 +25,7 @@ import C2Core.SparseStep
 import C2Core.Lemma41
 import C2Core.VertexLaw
 import C2Core.TheoremA
+import C2Core.Ultra
+import C2Core.UltraCAT0
+import C2Core.UltraJung
+import C2Core.Lemma34

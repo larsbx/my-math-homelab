@@ -60,7 +60,7 @@ Checks are stdlib-only Python. Next steps, in order of cost:
    that J/N has bound 1. Its definitions need independent review before a proof of it
    can be cited as C₂: see "Definitions to review" in [lean/README.md](lean/README.md).
    (P2) is proved for complete CAT(0) spaces (`CAT0.p2`),
-   and so is Lemma 5.1 (`CAT0.lazy_cesaro`). So is Lemma 5.2, as a graph statement with Γ′ independent of the space (`lemma52`). So is Lemma 4.2, rounding (`round_bound`), and Lemma 4.1 from Lemma 3.4's gap (`lemma41_of_gap`, vertex laws included). So is Theorem A's assembly from Lemmas 4.1, 4.2 and 5.2 (`theoremA`), with Lemma 3.4's gap as its one hypothesis, and `jungC2_of_gap` reduces C₂ (Jung form) to that gap. Next in Lean: Lemma 3.4 itself, which needs ultralimits of metric spaces (not in Mathlib). Expert review of the analytic steps (Lemmas 3.4 and 5.2) is deferred.
+   and so is Lemma 5.1 (`CAT0.lazy_cesaro`). So is Lemma 5.2, as a graph statement with Γ′ independent of the space (`lemma52`). So is Lemma 4.2, rounding (`round_bound`), and Lemma 4.1 from Lemma 3.4's gap (`lemma41_of_gap`, vertex laws included). So is Theorem A's assembly from Lemmas 4.1, 4.2 and 5.2 (`theoremA`), with Lemma 3.4's gap as its one hypothesis, and `jungC2_of_gap` reduces C₂ (Jung form) to that gap. Lemma 3.4 (m = 4) is now proved too (`lemma34`), with ultralimits of rescaled metric spaces built here (Mathlib has none), and with it **C₂ in Jung form (`jungC2`)**, using only Lean's standard axioms. What remains is review: of the definitions (`lean/README.md`, "Definitions to review"; `CAT0` first) and of the cited translation from the Jung bound to Kleiner dimension [CL10]. Expert review of the analytic steps (Lemmas 3.4 and 5.2) is deferred.
 
 ## Sources
 

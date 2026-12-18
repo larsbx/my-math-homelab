@@ -1,7 +1,10 @@
-# C2Core: the finite core of C₂ in Lean
+# C2Core: C₂ (Jung form) in Lean
 
-A Lean 4 + Mathlib formalization of the finite and algebraic steps of
-[C2-NOTE.md](../C2-NOTE.md). It builds with no `sorry` and no `native_decide`: every
+A Lean 4 + Mathlib formalization of [C2-NOTE.md](../C2-NOTE.md). **`jungC2 : JungC2` is
+proved**: C₂ with "dimension ≤ 2" read as the 2-dimensional Jung bound. What that
+statement means rests on definitions made here, which no one has reviewed yet (see
+"Definitions to review"), and on [CL10, Thm 1.3] to translate the Jung bound back to
+Kleiner dimension (cited, not formalized). It builds with no `sorry` and no `native_decide`: every
 theorem below depends only on `propext`, `Classical.choice` and `Quot.sound`
 (`lake env lean Axioms.lean`). The repository's CI does **not** build it.
 
@@ -37,7 +40,7 @@ lake env lean Axioms.lean
 | **R5 §4.4, cube filling** | `CAT0.fill`, `CAT0.fill_iso`, `CAT0.cube_fill`, `cube_4_3_fill` | In a CAT(0) space, any g : {0,1}ⁿ → X with d(gσ, gτ)² = Hamming(σ, τ) extends to F : [0,1]ⁿ → X with d(Fu, Fv)² = ‖u − v‖². Proof by stages: coordinate k is filled along geodesics, and `fill_iso` keeps the map isometric by the rectangle step. For C₂: B₁ = 1 and B₄ = 4 give an isometric solid [0,1]³ |
 | **B is the class mean** | `orbit`, `card_fibre`, `sum_orbit`, `B_eq_orbit`, `B_class_mean` | Orbit–stabilizer for `actP`: the class of x is its GL-orbit, each fibre of g ↦ g·x has the size of the stabilizer, so `B f x` (mean over GL) equals the mean of d² over the class-r pairs, the note's B_r |
 | **Cor. B, Jung step (n = 2)** | `p1_twice`, `CAT0.mid_eq_avg`, `CAT0.tet_jung`, `cube_4_3_jung` | In a CAT(0) space, the tetrahedron 000, 110, 101, 011 of an isometric Q₃ has diam² = 2 and, for every y in the whole space, max d(y, T)² ≥ 3/4 > c₂²·diam² = 2/3. By (P1) three times at the centre, the midpoint of the face-diagonal midpoints, which the filled cube puts 1 apart. For C₂: B₁ = 1 and B₄ = 4 give this Jung violation |
-| **Statement of C₂** (stated, not proved) | `varE`, `energy`, `IsSymmStoch`, `HasBound`, `SpaceClass`, `BoundOn`, `RegGraph`, `IsExpanderSeq`, `jungSq`, `JungBound`, `JungCAT0`, `JungC2` | The note's §1 definitions, and the target `JungC2`: one expander sequence for every complete CAT(0) space satisfying the 2-dimensional Jung bound. **Its definitions need review; see below** |
+| **Statement of C₂** (proved as `jungC2`, below) | `varE`, `energy`, `IsSymmStoch`, `HasBound`, `SpaceClass`, `BoundOn`, `RegGraph`, `IsExpanderSeq`, `jungSq`, `JungBound`, `JungCAT0`, `JungC2` | The note's §1 definitions, and the target `JungC2`: one expander sequence for every complete CAT(0) space satisfying the 2-dimensional Jung bound. **Its definitions need review; see below** |
 | Checks on the statement | `RegGraph.symmStoch`, `complete_bound`, `jung_real`, `real_mem_jungCAT0` | A b-regular graph gives a symmetric stochastic matrix; J/N has bound 1 (its energy is the variance; Lemma 4.1's base case); ℝ is in the target class, so `JungC2` is not vacuous |
 | Lemma 3.4's contradiction, one space | `CAT0.no_cube_of_jung`, `no_gap_zero` | A CAT(0) space with the 2-dimensional Jung bound has no isometric Q₃, so no f : Sub 8 → X has B₁ = 1 and B₄ = 4. Lemma 3.4 needs this in an ultralimit |
 | **(P2), barycentres** | `IsProb`, `Fw`, `CAT0.Fw_stewart`, `CAT0.Fw_mid`, `CAT0.exists_min`, `CAT0.variance`, `CAT0.min_unique`, `CAT0.bary`, `CAT0.p2` | In a complete CAT(0) space, F(z) = Σ wᵢ d(z, yᵢ)² has a unique minimiser b, and F(z) ≥ d(z, b)² + F(b) for every z. (P1) summed with the weights makes F uniformly convex, so a minimising sequence is Cauchy; the variance inequality comes from a small step along [b, z] |
@@ -46,6 +49,10 @@ lake env lean Axioms.lean
 | **Lemma 4.2 (rounding)** | `RowSupp`, `ceilArcs`, `offdiag_le`, `roundGraph`, `energy_round`, `round_bound` | If M is symmetric stochastic with row support ≤ s and h ≥ 2s, h > 0, then ⌈hM_{uv}/2⌉ arcs off the diagonal, padded by loops, form an h-regular graph with bound ≤ 2γ wherever M has bound γ ≥ 0, on any metric space. Before padding a row sums to ≤ h/2 + s ≤ h; off the diagonal the new entries are ≥ M_{uv}/2 and loops cost no energy. The note's h ≤ 4s only controls the degree |
 | **Lemma 5.2 (one replacement step)** | `inner`, `permM`, `repl`, `Realises`, `repl_symmStoch`, `exists_port_involution`, `exists_realising`, `CAT0.cloud_le`, `CAT0.repl_bound`, `CAT0.repl_bound_note`; `cesaro_int`, `replArcs`, `replGraph`, `replGraph_M`, `HasBound.reindex`, `lemma52` | Given a 2h-regular Γ on Fin n, an h-regular H on Fin Q, t = 2τ and t(2b)ᵗ ∣ Q (b = 2h), there is **one** b-regular Γ′ on Fin (nQ), chosen before the space, with bound 54β(1 + 48(1 + γ/t)) on every complete CAT(0) space where Γ has bound γ ≥ 0 and H has bound β ≥ 1. The proof follows the note: t(2b)ᵗS is a natural matrix, so the ports carry an involution μ realising S; Γ′ = I ⊗ A_H + hP_μ; the bound (12 + 36κ)β is linear in β, by cloud barycentres (V₀ ≤ βE_in) and three segments, with κ from Lemma 5.1 |
 | **Theorem A (assembly), from Lemma 3.4's gap** | `TheoremA.lean`: `RegGraph.mono`, `pointGraph`, `pointGraph_bound`, `B_nonneg`, `exists_class_pairs`, `exists_scale`, `iterGraph`, `iterGraph_bound`, `lemma52_fixed`, `theoremA`, `jungC2_of_gap` | If every space of 𝒳 is complete CAT(0) and B_m(f) ≤ κB₁(f) on 𝒳 for one pair of each class, with 1 < m and κ < m, then `IsExpanderSeq 𝒳`. **Parameters:** κ′ = max κ 1, ε = (m−κ′)/2κ′, so α = (m+κ′)/2 ∈ (1, m); j with 16·5184·C′αʲ ≤ mʲ and 8·5184 ≤ mʲ; β = max(1, 2·gam j); t = 2τ = 2^{⌊log₂ mʲ⌋−2}, so mʲ/8 < t ≤ mʲ/4 and t ≥ 5184β; D = 2^d, h = 2^e large enough that H = round(M_{D,j}) is h-regular and t(4h)ᵗ ∣ Q = D^{mʲ}. **Iteration:** Γ₀ = one vertex with b = 2h loops (bound 0), Γ_{k+1} = Lemma 5.2(Γ_k, H); 5292β is a fixed point of 54β(1+48(1+γ/t)), so every Γ_k has bound 5292β, and \|Γ_k\| = Qᵏ → ∞. `exists_class_pairs` gives coordinate pairs of both classes in 𝔽₂^{m+m}, and `jungC2_of_gap` specialises to `JungC2` |
+| **Ultralimits** | `Ultra.lean`: `ulim`, `tendsto_ulim`, `UData`, `UData.Seq`, `UData.Ult`, `UData.pt`, `UData.tendsto_dist`, `UData.tendsto_dist_sq`, `UData.dist_pt_eq`, `UData.exists_pt` | Mathlib has none. For spaces X k, an ultrafilter ω, scales r k > 0 and base points o k: sequences with r k·d(x k, o k) bounded, pseudometric ω-lim r k·d(x k, y k) (limits exist by compactness of [−R, R]), and its metric quotient |
+| **Ultralimits of CAT(0) spaces are CAT(0)** [BH, II.3.10] | `UltraCAT0.lean`: `CAT0.stewart_ratio`, `cα`, `cβ`, `seg_ratio`, `Ψ`, `norm_comb_sq`, `UData.rp`, `UData.geod_exists`, `UData.geod_eq`, `UData.cat0` | Geodesic: limits of chosen geodesics, by ratio. **Every** geodesic of the limit is such a limit (`geod_eq`): Stewart's inequality in X k gives d(w, limit point)² ≤ (1−ρ)s² + ρ(L−s)² − ρ(1−ρ)L² = 0. So each comparison inequality is a limit of comparisons in the X k; the comparison distance is the quadratic form Ψ in the side lengths (`norm_comb_sq`), hence continuous. Completeness is not needed |
+| **The Jung bound passes to ultralimits** | `UltraJung.lean`: `jungSq_nonneg`, `jungSq_le_one`, `UData.jung` | For finitely many limit points, ω-almost every X k has a near-centre (the bound has slack ε); the near-centres are bounded and converge. Corollary B's step "dim Y ≤ n" in Jung form, so [Lyt05, Lemma 11.1] is not needed |
+| **Lemma 3.4 (gap), m = 4, and C₂ (Jung form)** | `Lemma34.lean`: `B_le_mul`, `sqd_le_B`, `eq_or_class`, `sqd_le_B1`, `cert4`, `lemma34`, `jungC2` | ∃ η > 0 with B₄(f) ≤ (4 − η)B₁(f) for every CAT(0) X with the 2-dimensional Jung bound and every f : Sub 8 → X. **Proof:** otherwise take X k, f k with B₄ > (4 − 1/(k+1))B₁; B₁ > 0 since B₄ ≤ 4B₁ (`B_le_mul`); rescale by r k = B₁^{−1/2}; every pair of 4-dimensional subspaces has d² ≤ \|GL\|·4 (`sqd_le_B1`), so f k converges in the ultralimit along an ultrafilter ω ≤ atTop, with B₁ = 1 and B₄ = 4 there; the limit is CAT(0) with the Jung bound, so `no_gap_zero` gives a contradiction. **`jungC2`** = `lemma34` + `jungC2_of_gap` |
 | Cor. B, Jung | `jung_strict`, `cube_le_jung`, `simplex_centroid`, `simplex_edge`, `cube_centre` | c_n² < c_{n+1}² and 1/4 ≤ c_n² (n ≥ 1); centroid and edge distances of the regular simplex and the cube |
 
 `C2Core/Certificate.lean` and `C2Core/Lemma32.lean` are generated by
@@ -77,7 +84,9 @@ by someone other than its author. Each is also marked **Review:** in its docstri
 | `theoremA`, `jungC2_of_gap` | `TheoremA.lean` | Takes Lemma 3.4's *conclusion* (the gap, for one fixed pair of each class, with κ < m) rather than the note's hypothesis (U). Check that Lemma 3.4 delivers exactly this: a κ < m uniform over the whole class 𝒳, not one per space. The constants 5184 and 5292 come from `lemma52`'s bound, not from the note. The note's "t = mʲ/4 an even power of two" is replaced by t = 2^{⌊log₂ mʲ⌋−2}: m need not be a power of two |
 | `Lin`, `bas`, `omega`, `coupleAvg` | `VertexLaw.lean`, `SparseStep.lean` | φ is uniform over all linear maps 𝔽₂ⁿ → 𝔽₂ᵏ; each m-dimensional U gets one fixed basis (`bas`, chosen through `finBasisOfFinrankEq`), so ω_U is the note's (φu₁, …, φu_m). `coupleAvg` averages the adjacent densities over g ∈ GL, which is the note's "avg over adjacent pairs", weighted as in B₁ |
 | `IsProb`, `Fw`, `bary` | `Bary.lean` | Finitely supported probability weights on a `Fintype`; repeated points are allowed, which matches the note's (P2). `bary` is chosen through `Classical.choose` but is unique (`min_unique`) |
-| `JungCAT0`, `JungC2` | `Statement.lean` | `JungC2` replaces "CAT(0) of dimension ≤ 2" by the Jung bound. The translation back is [CL10, Thm 1.3] plus Kleiner's dimension [Kle], cited and not formalized. A proof of `JungC2` is a proof of C₂ only modulo that citation |
+| `JungCAT0`, `JungC2` | `Statement.lean` | `JungC2` replaces "CAT(0) of dimension ≤ 2" by the Jung bound. The translation back is [CL10, Thm 1.3] plus Kleiner's dimension [Kle], cited and not formalized. `jungC2` is a proof of C₂ only modulo that citation **and** the review of `CAT0`, `varE`/`energy`/`HasBound`, `IsExpanderSeq` and `JungBound` above. Now that `JungC2` is proved, these reviews are what stands between the Lean theorem and the claim |
+| `UData`, `Seq` | `Ultra.lean` | The ultralimit uses sequences bounded for *every* k, not ω-almost every k. Each point of the standard ultralimit [BH, I.5.53] has such a representative, so the spaces agree; check that nothing else in the standard construction is assumed |
+| `lemma34` | `Lemma34.lean` | Stated for m = 4 and the class "CAT(0) with the 2-dimensional Jung bound" (completeness not required), which is what C₂ needs. The note's Lemma 3.4 is for general m and a class with (U); that generality is not formalized |
 
 ## What is *not* proved here (hypotheses of the whole argument)
 
@@ -88,11 +97,10 @@ by someone other than its author. Each is also marked **Review:** in its docstri
 - **More CAT(0) geometry**: R5 §4.4 is now formal in full. (P1′) is proved in the form §4.4 uses (side-to-side distances), not as BH's full
   Flat Triangle Lemma (interior points, isometric convex hull). (`CAT0` is defined here, by comparison triangles, since
   Mathlib has no CAT(0) spaces; `cat0_real` checks it on the line.)
-- **The target `JungC2` itself.** It is stated in `Statement.lean` and is not proved. `jungC2_of_gap`
-  reduces it to Lemma 3.4's gap on the Jung class, for some m > 1, κ < m.
-- **Everything analytic**: Lemma 3.4 (compactness, ultralimits; it enters Lemma 4.1 and `theoremA` as a hypothesis),
-  the ultralimit dimension bound and the Jung criterion itself (Caprace–Lytchak:
-  dim ≤ n ⇔ rad ≤ c_n·diam). Lean proves the violation (`cube_4_3_jung`); that a
-  violation forces dim > 2 is cited.
+- **The Jung criterion itself** (Caprace–Lytchak: dim ≤ n ⇔ rad ≤ c_n·diam, with Kleiner's
+  dimension). Everything in Lean is stated with the Jung bound; the translation to dimension
+  is cited.
+- **Lemma 3.4 and Theorem A for general m and classes with (U)**: formalized only for m = 4
+  on the Jung class (`lemma34`), which is all C₂ needs.
 - **Corollary B for n ≠ 2**: the Jung step is proved only for n = 2, the case C₂ uses
   (there the regular simplex is a vertex tetrahedron of Q₃).
