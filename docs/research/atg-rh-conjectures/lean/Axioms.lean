@@ -130,3 +130,8 @@ import C2Core
 #print axioms C2Core.step_supp
 #print axioms C2Core.permSym_energy
 #print axioms C2Core.step_bound
+#print axioms C2Core.gam_nonneg
+#print axioms C2Core.gam_le
+#print axioms C2Core.IsSymmStoch.reindex
+#print axioms C2Core.RowSupp.reindex
+#print axioms C2Core.lemma41
