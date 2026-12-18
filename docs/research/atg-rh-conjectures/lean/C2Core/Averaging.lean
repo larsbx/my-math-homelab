@@ -20,7 +20,8 @@ variable {n : ℕ} {X : Type*} [MetricSpace X]
 /-- Squared distance of the images. -/
 def sqd (f : Sub n → X) (x : Pair n) : ℝ := dist (f x.1) (f x.2) ^ 2
 
-/-- The mean of `sqd f` over the `GL(n, 𝔽₂)`-orbit of `x`. -/
+/-- The mean of `sqd f (g·x)` over `g ∈ GL(n, 𝔽₂)`. It equals the note's class mean `B_r`
+by orbit–stabilizer (`B_class_mean`). -/
 noncomputable def B (f : Sub n → X) (x : Pair n) : ℝ :=
   (∑ g : GL (Fin n) (ZMod 2), sqd f (actP g x)) / Fintype.card (GL (Fin n) (ZMod 2))
 
