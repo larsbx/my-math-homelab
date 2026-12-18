@@ -92,3 +92,16 @@ import C2Core
 #print axioms C2Core.real_mem_jungCAT0
 #print axioms C2Core.CAT0.no_cube_of_jung
 #print axioms C2Core.no_gap_zero
+#print axioms C2Core.CAT0.Fw_stewart
+#print axioms C2Core.CAT0.Fw_mid
+#print axioms C2Core.CAT0.exists_min
+#print axioms C2Core.CAT0.variance
+#print axioms C2Core.CAT0.min_unique
+#print axioms C2Core.CAT0.p2
+#print axioms C2Core.IsSymmStoch.pow
+#print axioms C2Core.IsSymmStoch.lazy
+#print axioms C2Core.CAT0.flow_step
+#print axioms C2Core.CAT0.flow_ineq
+#print axioms C2Core.CAT0.exists_good
+#print axioms C2Core.CAT0.lazy_energy
+#print axioms C2Core.CAT0.lazy_cesaro

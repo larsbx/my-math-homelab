@@ -16,3 +16,5 @@ import C2Core.CubeFill
 import C2Core.Jung
 import C2Core.ClassMean
 import C2Core.Statement
+import C2Core.Bary
+import C2Core.Cesaro
