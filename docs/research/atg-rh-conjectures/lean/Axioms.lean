@@ -120,3 +120,6 @@ import C2Core
 #print axioms C2Core.cesaro_int
 #print axioms C2Core.replGraph_M
 #print axioms C2Core.lemma52
+#print axioms C2Core.offdiag_le
+#print axioms C2Core.energy_round
+#print axioms C2Core.round_bound
