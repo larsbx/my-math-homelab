@@ -368,7 +368,7 @@ also proved in `lean/` (Lean 4 + Mathlib, kernel-checked, standard axioms only; 
 | Lemma 3.2, connectivity | exhaustive tuple-move BFS ($n=4,6$), union-find ($m=2$), $\mathrm{GL}(2m,2)$ transvection certificate ($m\le4$), with controls; **Lean**: for $m\le4$ and every class, the certificate ⟨Stab gens, g⟩ = GL(2m, 2) and the whole reduction (transitivity, invariance, orbit argument), so δ is constant on class r (`lemma32_m_r`); and the averaging step, so B₁ = 1, B_m = m give d² = r on class r for maps into any `MidpointSpace` (`lemma32_full_m`) | `LEMMA113-CHECK.md`, `lemma113.py`, `lean/` |
 | Lemma 3.3 | exhaustive, $m\le4$; **Lean**: the classes (`cube_classes`) and the isometric cube from Lemma 3.2's conclusion (`lemma33`; `cube_4_3` for C₂) | `lemma113.py`, `lean/` |
 | Lemma 4.1, vertex laws | exact enumeration, $m=2$, $N\in\{2,4\}$ | `r5_ports.py` |
-| Lemma 4.2 | randomised property test | `r5_ports.py` |
+| Lemma 4.2 | randomised property test; **Lean**: in full, on any metric space, for h ≥ 2s (`round_bound`) | `r5_ports.py`, `lean/` |
 | (P2) | **Lean**: existence, uniqueness and the variance inequality in complete CAT(0) spaces (`CAT0.p2`) | `lean/` |
 | Lemma 5.1 | by hand; each inequality evaluated on trees with exact barycentres (tight; a mutation check fails 72/72); **Lean**: in full, for any γ ≥ 0 (`CAT0.lazy_cesaro`) | `R5-PORTS-CHECK.md`, `lean/` |
 | Lemma 5.2 | by hand; the involution and the three estimates evaluated on trees; **Lean**: in full, as a graph statement with Γ′ chosen before the space (`lemma52`), bound 54β(1 + 48(1 + γ/t)) | `r5_ports.py`, `lean/` |
