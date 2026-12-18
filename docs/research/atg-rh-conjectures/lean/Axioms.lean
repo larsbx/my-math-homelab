@@ -76,3 +76,13 @@ import C2Core
 #print axioms C2Core.CAT0.fill_iso
 #print axioms C2Core.CAT0.cube_fill
 #print axioms C2Core.cube_4_3_fill
+#print axioms C2Core.p1_twice
+#print axioms C2Core.tet_hamming
+#print axioms C2Core.CAT0.mid_eq_avg
+#print axioms C2Core.CAT0.tet_jung
+#print axioms C2Core.cube_4_3_jung
+#print axioms C2Core.mem_orbit_iff
+#print axioms C2Core.card_fibre
+#print axioms C2Core.sum_orbit
+#print axioms C2Core.B_eq_orbit
+#print axioms C2Core.B_class_mean

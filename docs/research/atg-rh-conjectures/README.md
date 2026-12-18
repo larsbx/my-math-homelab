@@ -51,8 +51,11 @@ Checks are stdlib-only Python. Next steps, in order of cost:
    triangles, have unique midpoints and satisfy (P1), so this holds in every CAT(0)
    space. Its equality case (P1′) is proved too, without angles. So is R5 §4.4 in
    full: an isometric Qₙ spans an isometric solid [0,1]ⁿ (`CAT0.cube_fill`), so
-   B₁ = 1 and B₄ = 4 give an isometric solid cube (`cube_4_3_fill`). Next in Lean:
-   Corollary B's Jung step inside that cube. Expert review of the analytic steps (Lemmas 3.4 and 5.2) is deferred.
+   B₁ = 1 and B₄ = 4 give an isometric solid cube (`cube_4_3_fill`). So is
+   Corollary B's Jung step for n = 2 (`cube_4_3_jung`): the cube's vertex
+   tetrahedron has rad² ≥ 3/4 > c₂²·diam² in the whole space. And Lean's B is the
+   note's class mean (`B_class_mean`). What is left is analytic (ultralimits, Lemmas
+   3.4–5.2, Theorem A) or cited (the Jung criterion, Kleiner dimension). Expert review of the analytic steps (Lemmas 3.4 and 5.2) is deferred.
 
 ## Sources
 

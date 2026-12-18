@@ -13,3 +13,5 @@ import C2Core.CAT0
 import C2Core.Flat
 import C2Core.Fill
 import C2Core.CubeFill
+import C2Core.Jung
+import C2Core.ClassMean

@@ -375,6 +375,8 @@ also proved in `lean/` (Lean 4 + Mathlib, kernel-checked, standard axioms only; 
 | Corollary B: ultralimit dimension | statement checked at source [Lyt05 via CL10 §2.1, IK24 Prop. 6]; direct proof from [CL10, Thm 1.3] given above | `CITED-FACTS-CHECK.md` |
 | Corollary B: cube filling | R5 §4.4 checked line by line for general CAT(0); every bound exactly tight in the model; **Lean**: tightness for all real $a,b,s,t$, the convexity step, (P1′) (`CAT0.p1_eq`), the rectangle step (`CAT0.rectangle`) and the full filling (`CAT0.cube_fill`, `cube_4_3_fill`) | `CITED-FACTS-CHECK.md`, `cited_facts.py`, `lean/` |
 | Corollary B: Jung constants, simplex vs cube | exact, $n\le7$; **Lean**, all $n$ | `cited_facts.py`, `lean/` |
+| Corollary B: Jung violation, $n=2$ | **Lean**: in any CAT(0) space the vertex tetrahedron of the isometric $Q_3$ has $\mathrm{rad}^2\ge\tfrac34>c_2^2\,\mathrm{diam}^2$ (`cube_4_3_jung`) | `lean/` |
+| §3: $B_r$ as a class mean | **Lean**: GL-mean = class mean, by orbit–stabilizer (`B_class_mean`) | `lean/` |
 
 Applying Corollary B with $n=2$ (so $\ell=3$) needs only $m=4$, which is exactly the case
 the certificate covers.
