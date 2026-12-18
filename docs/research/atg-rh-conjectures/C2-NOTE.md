@@ -369,7 +369,8 @@ also proved in `lean/` (Lean 4 + Mathlib, kernel-checked, standard axioms only; 
 | Lemma 3.3 | exhaustive, $m\le4$; **Lean**: the classes (`cube_classes`) and the isometric cube from Lemma 3.2's conclusion (`lemma33`; `cube_4_3` for C₂) | `lemma113.py`, `lean/` |
 | Lemma 4.1, vertex laws | exact enumeration, $m=2$, $N\in\{2,4\}$ | `r5_ports.py` |
 | Lemma 4.2 | randomised property test | `r5_ports.py` |
-| Lemma 5.1 | by hand; each inequality evaluated on trees with exact barycentres (tight; a mutation check fails 72/72) | `R5-PORTS-CHECK.md` |
+| (P2) | **Lean**: existence, uniqueness and the variance inequality in complete CAT(0) spaces (`CAT0.p2`) | `lean/` |
+| Lemma 5.1 | by hand; each inequality evaluated on trees with exact barycentres (tight; a mutation check fails 72/72); **Lean**: in full, for any γ ≥ 0 (`CAT0.lazy_cesaro`) | `R5-PORTS-CHECK.md`, `lean/` |
 | Lemma 5.2 | by hand; the involution and the three estimates evaluated on trees | `r5_ports.py` |
 | Prop. 6.1 and the tree bound | proofs; cages up to the Tutte 12-cage; 60 random trees | `cat0_expanders.py` |
 | Corollary B: ultralimit dimension | statement checked at source [Lyt05 via CL10 §2.1, IK24 Prop. 6]; direct proof from [CL10, Thm 1.3] given above | `CITED-FACTS-CHECK.md` |
