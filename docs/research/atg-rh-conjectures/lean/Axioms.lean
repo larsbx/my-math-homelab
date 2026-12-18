@@ -135,3 +135,12 @@ import C2Core
 #print axioms C2Core.IsSymmStoch.reindex
 #print axioms C2Core.RowSupp.reindex
 #print axioms C2Core.lemma41
+#print axioms C2Core.pair_range
+#print axioms C2Core.sum_pair
+#print axioms C2Core.exists_fibration_of_card
+#print axioms C2Core.rho_fibre
+#print axioms C2Core.exists_fibration
+#print axioms C2Core.comp_sum
+#print axioms C2Core.adj_sum
+#print axioms C2Core.gapLaw_of_gap
+#print axioms C2Core.lemma41_of_gap
