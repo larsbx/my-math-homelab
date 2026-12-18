@@ -86,3 +86,9 @@ import C2Core
 #print axioms C2Core.sum_orbit
 #print axioms C2Core.B_eq_orbit
 #print axioms C2Core.B_class_mean
+#print axioms C2Core.RegGraph.symmStoch
+#print axioms C2Core.complete_bound
+#print axioms C2Core.jung_real
+#print axioms C2Core.real_mem_jungCAT0
+#print axioms C2Core.CAT0.no_cube_of_jung
+#print axioms C2Core.no_gap_zero

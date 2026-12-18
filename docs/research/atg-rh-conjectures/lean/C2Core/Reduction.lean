@@ -117,7 +117,9 @@ abbrev Pair (n : ℕ) := Sub n × Sub n
 
 def actP (u : GL (Fin n) (ZMod 2)) (x : Pair n) : Pair n := (act u x.1, act u x.2)
 
-/-- `(P, P')` has class `r` among `m`-dimensional subspaces. -/
+/-- `(P, P')` has class `r` among `m`-dimensional subspaces.
+**Review:** the note's class is `dim(U + V) = m + r` with `U, V ∈ Gr(m, 𝔽₂^{2m})`; here
+the ambient dimension is the type's `n`, and C₂ uses `n = 2m`. -/
 def ClassR (m r : ℕ) (x : Pair n) : Prop :=
   finrank (ZMod 2) x.1 = m ∧ finrank (ZMod 2) x.2 = m ∧ finrank (ZMod 2) ↥(x.1 ⊔ x.2) = m + r
 

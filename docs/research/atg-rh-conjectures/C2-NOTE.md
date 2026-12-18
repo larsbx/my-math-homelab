@@ -381,6 +381,13 @@ also proved in `lean/` (Lean 4 + Mathlib, kernel-checked, standard axioms only; 
 Applying Corollary B with $n=2$ (so $\ell=3$) needs only $m=4$, which is exactly the case
 the certificate covers.
 
+**Definitions.** C₂ is stated in Lean as `JungC2`, with "dimension $\le2$" replaced by the
+Jung bound (the two agree by [CL10, Thm 1.3], cited). A Lean proof means C₂ only if the
+definitions match this note and the literature. Those needing independent review (above
+all `CAT0`, the normalisation of $\mathcal V$ and $\mathcal E_M$ against [MN15, Esk22], and
+the finite form of the Jung criterion) are listed in `lean/README.md`, "Definitions to
+review", and marked **Review:** in the Lean sources.
+
 ## References
 
 - [BH] M. Bridson, A. Haefliger, *Metric spaces of non-positive curvature*, Springer 1999.

@@ -55,7 +55,11 @@ Checks are stdlib-only Python. Next steps, in order of cost:
    Corollary B's Jung step for n = 2 (`cube_4_3_jung`): the cube's vertex
    tetrahedron has rad² ≥ 3/4 > c₂²·diam² in the whole space. And Lean's B is the
    note's class mean (`B_class_mean`). What is left is analytic (ultralimits, Lemmas
-   3.4–5.2, Theorem A) or cited (the Jung criterion, Kleiner dimension). Expert review of the analytic steps (Lemmas 3.4 and 5.2) is deferred.
+   3.4–5.2, Theorem A) or cited (the Jung criterion, Kleiner dimension). C₂ is now
+   *stated* in Lean (`JungC2`, Jung form), with checks that its class is non-empty and
+   that J/N has bound 1. Its definitions need independent review before a proof of it
+   can be cited as C₂: see "Definitions to review" in [lean/README.md](lean/README.md).
+   Next in Lean: (P2) barycentres, then Lemmas 5.1–5.2. Expert review of the analytic steps (Lemmas 3.4 and 5.2) is deferred.
 
 ## Sources
 

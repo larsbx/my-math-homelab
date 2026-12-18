@@ -13,7 +13,9 @@ import Mathlib
 
 namespace C2Core
 
-/-- Coordinates of `P_σ` in `Fin (2m)`: `a_i = i`, `b_i = ℓ + i`, `c_k = 2ℓ + k`. -/
+/-- Coordinates of `P_σ` in `Fin (2m)`: `a_i = i`, `b_i = ℓ + i`, `c_k = 2ℓ + k`.
+**Review:** the note's columns `a_i, b_i, c_k` encoded as coordinate vectors, with
+`σ i = true` choosing `b_i`. -/
 def cubeMask (m ℓ : ℕ) (σ : Fin ℓ → Bool) : Finset (Fin (2 * m)) :=
   Finset.univ.filter fun k => k.val ∈ (Finset.range (m - ℓ)).image (2 * ℓ + ·) ∪
     Finset.univ.image fun i : Fin ℓ => if σ i then ℓ + i.val else i.val
