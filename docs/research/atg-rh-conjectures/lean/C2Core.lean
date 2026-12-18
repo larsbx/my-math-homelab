@@ -18,3 +18,5 @@ import C2Core.ClassMean
 import C2Core.Statement
 import C2Core.Bary
 import C2Core.Cesaro
+import C2Core.Replacement
+import C2Core.Lemma52
