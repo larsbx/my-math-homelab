@@ -21,3 +21,6 @@ import C2Core.Cesaro
 import C2Core.Replacement
 import C2Core.Lemma52
 import C2Core.Rounding
+import C2Core.SparseStep
+import C2Core.Lemma41
+import C2Core.VertexLaw
