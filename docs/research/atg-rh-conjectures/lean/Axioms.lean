@@ -186,3 +186,15 @@ import C2Core
 #print axioms C2Core.IsGeod.of_line
 #print axioms C2Core.Tripod.geod
 #print axioms C2Core.cat0_tripod
+#print axioms C2Core.isGeod_line
+#print axioms C2Core.CAT0.parallelogram_le
+#print axioms C2Core.CAT0.parallelogram
+#print axioms C2Core.CAT0.innerProductSpaceable
+#print axioms C2Core.norm_l4
+#print axioms C2Core.not_cat0_l4
+#print axioms C2Core.geod_complex
+#print axioms C2Core.AffIso.seg
+#print axioms C2Core.affIso_rot
+#print axioms C2Core.affIso_conj
+#print axioms C2Core.exists_cmp
+#print axioms C2Core.cat0_complex

@@ -116,10 +116,10 @@ theorem IsGeod.of_line {X : Type*} [MetricSpace X] {L : ℝ → X}
     IsGeod (L a) (L b) (fun u => L (a + u * (if a ≤ b then 1 else -1))) := by
   have hab := hL a b
   refine ⟨by simp, ?_, fun s t _ _ _ _ => ?_⟩
-  · rw [hab]; congr 1
+  · rw [hab]
     split_ifs with h
-    · rw [abs_of_nonpos (by linarith)]; ring
-    · rw [abs_of_pos (by linarith)]; ring
+    · rw [abs_of_nonpos (by linarith)]; ring_nf
+    · rw [abs_of_pos (by linarith)]; ring_nf
   · rw [hL]
     split_ifs <;> [rw [show a + s * 1 - (a + t * 1) = s - t by ring];
       rw [show a + s * -1 - (a + t * -1) = -(s - t) by ring, abs_neg]]

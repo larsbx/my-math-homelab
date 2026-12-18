@@ -37,9 +37,10 @@ triangle `0, d(x, y), Z` in `ℂ`.
 labels `![γ₁, γ₂, γ₃]` against `![seg …]` (orientation of each side), the quantification
 over *all* geodesics and *all* `Z` with the right side lengths, degenerate triangles, and
 that completeness is not included (it is added separately, e.g. in `JungCAT0`). Tested
-on `ℝ` (`cat0_real`), on every ℝ-tree and the tripod (`cat0_of_fourPoint`, `cat0_tripod`
-in `Trees.lean`, `Tripod.lean`), and against the ℓ∞ plane, which it rejects
-(`not_cat0_sup`). -/
+on `ℝ` (`cat0_real`), the plane (`cat0_complex`, `Plane.lean`), every ℝ-tree and the
+tripod (`cat0_of_fourPoint`, `cat0_tripod`, `Trees.lean`, `Tripod.lean`); it rejects the
+ℓ∞ plane (`not_cat0_sup`) and every non-inner-product normed space, such as the
+uniquely geodesic ℓ⁴ plane (`not_cat0_l4`, `Normed.lean`). -/
 structure CAT0 (X : Type*) [MetricSpace X] : Prop where
   geod : ∀ x y : X, ∃ γ, IsGeod x y γ
   comp : ∀ (x y z : X) (γ₁ γ₂ γ₃ : ℝ → X), IsGeod x y γ₁ → IsGeod y z γ₂ → IsGeod z x γ₃ →
