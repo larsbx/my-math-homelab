@@ -29,7 +29,7 @@ reports or is about where their methods lead.
 | `LEMMA113-CHECK.md`, `checks/lemma113.py` | Lemma 11.3's equality case: tuple-move connectivity (exhaustive), pair-level connectivity (union-find, m = 2; transvection certificate, m ≤ 4) | ✓; §11.1 now checked end to end |
 | `C2-NOTE.md` | Standalone note for experts: Theorem A (universal expanders under (U)), Corollary C₂, full proofs, sharpness, verification table; `pandoc -s C2-NOTE.md -o C2-NOTE.tex` | written; argument credited to R5 §11.1 |
 | `CITED-FACTS-CHECK.md`, `checks/cited_facts.py` | C₂'s two cited facts at source: ultralimit dimension bound (corrected citation, direct proof via the Jung criterion), R5 §4.4 cube filling line by line | ✓ both hold |
-| `lean/` (`C2Core`), `checks/lean_certs.py` | Lean 4 + Mathlib proofs of C₂'s finite core: Lemma 2.1, Lemma 3.2 in full (m ≤ 4: certificate, transitivity, orbit argument, averaging), Lemma 3.1 for type (k, 1), coordinate dimensions, Lemma 3.3 (the isometric cube), CAT(0) ⇒ (P1) and its equality case (P1′), R5 §4.4's algebra, convexity and rectangle steps, Jung constants. Not built by CI | ✓ builds, standard axioms only |
+| `lean/` (`C2Core`), `checks/lean_certs.py` | Lean 4 + Mathlib proofs of C₂'s finite core: Lemma 2.1, Lemma 3.2 in full (m ≤ 4: certificate, transitivity, orbit argument, averaging), Lemma 3.1 for type (k, 1), coordinate dimensions, Lemma 3.3 (the isometric cube), CAT(0) ⇒ (P1) and its equality case (P1′), R5 §4.4 (cube filling: rectangle step and the stagewise filling), Jung constants. Not built by CI | ✓ builds, standard axioms only |
 | `checks/test_checks.py` | self-tests for all harnesses | `cd checks && python3 -m pytest -q` |
 
 Checks are stdlib-only Python. Next steps, in order of cost:
@@ -49,9 +49,13 @@ Checks are stdlib-only Python. Next steps, in order of cost:
    (P1). Lemma 3.3 follows: B₁ = 1 and B₄ = 4 give an
    isometric Q₃. CAT(0) spaces, defined by comparison
    triangles, have unique midpoints and satisfy (P1), so this holds in every CAT(0)
-   space. Its equality case (P1′) is proved too, without angles. So is R5 §4.4's
-   rectangle step (`CAT0.rectangle`). Next in Lean: §4.4's cube stage, filling one
-   coordinate at a time. Expert review of the analytic steps (Lemmas 3.4 and 5.2) is deferred.
+   space. Its equality case (P1′) is proved too, without angles. So is R5 §4.4 in
+   full: an isometric Qₙ spans an isometric solid [0,1]ⁿ (`CAT0.cube_fill`), so
+   B₁ = 1 and B₄ = 4 give an isometric solid cube (`cube_4_3_fill`). So is
+   Corollary B's Jung step for n = 2 (`cube_4_3_jung`): the cube's vertex
+   tetrahedron has rad² ≥ 3/4 > c₂²·diam² in the whole space. And Lean's B is the
+   note's class mean (`B_class_mean`). What is left is analytic (ultralimits, Lemmas
+   3.4–5.2, Theorem A) or cited (the Jung criterion, Kleiner dimension). Expert review of the analytic steps (Lemmas 3.4 and 5.2) is deferred.
 
 ## Sources
 
