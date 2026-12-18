@@ -4,10 +4,12 @@
 With `P_σ = 𝔽₂^{cubeMask σ}`, `(P_σ, P_τ)` has class `|σ − τ|` (`cube_classR`). So if
 `d(f(U), f(V))² = r` on every class `0 < r < m`, then `d(f(P_σ), f(P_τ))² = |σ − τ|`:
 `σ ↦ f(P_σ)` embeds the Hamming cube `Q_ℓ`, with metric `√|σ − τ|`, isometrically
-(`lemma33`). With `lemma32_full_m` this is the whole of Lemmas 3.2–3.3 for `ℓ < m ≤ 4`.
+(`lemma33`). With `lemma32_full_m` this is the whole of Lemmas 3.2–3.3 for `ℓ < m ≤ 4`;
+`cube_4_3_cat0` states it for C₂ in any CAT(0) space.
 -/
 import C2Core.Cube
 import C2Core.Lemma32
+import C2Core.CAT0
 
 namespace C2Core
 
@@ -46,5 +48,12 @@ theorem cube_4_3 (S : MidpointSpace X) (f : Sub (2 * 4) → X)
     (σ τ : Fin 3 → Bool) :
     dist (f (cubeSub 4 3 σ)) (f (cubeSub 4 3 τ)) ^ 2 = hamming σ τ :=
   lemma33 cube_classes.2.2.2.2.2 f (lemma32_full_4 S f hB1 hBm) σ τ
+
+/-- `cube_4_3` in a CAT(0) space (`CAT0.midpointSpace`). -/
+theorem cube_4_3_cat0 (hX : CAT0 X) (f : Sub (2 * 4) → X)
+    (hB1 : ∀ x, ClassR 4 1 x → B f x = 1) (hBm : ∀ x, ClassR 4 4 x → B f x = 4)
+    (σ τ : Fin 3 → Bool) :
+    dist (f (cubeSub 4 3 σ)) (f (cubeSub 4 3 τ)) ^ 2 = hamming σ τ :=
+  cube_4_3 hX.midpointSpace f hB1 hBm σ τ
 
 end C2Core
