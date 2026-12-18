@@ -69,3 +69,10 @@ import C2Core
 #print axioms C2Core.CAT0.rect_mid
 #print axioms C2Core.CAT0.rect_corner
 #print axioms C2Core.CAT0.rectangle
+#print axioms C2Core.esq_update
+#print axioms C2Core.esq_ind
+#print axioms C2Core.Stage.update
+#print axioms C2Core.CAT0.fill_eq
+#print axioms C2Core.CAT0.fill_iso
+#print axioms C2Core.CAT0.cube_fill
+#print axioms C2Core.cube_4_3_fill
