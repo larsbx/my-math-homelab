@@ -1,0 +1,1687 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!50!black]{hyperref}
+\usetikzlibrary{calc,positioning}
+
+\setlist{itemsep=2pt,topsep=4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{corollaryB}{Corollary B}
+\newtheorem*{corollaryC}{Corollary C$_2$}
+\newtheorem*{theoremJ}{Theorem J}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newenvironment{intuition}{\par\smallskip\noindent\textit{Intuition.}\ }{\par\smallskip}
+\newenvironment{motivation}{\par\smallskip\noindent\textit{Why we need this.}\ }{\par\smallskip}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Gr}{\mathrm{Gr}}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\diam}{\mathrm{diam}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\avg}{\mathop{\mathrm{avg}}}
+\newcommand{\ulim}{\omega\text{-}\!\lim}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\title[Universal expanders for low-dimensional CAT(0) spaces]{Universal expanders for
+CAT(0) spaces of dimension two:\\ an exposition, with a machine-checked proof}
+\author{[Author names to be added]}
+\date{18 December 2026 (draft)}
+
+\begin{document}
+
+\begin{abstract}
+An \emph{expander} is a sparse graph that is nevertheless very well connected. The
+classical notion measures connectivity through the spectral gap of the graph, which is a
+statement about functions with values in the real line. Replacing the real line by an
+arbitrary metric space $X$ gives the \emph{nonlinear spectral gap} $\gamma(G,d_X^2)$, and
+asking whether a single sequence of bounded-degree graphs has bounded $\gamma$ for a whole
+\emph{class} of spaces is a demanding question. For the class of CAT(0) spaces
+(non-positively curved metric spaces) the question is open; it is Question~5 in
+Eskenazis' Bourbaki survey. This paper explains, from first principles, a construction
+that answers it for CAT(0) spaces of bounded dimension: there is one sequence of
+bounded-degree graphs whose nonlinear spectral gaps are bounded uniformly over every
+complete CAT(0) space of dimension at most~$n$. The construction is not ours: it is the
+``port graph'' argument of \S11 of a recent unrefereed preprint, where it appears as a
+lemma. We isolate it, state it for general classes of spaces, give complete proofs with
+intuition before every argument, and report a formalization in Lean~4 of the
+two-dimensional case, in which ``dimension at most two'' is read through Jung's
+inequality. The formal proof uses only Lean's standard axioms, and its central
+definitions (CAT(0) spaces and the nonlinear spectral gap) are themselves proved equivalent
+in Lean to the definitions used in the literature.
+\end{abstract}
+
+\maketitle
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+
+\subsection{Expanders, linear and nonlinear}
+
+Picture a large graph in which every vertex has only a handful of neighbours, say three.
+Such a graph can still be extraordinarily well connected: a random walk forgets its
+starting point after logarithmically many steps, every set of vertices has many edges
+leaving it, and no ``bottleneck'' splits the graph into two large pieces. Graphs like
+this are called \emph{expanders}. They are among the most useful objects in combinatorics
+and theoretical computer science, and they appear throughout geometry and group theory.
+
+There is a convenient analytic way to say ``well connected''. Label every vertex $v$ of a
+$d$-regular graph $G$ with a real number $x_v$. Two averages compete:
+\begin{itemize}
+\item the \emph{global spread}, the average of $(x_u-x_v)^2$ over \emph{all} pairs of
+vertices; and
+\item the \emph{local spread}, the average of $(x_u-x_v)^2$ over the \emph{edges} of $G$.
+\end{itemize}
+If $G$ is well connected, labels cannot be wildly different globally while being nearly
+equal along every edge: the global spread is at most a constant multiple of the local
+spread. The best constant is $1/(1-\lambda_2)$, where $\lambda_2$ is the second eigenvalue
+of the normalised adjacency matrix, so ``bounded constant'' is the same as ``spectral gap
+bounded away from zero''.
+
+Nothing in the two averages requires the labels to be numbers. They only use the squared
+distance between labels. So we may label vertices by points $x_v$ of any metric space
+$(X,d)$ and ask for the best constant $\gamma(G,d_X^2)$ in
+\[
+\text{global spread of }x \;\le\; \gamma\cdot\text{local spread of }x .
+\]
+This is the \emph{nonlinear spectral gap} of $G$ with respect to $X$ (more precisely, its
+reciprocal). It was introduced in the study of embeddings of graphs into metric spaces
+\cite{MN14,MN15}, and it has since become a central tool in metric geometry;
+\cite{Esk22} is an excellent survey.
+
+\subsection{The question}
+
+For some spaces nonlinear gaps are as good as linear ones. If $X$ is a Hilbert space, the
+inequality decouples coordinate by coordinate, and $\gamma(G,d_X^2)=\gamma(G,d_\R^2)$. For
+other spaces nothing works: if $X$ contains every finite metric space isometrically, no
+sequence of bounded-degree graphs can have bounded $\gamma$. The interesting territory is in
+between, and a guiding question is which classes of spaces admit \emph{universal}
+expanders: a single sequence of graphs that is an expander for every space in the class at
+once.
+
+The class of complete CAT(0) spaces is the most natural geometric candidate. These are
+spaces in which triangles are ``at least as thin as in the Euclidean plane''; they include
+Hilbert spaces, trees, hyperbolic spaces, Euclidean buildings and many singular spaces. In
+his Bourbaki survey, Eskenazis asks:
+
+\begin{question}[{\cite[Question~5]{Esk22}}]\label{q:esk}
+Does every CAT(0) space admit a sequence of regular expanders? More ambitiously, is there
+a sequence of $O(1)$-regular graphs $\{G_n\}$ with $|G_n|\to\infty$ such that
+$\sup_n\gamma(G_n,d_X^2)<\infty$ for every CAT(0) space $X$?
+\end{question}
+
+The question is subtle because some CAT(0) spaces really are hostile to expanders.
+Mendel and Naor \cite{MN15} found a CAT(0) space (a Euclidean cone over a family of
+graphs) with respect to which \emph{random} regular graphs are \emph{not} expanders, even
+though they are excellent classical expanders. Kondo \cite{Kon12} had earlier built a
+CAT(0) space on which the standard tool, the Izeki--Nayatani invariant, gives no
+information. Both spaces are two-dimensional.
+
+\subsection{What this paper does}
+
+We explain a construction that gives a positive answer to the ambitious form of
+Question~\ref{q:esk} for CAT(0) spaces of bounded dimension:
+
+\begin{quote}
+\emph{For every $n$ there is a single sequence of bounded-degree graphs, with sizes tending
+to infinity, whose nonlinear spectral gaps are bounded by one constant, simultaneously for
+all complete CAT(0) spaces of dimension at most $n$.}
+\end{quote}
+
+The bound is uniform over the whole class, which is stronger than the question asks. The
+two-dimensional case is the first in which the problem is genuinely open, because of the
+Mendel--Naor and Kondo examples above.
+
+\paragraph{Credit and status.} The argument is not ours. It is the construction of
+``port graphs'' in \S11.1 of the preprint \emph{Euclidean geometry in the asymptotic
+spectrum of tensors} \cite{R5}, which is unrefereed. There it is a lemma about ``spectral
+spaces''. We isolate it, state it for an arbitrary class of CAT(0) spaces with a
+compactness condition (Theorem~A), deduce the bounded-dimension statement
+(Corollary~B), and give complete proofs. We have rechecked each step, corrected one
+parameter choice (Remark~\ref{rem:t}), and formalized the two-dimensional case in Lean~4
+(Section~\ref{sec:lean}).
+
+\subsection{The idea in one paragraph}
+
+The proof has two halves, and it helps to keep them apart.
+\begin{enumerate}
+\item \emph{Rigidity gives a small gap.} There is a fixed finite graph, built from the
+subspaces of a vector space over $\F_2$, on which low-dimensional CAT(0) spaces are
+forced to have a \emph{slightly} better than trivial gap. The reason is geometric: if the
+inequality were exactly tight, CAT(0) geometry would force an isometric copy of a cube
+$\{0,1\}^\ell$, and a cube of dimension $\ell>n$ does not fit into a space of dimension
+$n$. A compactness argument converts ``not exactly tight'' into ``tight by a definite
+margin $\eta>0$'' (Section~\ref{sec:grassmann}).
+\item \emph{Amplification turns a small gap into an expander.} The margin $\eta$ is
+tiny, but it can be compounded. Tensoring the small graph with itself $j$ times produces
+graphs whose gap degrades only like $\alpha^j$ while their size grows like $m^j$, with
+$\alpha<m$ (Section~\ref{sec:sparse}). A replacement-product construction in the spirit of
+the zig-zag product then trades size for degree, keeping the degree bounded and the gap
+bounded (Section~\ref{sec:amplify}). The only place where CAT(0) geometry enters the
+amplification is through barycentres, which make one key estimate linear rather than
+quadratic.
+\end{enumerate}
+
+\subsection{How to read this paper}
+
+Section~\ref{sec:defs} defines everything we use, with examples; readers who know
+nonlinear spectral gaps and CAT(0) spaces can skim it. Section~\ref{sec:main} states the
+results precisely. Section~\ref{sec:roadmap} is a roadmap of the proof with all the
+intuition and none of the details. Sections~\ref{sec:cat0}--\ref{sec:fromAtoB} contain the
+proofs. Each proof is preceded by a paragraph labelled \emph{Intuition}, and most lemmas by
+a paragraph explaining why we need them. Section~\ref{sec:remarks} discusses limits of the
+method and open questions, and Section~\ref{sec:lean} describes the formalization.
+
+%======================================================================
+\section{Definitions}\label{sec:defs}
+%======================================================================
+
+This section defines every term used later. We give examples throughout, because the
+whole argument is driven by a few simple pictures. All definitions match the Lean
+formalization (Section~\ref{sec:lean}). Where they differ from the literature by a
+normalisation, we say so.
+
+\subsection{Graphs and symmetric stochastic matrices}
+
+\begin{definition}[Regular multigraphs]
+Let $V$ be a finite set and $b\ge1$ an integer. A \emph{$b$-regular multigraph} on $V$ is a
+symmetric matrix $A\colon V\times V\to\N$ whose rows all sum to $b$. The entry $A_{uv}$
+is the number of arcs from $u$ to $v$. A diagonal entry $A_{uu}$ counts \emph{loops}, and
+each loop counts once towards the degree. The \emph{normalised adjacency matrix} is
+$M=A/b$.
+\end{definition}
+
+The matrix $M$ is \emph{symmetric stochastic}: its entries are nonnegative, it is
+symmetric, and its rows sum to $1$. Most of the argument works with general symmetric
+stochastic matrices and passes to graphs only at the end, so we phrase everything for
+them.
+
+Allowing loops is a convenience. A loop never changes any of the quantities below,
+because it joins a vertex to itself and $d(x_u,x_u)=0$; but it lets us pad a vertex's
+degree up to exactly $b$.
+
+\begin{definition}[Spread and energy]\label{def:energy}
+Let $M$ be symmetric stochastic on $V$ and let $x\colon V\to X$ be a map into a metric
+space. Write $x_i=x(i)$ and set
+\[
+\cV(x)=\frac1{|V|^2}\sum_{i,j\in V}d(x_i,x_j)^2,\qquad
+\cE_M(x)=\frac1{|V|}\sum_{i,j\in V}M_{ij}\,d(x_i,x_j)^2 .
+\]
+We call $\cV(x)$ the \emph{spread} of $x$ and $\cE_M(x)$ its \emph{energy}.
+\end{definition}
+
+Both are averages of squared distances. $\cV$ samples a uniformly random pair
+$(i,j)$. $\cE_M$ samples $i$ uniformly and then $j$ with probability $M_{ij}$: one step of
+the random walk with transition matrix $M$. Because $M$ is symmetric, the uniform
+distribution is stationary, so $\cE_M(x)=\E\,d(x_{i_0},x_{i_1})^2$ for a stationary walk
+$i_0,i_1$.
+
+\begin{definition}[Nonlinear spectral gap]\label{def:gamma}
+A symmetric stochastic matrix $M$ has \emph{bound $\gamma$ on $X$} if
+\[
+\cV(x)\le\gamma\,\cE_M(x)\qquad\text{for every }x\colon V\to X.
+\]
+The least such $\gamma$ is $\gamma(M,X)$, possibly $+\infty$. For a class $\cX$ of metric
+spaces, $M$ has bound $\gamma$ on $\cX$ if it has bound $\gamma$ on every $X\in\cX$, and
+$\gamma(M,\cX)=\sup_{X\in\cX}\gamma(M,X)$. For a regular multigraph $G$ we write
+$\gamma(G,X)$ for $\gamma(A_G/b,X)$.
+\end{definition}
+
+In the notation of \cite{MN14,MN15,Esk22}, $\gamma(G,X)$ is $\gamma(A_G,d_X^2)$, and smaller
+is better: a small $\gamma$ means that a map cannot spread out without paying for it along
+edges.
+
+\begin{example}[The complete matrix]\label{ex:complete}
+Let $J/N$ be the $N\times N$ matrix with every entry $1/N$. Then $\cE_{J/N}(x)=\cV(x)$ for
+every $x$, so $\gamma(J/N,X)=1$ for every $X$ with at least two points. A random walk on
+$J/N$ is perfectly mixed after one step. This is the ``ideal'' expander, but it is dense.
+\end{example}
+
+\begin{example}[The real line]\label{ex:real}
+Let $X=\R$ and $N=|V|$. Expanding squares,
+\[
+\cV(x)=\frac2N\,\|x-\bar x\|^2,\qquad \cE_M(x)=\frac2N\langle x,(I-M)x\rangle,
+\]
+where $\bar x$ is the constant vector with the mean of $x$. Since $(I-M)$ vanishes on
+constants and $\langle x-\bar x,(I-M)(x-\bar x)\rangle\ge(1-\lambda_2)\|x-\bar x\|^2$,
+\[
+\gamma(M,\R)=\frac1{1-\lambda_2(M)},
+\]
+where $\lambda_2$ is the second largest eigenvalue of $M$. For a Hilbert space $H$ the
+inequality holds coordinate by coordinate, so $\gamma(M,H)=\gamma(M,\R)$.
+\end{example}
+
+So nonlinear spectral gaps generalise the classical spectral gap. The classical theory
+is ``linear'' because $\R$ is a vector space; for a general $X$ none of the spectral
+theory survives, and we must argue with distances alone.
+
+\begin{definition}[Expander sequences for a class]\label{def:expseq}
+A class $\cX$ \emph{has an expander sequence} if there are $b\ge1$, $b$-regular
+multigraphs $\Gamma_k$ on $N_k$ vertices with $N_k\to\infty$, and one constant $\gamma$ such
+that $\gamma(\Gamma_k,\cX)\le\gamma$ for every $k$.
+\end{definition}
+
+Two features of this definition matter. The degree $b$ is fixed, so the graphs are
+sparse. And the constant $\gamma$ is uniform over the \emph{whole class}; this is stronger
+than asking, for each $X\in\cX$ separately, for graphs with $\sup_k\gamma(\Gamma_k,X)<\infty$.
+
+\begin{remark}[Normalisations]\label{rem:normalisation}
+Eskenazis \cite[(5)]{Esk22} uses exactly the inequality of Definition~\ref{def:gamma}.
+Mendel and Naor \cite{MN15} divide the energy by the number of edges $|E|$ instead of by
+$Nb/2$. The two values of $\gamma$ then differ by the factor $|E|/(Nb/2)\in[1,2]$, which is
+$1$ when there are no loops. So both conventions define the same expander sequences.
+Both facts are proved in Lean (\lean{hasBound\_iff\_esk}, \lean{hasBound\_iff\_mn}).
+\end{remark}
+
+\subsection{Geodesics and CAT(0) spaces}
+
+\begin{definition}[Geodesics]
+A \emph{geodesic} from $x$ to $y$ in a metric space $X$ is a map $\beta\colon[0,1]\to X$ with
+$\beta(0)=x$, $\beta(1)=y$ and $d(\beta(s),\beta(t))=|s-t|\,d(x,y)$ for all $s,t$. We write
+$[x,y]$ for (the image of) a chosen geodesic and $[x,y]_s=\beta(s)$. $X$ is \emph{geodesic} if
+every two points are joined by a geodesic. The \emph{midpoint} of $[x,y]$ is $[x,y]_{1/2}$.
+\end{definition}
+
+\begin{definition}[Comparison triangles]
+Given $x,y,z\in X$, a \emph{comparison triangle} is a triple $\bar x,\bar y,\bar z$ in the
+Euclidean plane $\R^2\cong\C$ with the same three pairwise distances. It exists by the
+triangle inequality and is unique up to isometry. For $p=[x,y]_s$ on a side of a geodesic
+triangle, its \emph{comparison point} is $\bar p=(1-s)\bar x+s\bar y$.
+\end{definition}
+
+\begin{definition}[CAT(0) spaces]\label{def:cat0}
+A geodesic metric space $X$ is \emph{CAT(0)} if for every geodesic triangle, made of
+geodesics $[x,y],[y,z],[z,x]$, and all points $p,q$ on its sides,
+\[
+d(p,q)\le|\bar p-\bar q|.
+\]
+\end{definition}
+
+\begin{intuition}
+Triangles in a CAT(0) space are at least as thin as Euclidean ones: the distance between
+two points on the sides is never more than the distance between the corresponding points
+of a flat triangle with the same side lengths. Curvature $\le0$ means geodesics spread
+apart at least as fast as in the plane, or branch apart, as in a tree.
+\end{intuition}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.15]
+  % thin triangle
+  \coordinate (x) at (0,0); \coordinate (y) at (3,0); \coordinate (z) at (1.3,2.2);
+  \draw[thick] (x) .. controls (1.35,0.55) .. (y);
+  \draw[thick] (y) .. controls (1.75,0.85) .. (z);
+  \draw[thick] (z) .. controls (1.0,0.9) .. (x);
+  \fill (x) circle (1.2pt) node[below left]{$x$};
+  \fill (y) circle (1.2pt) node[below right]{$y$};
+  \fill (z) circle (1.2pt) node[above]{$z$};
+  \fill (1.5,0.41) circle (1.2pt) node[below]{$p$};
+  \fill (1.17,1.05) circle (1.2pt) node[left]{$q$};
+  \draw[dashed] (1.5,0.41) -- (1.17,1.05);
+  \node at (1.5,-0.9) {in $X$};
+  % comparison
+  \begin{scope}[xshift=5cm]
+  \coordinate (X) at (0,0); \coordinate (Y) at (3.2,0); \coordinate (Z) at (1.4,2.4);
+  \draw[thick] (X)--(Y)--(Z)--cycle;
+  \fill (X) circle (1.2pt) node[below left]{$\bar x$};
+  \fill (Y) circle (1.2pt) node[below right]{$\bar y$};
+  \fill (Z) circle (1.2pt) node[above]{$\bar z$};
+  \fill (1.6,0) circle (1.2pt) node[below]{$\bar p$};
+  \fill (0.7,1.2) circle (1.2pt) node[left]{$\bar q$};
+  \draw[dashed] (1.6,0) -- (0.7,1.2);
+  \node at (1.6,-0.9) {in $\R^2$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The CAT(0) condition: $d(p,q)\le|\bar p-\bar q|$.}
+\end{figure}
+
+\begin{example}[CAT(0) spaces]\label{ex:cat0}
+\begin{enumerate}
+\item Euclidean spaces and Hilbert spaces, with equality in every comparison.
+\item $\R$-trees, such as the \emph{tripod}: three half-lines glued at their endpoints.
+  Here triangles are as thin as possible: every geodesic triangle is a ``tripod'' itself.
+\item Hyperbolic spaces $\mathbb H^n$, and complete simply connected Riemannian manifolds
+  of nonpositive sectional curvature (Hadamard manifolds).
+\item Euclidean buildings, such as the Bruhat--Tits building of $\mathrm{PGL}_n$ over a
+  local field. They are glued from flat ``apartments'' $\R^{n-1}$ and branch along walls.
+\item Euclidean cones over CAT(1) spaces \cite[II.3.14]{BH}. For example, the cone over a
+  metric graph all of whose cycles have length at least $2\pi$. This family includes
+  the spaces of Kondo and of Mendel--Naor mentioned in the introduction.
+\end{enumerate}
+\end{example}
+
+\begin{example}[Non-examples]\label{ex:noncat0}
+\begin{enumerate}
+\item The plane with the $\ell_\infty$ norm. The points $(0,0)$ and $(2,0)$ are joined by
+  many geodesics, among them $t\mapsto(t,\min\{t,2-t\})$. Take $z=(1,-1)$: then
+  $d(x,z)=d(y,z)=1$ and $d(x,y)=2$, so the comparison triangle is degenerate and the
+  comparison point of the midpoint $(1,1)$ is $\bar z$ itself. Comparison would force
+  $d\big((1,1),z\big)=0$, but this distance is $2$.
+\item The plane with the $\ell_4$ norm. Its geodesics are unique, yet it is not CAT(0). A
+  normed space is CAT(0) only if its norm satisfies the parallelogram law, i.e.\ comes from an
+  inner product (Proposition~\ref{prop:normed}).
+\end{enumerate}
+\end{example}
+
+The definition is equivalent to a single inequality about midpoints, which is the form we
+use most.
+
+\begin{definition}[The CN inequality]\label{def:cn}
+A metric space satisfies the \emph{CN inequality} (for ``courbure n\'egative'') if every
+pair $x,y$ has a point $m$ such that for every $z$,
+\begin{equation}\label{eq:cn}
+d(z,m)^2\le\tfrac12\,d(z,x)^2+\tfrac12\,d(z,y)^2-\tfrac14\,d(x,y)^2 .
+\end{equation}
+\end{definition}
+
+In the plane \eqref{eq:cn} is an equality (Apollonius' theorem). In a CAT(0) space it
+follows from comparison, with $m$ the midpoint of any geodesic $[x,y]$, and it forces
+midpoints to be unique: taking $z=m'$ another midpoint gives $d(m,m')^2\le0$.
+
+\begin{proposition}[Bruhat--Tits]\label{prop:bt}
+A complete metric space satisfies the CN inequality if and only if it is a complete
+CAT(0) space.
+\end{proposition}
+
+This is classical \cite[II.1.9 and Exercise II.1.9]{BH}. Eskenazis \cite[\S5.3]{Esk22}
+\emph{defines} CAT(0) spaces this way, and we prove the equivalence in Lean
+(\lean{eskCAT0\_iff}), so that our results apply to his definition verbatim.
+
+\subsection{Dimension and Jung's inequality}
+
+\begin{definition}[Radius and diameter]
+For a bounded set $B\subseteq X$, $\diam B=\sup_{a,b\in B}d(a,b)$ and
+$\rad B=\inf_{y\in X}\sup_{b\in B}d(y,b)$, the radius of the smallest ball in $X$ containing $B$.
+\end{definition}
+
+Jung's theorem says that in $\R^n$,
+\[
+\rad B\le c_n\,\diam B,\qquad c_n=\sqrt{\frac{n}{2(n+1)}},
+\]
+with equality for the regular $n$-simplex. The constants increase with $n$: $c_1^2=\tfrac14$,
+$c_2^2=\tfrac13$, $c_3^2=\tfrac38$, and $c_n^2\uparrow\tfrac12$. So a configuration with
+ratio $\rad/\diam>c_n$ cannot live in $n$ dimensions: a regular simplex with $n+2$
+vertices needs $n+1$ dimensions.
+
+\begin{definition}[Geometric dimension]
+For a CAT(0) space $X$, $\dim X$ is the supremum of the topological dimensions of compact
+subsets of $X$. (This agrees with Kleiner's geometric dimension \cite{Kle}; see
+\cite[\S2.1]{CL10}.)
+\end{definition}
+
+\begin{theorem}[Lang--Schroeder, Caprace--Lytchak {\cite[Thm.~1.3]{CL10}}]\label{thm:cl}
+A complete CAT(0) space $X$ has $\dim X\le n$ if and only if $\rad B\le c_n\diam B$ for every
+bounded $B\subseteq X$. Moreover, if $\dim X>n$ the proof exhibits a set $B$ of $n+2$
+points with $\rad B>c_n\diam B$.
+\end{theorem}
+
+The ``only if'' direction is Lang and Schroeder's Jung theorem for spaces of curvature
+bounded above \cite{LS97}. The ``moreover'' clause is not in the statement of
+\cite[Thm.~1.3]{CL10}, but its proof constructs such a set; we checked this at the source.
+It lets us replace ``dimension'' by a condition on finite sets:
+
+\begin{definition}[The finite Jung bound]\label{def:jung}
+$X$ satisfies the \emph{$n$-dimensional Jung bound} $(\mathrm J_n)$ if for every finite
+$B\subseteq X$ with all squared distances $\le D$ and every $\varepsilon>0$ there is
+$y\in X$ with $d(y,b)^2\le c_n^2D+\varepsilon$ for all $b\in B$.
+\end{definition}
+
+By Theorem~\ref{thm:cl}, a complete CAT(0) space satisfies $(\mathrm J_n)$ if and only if
+$\dim X\le n$. $(\mathrm J_n)$ has two advantages: it is elementary, and, as we will see,
+it passes to ultralimits with no effort.
+
+\begin{example}[The test tetrahedron]\label{ex:tet}
+In $\{0,1\}^3\subset\R^3$, the four even vertices $000,110,101,011$ form a regular
+tetrahedron with squared edge $2$, so $\diam^2=2$. Its circumcentre is the cube's centre,
+at squared distance $\tfrac34$ from every vertex. Since $\tfrac34>c_2^2\cdot2=\tfrac23$,
+the tetrahedron violates $(\mathrm J_2)$. This single configuration is what rules out
+dimension $\le2$ in the two-dimensional case of our argument.
+\end{example}
+
+\subsection{Ultralimits}
+
+Compactness arguments need a way to take a ``limit'' of a sequence of different spaces.
+Ultralimits provide one that keeps all finite configurations.
+
+\begin{definition}[Ultralimits]
+Fix a non-principal ultrafilter $\omega$ on $\N$. Every bounded real sequence $(a_k)$ has a
+unique \emph{$\omega$-limit} $\ulim a_k$: the number $a$ such that
+$\{k:|a_k-a|<\varepsilon\}\in\omega$ for every $\varepsilon>0$. Given pointed metric spaces
+$(X_k,p_k)$, consider sequences $(x_k)$ with $x_k\in X_k$ and $d(x_k,p_k)$ bounded, with
+the pseudo-distance $\ulim d(x_k,y_k)$. The \emph{ultralimit} $\ulim(X_k,p_k)$ is the
+quotient metric space.
+\end{definition}
+
+\begin{intuition}
+An ultrafilter decides, for every property of the indices, whether it holds ``for almost
+every $k$''. The ultralimit then contains, exactly, every finite configuration that the
+spaces $X_k$ contain approximately for almost every $k$. If for each $k$ we have points
+$x^1_k,\dots,x^r_k$ whose distances converge (along $\omega$) to numbers $d_{ij}$, the
+ultralimit contains points at exactly those distances.
+\end{intuition}
+
+Two facts are all we need. First, an ultralimit of CAT(0) spaces is a complete CAT(0)
+space \cite[II.3.10]{BH}. Second, rescaling: for $\lambda>0$, $\lambda X$ is $X$ with distances
+multiplied by $\lambda$; it is CAT(0), or satisfies $(\mathrm J_n)$, whenever $X$ does.
+
+%======================================================================
+\section{The main results}\label{sec:main}
+%======================================================================
+
+Write $Q_\ell=\{0,1\}^\ell\subset\R^\ell$ for the vertex set of the unit cube, with the
+Euclidean metric. So $d(\sigma,\tau)^2$ is the Hamming distance $|\sigma-\tau|$.
+
+\begin{theoremA}
+Let $\ell\ge2$, and let $\cX$ be a class of complete CAT(0) spaces satisfying
+\begin{enumerate}
+\item[\textup{(U)}] for all $X_k\in\cX$, $\lambda_k>0$, $p_k\in X_k$ and every non-principal
+  ultrafilter $\omega$, the ultralimit $\ulim(\lambda_kX_k,p_k)$ contains no isometric copy
+  of $Q_\ell$.
+\end{enumerate}
+Then $\cX$ has an expander sequence.
+\end{theoremA}
+
+Condition (U) says that no sequence of spaces in the class, rescaled and based however we
+like, can contain better and better approximations of a cube of dimension $\ell$. The
+condition is natural: Section~\ref{sec:grassmann} shows that if it fails, a building
+defeats the first step of the method.
+
+\begin{corollaryB}
+For every $n\ge1$ the class of complete CAT(0) spaces of dimension at most $n$ has an
+expander sequence. That is, there are $b$, $b$-regular multigraphs $\Gamma_k$ with
+$|\Gamma_k|\to\infty$, and $\gamma<\infty$ with
+\[
+\gamma(\Gamma_k,X)\le\gamma\qquad\text{for all $k$ and every complete CAT(0) space $X$ with $\dim X\le n$.}
+\]
+\end{corollaryB}
+
+\begin{corollaryC}
+There is one sequence of bounded-degree graphs that is an expander sequence, with one
+constant, for every complete CAT(0) space of dimension at most $2$.
+\end{corollaryC}
+
+This answers the ambitious form of Question~\ref{q:esk} for CAT(0) spaces of dimension at
+most $n$, for each $n$: the constant is uniform in $X$, not just finite for each $X$. The
+formal counterpart is:
+
+\begin{theoremJ}[proved in Lean]
+There are $b\ge1$, $b$-regular multigraphs $\Gamma_k$ on $N_k\to\infty$ vertices, and $\gamma$,
+such that $\gamma(\Gamma_k,X)\le\gamma$ for every $k$ and every complete CAT(0) space $X$
+satisfying $(\mathrm J_2)$.
+\end{theoremJ}
+
+By Theorem~\ref{thm:cl}, Theorem~J is Corollary~C$_2$. Theorem~J is \lean{jungC2}, and
+\lean{jungC2\_esk} restates it with Eskenazis' own definitions of CAT(0) and of $\gamma$.
+
+\begin{remark}[Why dimension two is the interesting case]
+For $n=1$ there is nothing new: $\R$-trees are so tree-like that every classical expander
+works for all of them at once (Section~\ref{sec:remarks}). The standard tool beyond
+trees is the Izeki--Nayatani invariant $\delta(X)\in[0,1]$: every classical expander is an
+expander, uniformly, for any family with $\sup\delta<1$ \cite{IN05,Toy10,Toy11}. Kondo's
+two-dimensional space has $\delta=1$ \cite{Kon12}, and for Mendel and Naor's
+two-dimensional cones random regular graphs have $\gamma\gtrsim(\log N)^2$
+\cite{MN15}. So the graphs $\Gamma_k$ must be special. They cannot be random, and
+Proposition~\ref{prop:girth} shows that they must contain short cycles.
+\end{remark}
+
+%======================================================================
+\section{A roadmap of the proof}\label{sec:roadmap}
+%======================================================================
+
+This section explains the whole proof informally. Nothing here is used later, and
+everything here is proved later.
+
+\subsection{Step 1: a finite graph with a small gap}
+
+Fix $m>\ell$ (for Corollary~C$_2$, $\ell=3$ and $m=4$). Let $W=\F_2^{2m}$ and let
+$\cG=\Gr(m,W)$ be the set of $m$-dimensional subspaces of $W$. For $m=4$ this is a set of
+$200787$ subspaces. Two subspaces $U,V$ have \emph{class} $r$ if $\dim(U+V)=m+r$; so
+class $0$ means $U=V$, class $1$ means they share a hyperplane (``adjacent''), and class $m$
+means $U\oplus V=W$ (``complementary'').
+
+Given any map $f\colon\cG\to X$, let $B_r(f)$ be the average of $d(f(U),f(V))^2$ over pairs
+of class $r$. A chain of $m$ adjacent steps connects any two complementary subspaces, and
+CAT(0) geometry turns this into the inequality
+\[
+B_m(f)\le m\,B_1(f).
+\]
+This is the ``trivial'' bound; it is the analogue of $\gamma\le$ diameter$^2$.
+
+The key point is that equality forces a cube. If $B_m=mB_1$, then CAT(0) rigidity
+(equality in a quadrilateral inequality) makes every class-$r$ pair sit at squared
+distance exactly $r\,B_1$, and inside $f(\cG)$ one finds an isometric copy of $Q_\ell$,
+scaled by $\sqrt{B_1}$. Under (U) there is no such cube even approximately, so a
+compactness argument gives a margin:
+\[
+B_m(f)\le(m-\eta)\,B_1(f)\qquad\text{for all $X\in\cX$ and all $f$,}
+\]
+with one $\eta>0$ for the whole class.
+
+\subsection{Step 2: tensor powers with slow growth}
+
+Think of the inequality $B_m\le(m-\eta)B_1$ as a spectral gap for a ``graph'' whose
+vertices are subspaces, and whose edges are adjacent pairs, compared with complementary
+pairs instead of all pairs. Random linear maps $\phi\colon W\to\F_2^k$ transport it into a
+statement about maps $x\colon\Omega\to X$, where $\Omega=(\F_2^k)^m$: complementary
+subspaces give independent uniform samples (the spread $\cV$), and adjacent subspaces
+give samples correlated through a fibre structure.
+
+The result is a recursion. A matrix with bound $\gamma$ on $N$ points produces one with bound
+$\approx(m-\eta)(1+\varepsilon)\gamma$ on $N^m$ points. After $j$ steps the bound is
+$\approx\alpha^j$ and the size is $D^{m^j}$, with $\alpha=(m-\eta)(1+\varepsilon)<m$.
+The bound grows, but more slowly than the exponent $m^j$.
+
+\subsection{Step 3: amplification to bounded degree}
+
+The matrices of Step~2 have bounded \emph{row support}, but their bound grows. Step~3
+trades size for a bound that does not grow, with the replacement product, a cousin of
+the zig-zag product \cite{RVW02}. Given a graph $\Gamma$ and a ``cloud'' graph $H$, replace
+each vertex of $\Gamma$ by a copy of $H$, and wire the clouds together according to a
+random-walk average $S$ of $\Gamma$. If $S$ has bound $\approx\gamma/t$ (because a walk of
+length $t$ mixes $t$ times better) and $H$ has bound $\beta$, the new graph has bound
+$\approx\beta(1+\gamma/t)$, \emph{linearly} in $\beta$. Choosing $t\approx m^j$ and $H$ from
+Step~2 with $\beta\approx\alpha^j\ll t$, the bound stays below a fixed constant forever,
+while the number of vertices multiplies by $Q$ at each step.
+
+The linearity is where CAT(0) geometry enters a second time: the estimates use
+barycentres, which exist and behave well only in nonpositive curvature.
+
+\subsection{Step 4: from (U) to dimension}
+
+Corollary~B needs (U) for spaces of dimension $\le n$, with $\ell=n+1$. An ultralimit of
+CAT(0) spaces satisfying $(\mathrm J_n)$ still satisfies $(\mathrm J_n)$. In a CAT(0)
+space, an isometric $Q_{n+1}$ spans an isometric solid cube $[0,1]^{n+1}$, and the solid
+cube contains a configuration that violates $(\mathrm J_n)$. For $n=2$ that configuration is
+the tetrahedron of Example~\ref{ex:tet}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=stealth,thick,
+  box/.style={draw,rounded corners,align=center,font=\small,inner sep=4pt,minimum width=2.9cm,minimum height=1.5cm}]
+  \node[box] (cat) at (0,0) {\S\ref{sec:cat0}\\CAT(0) toolkit};
+  \node[box] (gr) at (3.6,0) {\S\ref{sec:grassmann}\\Grassmannian gap\\$B_m\le(m-\eta)B_1$};
+  \node[box] (sp) at (7.2,0) {\S\ref{sec:sparse}\\sparse matrices\\bound $C'\alpha^j$};
+  \node[box] (am) at (10.8,0) {\S\ref{sec:amplify}\\amplification\\Theorem A};
+  \node[box] (fb) at (3.6,-2.4) {\S\ref{sec:fromAtoB}\\cube filling, Jung};
+  \node[box] (res) at (10.8,-2.4) {Corollaries\\B and C$_2$};
+  \draw[->] (cat)--(gr); \draw[->] (gr)--(sp); \draw[->] (sp)--(am);
+  \draw[->] (cat.south)--(fb.west);
+  \draw[->,dashed] (fb)--node[right,font=\small]{(U)}(gr);
+  \draw[->] (am)--(res); \draw[->] (fb)--node[above,font=\small]{(U) for $\dim\le n$}(res);
+\end{tikzpicture}
+\caption{How the sections depend on each other.}
+\end{figure}
+
+%======================================================================
+\section{A CAT(0) toolkit}\label{sec:cat0}
+%======================================================================
+
+Four facts about CAT(0) spaces carry the whole argument. Throughout, $X$ is CAT(0) and
+$xy$ abbreviates $d(x,y)$.
+
+\subsection{The midpoint inequality and its general form}
+
+\begin{motivation}
+(P1) is the single inequality that turns ``nonpositive curvature'' into algebra with
+squared distances. Everything else in this section is derived from it.
+\end{motivation}
+
+\begin{lemma}[P1]\label{lem:p1}
+Let $p=[x,y]_s$. For every $z\in X$,
+\[
+d(z,p)^2\le(1-s)\,d(z,x)^2+s\,d(z,y)^2-s(1-s)\,d(x,y)^2 .
+\]
+For $s=\tfrac12$ this is the CN inequality \eqref{eq:cn}.
+\end{lemma}
+
+\begin{intuition}
+In the plane this is an identity (Stewart's theorem): the squared distance from a fixed
+point to a point moving at constant speed along a line is a quadratic with leading
+coefficient $d(x,y)^2$. In a CAT(0) space the point $p$ is at most as far from $z$ as in
+the plane, so equality becomes inequality.
+\end{intuition}
+
+\begin{proof}
+Take a comparison triangle for the triangle with sides $[x,y]$, $[y,z]$, $[z,x]$. Then
+$\bar p=(1-s)\bar x+s\bar y$, and Stewart's identity in $\R^2$ is
+\[
+|\bar z-\bar p|^2=(1-s)|\bar z-\bar x|^2+s|\bar z-\bar y|^2-s(1-s)|\bar x-\bar y|^2 .
+\]
+Since $z$ is a vertex, it lies on the sides of the triangle, so the CAT(0) condition gives
+$d(z,p)\le|\bar z-\bar p|$.
+\end{proof}
+
+\begin{corollary}[Convexity along geodesics]\label{cor:convex}
+Let $\beta$ be a geodesic from $x$ to $y$, with $L=d(x,y)$, and let $q\in X$. Then
+$g(s)=d(q,\beta(s))^2-L^2s^2$ is convex on $[0,1]$.
+\end{corollary}
+
+\begin{proof}
+The restriction of $\beta$ to $[s_0,s_1]$ is a geodesic of length $L|s_1-s_0|$. Apply
+Lemma~\ref{lem:p1} to it at the point with parameter $(1-\theta)s_0+\theta s_1$, and
+subtract $L^2((1-\theta)s_0+\theta s_1)^2$. The identity
+$(1-\theta)s_0^2+\theta s_1^2-((1-\theta)s_0+\theta s_1)^2=\theta(1-\theta)(s_1-s_0)^2$
+makes the $L^2$ terms cancel, leaving $g((1-\theta)s_0+\theta s_1)\le(1-\theta)g(s_0)+\theta g(s_1)$.
+\end{proof}
+
+\subsection{When the midpoint inequality is sharp}
+
+\begin{motivation}
+The heart of Step~1 is rigidity: when an averaged inequality is an equality, every
+instance of it is. We need to know what an equality instance of (P1) says about the
+geometry. The answer is that the triangle is flat, at least along its sides.
+\end{motivation}
+
+\begin{lemma}[P1$'$]\label{lem:p1eq}
+Let $m$ be the midpoint of $[x,y]$, and suppose \eqref{eq:cn} is an equality for some $z$.
+Then every point of $[x,y]$ is at its comparison distance from every point of $[x,z]$ and
+of $[y,z]$.
+\end{lemma}
+
+\begin{intuition}
+The CN inequality is sharp exactly when the triangle $x,y,z$ is as fat as a Euclidean one
+along the line from $z$ to the midpoint. Convexity propagates this from one point to the
+whole triangle: a convex function that is $\le0$ everywhere and $=0$ at an interior point
+is $0$ everywhere.
+\end{intuition}
+
+\begin{proof}
+The classical proof uses Alexandrov angles and the Flat Triangle Lemma \cite[II.2.9]{BH}.
+We give the angle-free argument that is formalized (\lean{CAT0.p1\_eq}).
+
+\emph{Step 1: one line.} Let $\beta$ be a geodesic and $q$ a point with
+$d(q,\beta(s))\le|\bar q-\bar\beta(s)|$ for all $s$, in some comparison configuration in which
+$\bar\beta$ is a segment of the same length. In the plane, $|\bar q-\bar\beta(s)|^2$ equals
+$L^2s^2$ plus an affine function of $s$. So $h(s)=d(q,\beta(s))^2-|\bar q-\bar\beta(s)|^2$ is
+convex by Corollary~\ref{cor:convex}, and $h\le0$. If $h(s^*)=0$ at an interior point,
+then for any $s$ we can write $s^*$ as a convex combination $\theta s+(1-\theta)e$ with $e$ an
+endpoint and $\theta>0$; then $0=h(s^*)\le\theta h(s)+(1-\theta)h(e)\le0$ forces $h(s)=0$.
+
+\emph{Step 2: the vertex and the cevians.} Sharpness of \eqref{eq:cn} says $h(\tfrac12)=0$ for
+$q=z$ and $\beta=[x,y]$. By Step~1, $z$ is at its comparison distance from every point of
+$[x,y]$. Applying the same reasoning in the sub-triangles $x,m,z$ and $m,y,z$ shows that
+every point of a geodesic from $z$ to $m$ is also at its comparison distance from all of
+$[x,y]$.
+
+\emph{Step 3: the sides.} Let $q$ slide along $[z,m]$ towards $z$. For each such $q$, a
+geodesic from $x$ to $q$ is flat against $m$, by Step~2 applied to the triangle $x,m,q$.
+By comparison these geodesics converge uniformly to $[x,z]$, so $m$ is at its comparison
+distance from every point of $[x,z]$. Step~1 applied along $[x,y]$ then extends this from
+$m$ to every point of $[x,y]$. Exchanging $x$ and $y$ gives $[y,z]$.
+\end{proof}
+
+\subsection{Barycentres}
+
+\begin{motivation}
+In Step~3 we replace a cloud of points by its ``centre of mass''. In a Hilbert space this
+is the average, and Pythagoras says that the mean squared distance to a point $z$ equals the
+squared distance from $z$ to the average plus the variance. CAT(0) spaces keep this as an
+inequality, which is exactly the direction we need.
+\end{motivation}
+
+\begin{lemma}[P2; Sturm \cite{Stu03}]\label{lem:p2}
+Let $X$ be complete CAT(0), and let $\mu=\sum_i w_i\delta_{y_i}$ be a finitely supported
+probability measure on $X$. Then $F(z)=\sum_iw_i\,d(z,y_i)^2$ has a unique minimiser $b$,
+the \emph{barycentre} of $\mu$, and for every $z\in X$,
+\[
+F(z)\ \ge\ d(z,b)^2+F(b).
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Existence.} Let $\inf F=I$ and let $z,z'$ satisfy $F(z),F(z')\le I+\varepsilon$. For their
+midpoint $c$, averaging Lemma~\ref{lem:p1} over the $y_i$ gives
+$I\le F(c)\le\tfrac12F(z)+\tfrac12F(z')-\tfrac14d(z,z')^2$, so $d(z,z')^2\le4\varepsilon$. A
+minimising sequence is therefore Cauchy, and its limit minimises $F$ by completeness. The
+same estimate with $\varepsilon=0$ gives uniqueness.
+
+\emph{The inequality.} For $0<s<1$ let $p_s=[b,z]_s$. Averaging Lemma~\ref{lem:p1},
+\[
+F(b)\le F(p_s)\le(1-s)F(b)+sF(z)-s(1-s)\,d(b,z)^2 .
+\]
+Subtract $(1-s)F(b)$, divide by $s$ and let $s\to0$.
+\end{proof}
+
+\subsection{The quadrilateral inequality}
+
+\begin{motivation}
+In Step~1 we average over configurations of four subspaces that form a
+``quadrilateral'' in $\cG$. The following inequality is what makes the average go in the
+right direction, and its equality case is what produces the cube.
+\end{motivation}
+
+\begin{lemma}[Quadrilateral inequality]\label{lem:quad}
+For $A,B,C,D\in X$,
+\[
+AC^2+BD^2\le AB^2+BC^2+CD^2+DA^2 .
+\]
+If equality holds, then $AB=CD$, $BC=DA$, and the diagonals $[A,C]$ and $[B,D]$ have the
+same midpoint.
+\end{lemma}
+
+\begin{intuition}
+In a Hilbert space, $AB^2+BC^2+CD^2+DA^2-AC^2-BD^2=\|A-B+C-D\|^2$. So the inequality holds
+with equality exactly for parallelograms. In a CAT(0) space the inequality survives, and
+equality still forces a parallelogram, at least as far as distances can tell.
+\end{intuition}
+
+\begin{proof}
+Let $M$ be the midpoint of $[A,C]$. By \eqref{eq:cn} with $z=B$ and $z=D$,
+\[
+BM^2+DM^2\le\tfrac12(AB^2+BC^2+CD^2+DA^2)-\tfrac12AC^2 ,
+\]
+and $BD^2\le(BM+MD)^2\le2BM^2+2MD^2$. Combining gives the inequality.
+
+At equality all three steps are sharp. So $BM=MD=BD/2$, and $M$ is the midpoint of
+$[B,D]$ by uniqueness of midpoints. Now apply \eqref{eq:cn} on $[B,D]$ with $z=A$ and $z=C$,
+where $AM=CM=AC/2$: adding the two gives the same inequality, which is an equality, so
+both instances are sharp. The four sharp instances say that at each vertex the two
+squared sides sum to $\tfrac12(AC^2+BD^2)$. So $AB^2+DA^2=AB^2+BC^2$ and
+$AB^2+BC^2=BC^2+CD^2$, i.e.\ $DA=BC$ and $AB=CD$.
+\end{proof}
+
+Only (P1) and unique midpoints were used. In Lean the lemma is proved for any metric
+space with those two properties (\lean{quad\_ineq}, \lean{quad\_eq}).
+
+\subsection{Testing the definition}
+
+A formal proof can only be as good as its definitions. To test Definition~\ref{def:cat0},
+we prove that it accepts and rejects the right examples.
+
+\begin{proposition}\label{prop:normed}
+\begin{enumerate}
+\item $\R$ and $\C$ are CAT(0), with equality in every comparison.
+\item Every geodesic space satisfying Gromov's four-point condition (an $\R$-tree) is
+  CAT(0). In particular the tripod is.
+\item A normed space that is CAT(0) satisfies the parallelogram law, so its norm comes
+  from an inner product. In particular the $\ell_4$ and $\ell_\infty$ planes are not
+  CAT(0).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof of (3)]
+Straight segments are geodesics and midpoints in a CAT(0) space are unique, so the point
+$m$ in \eqref{eq:cn} for $x=-u$, $y=-v$ is $-(u+v)/2$. Taking $z=0$ and multiplying by $4$
+gives $\|u+v\|^2+\|u-v\|^2\le2\|u\|^2+2\|v\|^2$. Applying this to $u+v$ and $u-v$ gives the
+reverse inequality. By the Fr\'echet--von Neumann--Jordan theorem the norm comes from an
+inner product. For $\ell_4$, take $u=(1,1)$ and $v=(1,-1)$: then $\|u\pm v\|_4^2=4$ and
+$\|u\|_4^2=\|v\|_4^2=\sqrt2$, so the law would require $8=4\sqrt2$.
+\end{proof}
+
+The other parts are routine but tedious, and are proved in Lean (\lean{cat0\_real},
+\lean{cat0\_complex}, \lean{cat0\_of\_fourPoint}, \lean{cat0\_tripod},
+\lean{not\_cat0\_sup}, \lean{not\_cat0\_l4}).
+
+%======================================================================
+\section{The Grassmannian gap}\label{sec:grassmann}
+%======================================================================
+
+This section proves Step~1 of the roadmap: a fixed finite configuration on which every
+space in $\cX$ has a definite gap. The argument is \cite[Lemma~11.3]{R5}.
+
+\subsection{Setting}
+
+Fix $m>\ell$. Let $W=\F_2^{2m}$, $\cG=\Gr(m,W)$, and $\GL=\GL(W)$, which acts on $\cG$.
+
+\begin{definition}[Classes]
+An ordered pair $(U,V)\in\cG^2$ has \emph{class} $r$ if $\dim(U+V)=m+r$, equivalently
+$\dim(U\cap V)=m-r$. Here $0\le r\le m$.
+\end{definition}
+
+$\GL$ acts transitively on the pairs of each class: two pairs with the same $\dim U$,
+$\dim V$, $\dim U\cap V$ are related by a linear automorphism, built from bases adapted to
+$U\cap V\subseteq U,V\subseteq U+V$.
+
+\begin{definition}[Class averages]
+For $f\colon\cG\to X$, let $B_r(f)$ be the average of $d(f(U),f(V))^2$ over all pairs of
+class $r$.
+\end{definition}
+
+By transitivity, $B_r(f)$ also equals $\E_{g\in\GL}\,d(f(gU_0),f(gV_0))^2$ for any one fixed
+pair $(U_0,V_0)$ of class $r$ (orbit--stabiliser; \lean{B\_class\_mean}). This is the form
+in which averaging arguments are easiest.
+
+\begin{example}[The cube model]\label{ex:cubemodel}
+Choose a basis $a_1,b_1,\dots,a_m,b_m$ of $W$, and for $\sigma\in\{0,1\}^m$ let $P_\sigma$ be spanned
+by $a_i$ for $\sigma_i=0$ and $b_i$ for $\sigma_i=1$. Then $(P_\sigma,P_\tau)$ has class
+$|\sigma-\tau|$. So $\{0,1\}^m$ sits inside $\cG$, and class is Hamming distance. If a map
+$f$ sent \emph{every} class-$r$ pair to squared distance $r$, it would restrict to an
+isometric copy of $Q_m$.
+\end{example}
+
+\subsection{The trivial bound}
+
+\begin{lemma}\label{lem:chain}
+For $1\le r<m$ and $f\colon\cG\to X$ with $X$ CAT(0),
+\[
+B_{r+1}(f)\le B_r(f)+B_1(f).
+\]
+Hence $B_m(f)\le m\,B_1(f)$.
+\end{lemma}
+
+\begin{intuition}
+To get from $U$ to a subspace at class $r+1$, take one step of class $r$ and then one
+of class $1$. In a Hilbert space the two steps would be ``orthogonal on average'', and the
+squared distances would add exactly; in a CAT(0) space they add at most.
+\end{intuition}
+
+\begin{proof}
+Choose subspaces $K,R_0,R_1,S_0,S_1$ of $W$ in direct sum, of dimensions $m-r-1$, $r$, $r$,
+$1$, $1$; their total dimension is $m+r+1\le2m$. Consider the four subspaces
+\begin{equation}\label{eq:quadconfig}
+A=K{+}R_0{+}S_0,\quad B=K{+}R_1{+}S_0,\quad C=K{+}R_1{+}S_1,\quad D=K{+}R_0{+}S_1 .
+\end{equation}
+The pairs $(A,B)$ and $(C,D)$ have class $r$, the pairs $(B,C)$ and $(D,A)$ have class $1$,
+and the diagonals $(A,C)$ and $(B,D)$ have class $r+1$. Apply Lemma~\ref{lem:quad} to the
+points $f(gA),\dots,f(gD)$ and average over $g\in\GL$. Each of the six pairs becomes
+uniform on its class, so $2B_{r+1}\le2B_r+2B_1$. Induction gives $B_m\le mB_1$.
+\end{proof}
+
+\subsection{Equality forces a cube}
+
+\begin{motivation}
+The trivial bound is not useful by itself. What matters is that it is \emph{rigid}:
+equality pins down $f$ completely, and the shape it is pinned to is a cube.
+\end{motivation}
+
+\begin{lemma}\label{lem:rigid}
+Let $X$ be CAT(0) and $f\colon\cG\to X$ with $B_1(f)=1$ and $B_m(f)=m$. Then
+$d(f(U),f(V))^2=r$ for every pair $(U,V)$ of class $r$, for every $0<r<m$.
+\end{lemma}
+
+\begin{intuition}
+Equality in an average of nonnegative deficits means every deficit vanishes. So every
+quadrilateral \eqref{eq:quadconfig} is an equality case of Lemma~\ref{lem:quad}, and opposite
+sides are equal. That is a strong ``translation invariance'': moving a class-$r$ pair one
+step in a transverse direction preserves its distance. Linear algebra over $\F_2$ shows that
+these moves connect all pairs of class $r$, so the distance is the same for all of them, and
+must equal the average $B_r=r$.
+\end{intuition}
+
+\begin{proof}
+\emph{All class averages are forced.} By Lemma~\ref{lem:chain}, going up the chain gives
+$B_k\le k$, and going down from $B_m=m$ gives $B_k\ge B_m-(m-k)=k$. So $B_k=k$ for all $k$,
+and every inequality $B_{k+1}\le B_k+B_1$ is an equality.
+
+\emph{Every quadrilateral is flat.} The averaged inequality in the proof of
+Lemma~\ref{lem:chain} is an average over $g$ of nonnegative deficits. It is an equality,
+so every deficit vanishes, and Lemma~\ref{lem:quad} gives, for every configuration
+\eqref{eq:quadconfig} with class-$r$ sides,
+\begin{equation}\label{eq:star}
+d\big(f(K{+}R_0{+}S_0),\,f(K{+}R_1{+}S_0)\big)
+ = d\big(f(K{+}R_0{+}S_1),\,f(K{+}R_1{+}S_1)\big). \tag{$\star$}
+\end{equation}
+So the distance $\delta(U,V)=d(f(U),f(V))$ is unchanged by the replacement
+\[
+(K{+}R_0{+}S_0,\ K{+}R_1{+}S_0)\ \longmapsto\ (K{+}R_0{+}S_1,\ K{+}R_1{+}S_1)
+\]
+of one class-$r$ pair by another: we swap the
+one-dimensional part $S_0$ that the two subspaces share outside $K$ for another, $S_1$.
+
+\emph{The moves connect the class.} It remains to show that these replacements connect
+all pairs of class $r$; then $\delta$ is constant on the class, and its average is $B_r=r$.
+
+A \emph{presentation} of a class-$r$ pair is an independent tuple
+$(u_1,\dots,u_r,w_1,\dots,w_r,s_1,\dots,s_{m-r})$ such that the pair is
+$(\langle s\rangle+\langle u\rangle,\ \langle s\rangle+\langle w\rangle)$. Every class-$r$ pair has one.
+
+\emph{Claim.} Let $\tau$ be an independent tuple of length $<2m$, some of whose entries
+are prescribed. The moves ``replace one non-prescribed entry by a vector outside
+$\langle\tau\rangle$'' connect all independent tuples of that length with the same prescribed
+entries.
+
+\emph{Proof of the claim.} First, any change $c\mapsto v$ of one free entry that keeps the
+tuple independent is a composite of moves. If $v\notin\langle\tau\rangle$ it is a move.
+Otherwise pick $y\notin\langle\tau\rangle$, which exists because the length is $<2m$, and
+replace $c$ by $y$ and then $y$ by $v$; the second step is a move, because
+$v\in\langle\tau-c+y\rangle$ would force $y\in\langle\tau\rangle$ or $v\in\langle\tau-c\rangle$.
+Second, single-entry changes connect everything. Extend two tuples to bases $\beta,\beta'$
+of $W$; then $\beta'=\beta X$ for an invertible $X$ that is the identity on prescribed
+positions. Over $\F_2$ such $X$ are products of elementary operations ``add column $j$ to
+column $i$'' with $i$ not prescribed, and each operation changes at most one entry of the
+tuple, keeping it independent.
+
+\emph{Applying the claim.} Fix $(u,w)$. Replacing a completion vector $s_k$ by
+$s'\notin\langle u,w,s\rangle$ is an instance of \eqref{eq:star}, with $K=\langle s_{i\neq k}\rangle$,
+$R_0=\langle u\rangle$, $R_1=\langle w\rangle$, $S_0=\langle s_k\rangle$ and $S_1=\langle s'\rangle$. By the
+claim, with $(u,w)$ prescribed and length $m+r<2m$, $\delta$ depends only on $(u,w)$. Next,
+replace one vector $z$ of $(u,w)$ by $z'\notin\langle u,w\rangle$, choosing a completion that
+contains $z+z'$ (possible since $m-r\ge1$). The two subspaces do not change, so neither does
+$\delta$. By the claim with nothing prescribed and length $2r<2m$, $\delta$ is constant.
+\end{proof}
+
+In Lean the connectivity step is proved differently for $m\le4$, which is all that
+Corollary~C$_2$ needs: the stabiliser of a class-$r$ pair together with one move generates
+$\GL(2m,\F_2)$, and this is certified by expressing every elementary transvection as an
+explicit word, checked by the kernel (\lean{lemma32\_m\_r}, \lean{lemma32\_full\_m}).
+
+\begin{lemma}\label{lem:cube}
+Under the conclusion of Lemma~\ref{lem:rigid}, $f(\cG)$ contains an isometric copy of
+$Q_\ell$ for every $\ell<m$.
+\end{lemma}
+
+\begin{proof}
+Take independent vectors $a_1,b_1,\dots,a_\ell,b_\ell,c_1,\dots,c_{m-\ell}$; there are
+$m+\ell\le2m$ of them. For $\sigma\in\{0,1\}^\ell$ let $P_\sigma$ be spanned by the $c_i$ together
+with $a_i$ ($\sigma_i=0$) or $b_i$ ($\sigma_i=1$). As in Example~\ref{ex:cubemodel}, $(P_\sigma,P_\tau)$
+has class $|\sigma-\tau|<m$, so $d(f(P_\sigma),f(P_\tau))^2=|\sigma-\tau|$.
+\end{proof}
+
+\subsection{The gap}
+
+\begin{lemma}[Grassmannian gap]\label{lem:gap}
+Let $\cX$ satisfy (U). There is $\eta>0$, depending only on $\cX$ and $m$, such that
+\[
+B_m(f)\le(m-\eta)\,B_1(f)\qquad\text{for all $X\in\cX$ and all $f\colon\cG\to X$.}
+\]
+\end{lemma}
+
+\begin{intuition}
+If no $\eta$ worked, there would be maps that come closer and closer to equality. Rescaled
+and passed to an ultralimit, they would produce an exact equality case, and so an exact
+cube, in a limit of spaces of the class. (U) forbids exactly this.
+\end{intuition}
+
+\begin{proof}
+If $B_1(f)=0$ then $f$ is constant (adjacency connects $\cG$), so $B_m(f)=0$. Suppose the
+lemma fails. Then there are $X_k\in\cX$ and $f_k\colon\cG\to X_k$ with $B_m(f_k)>(m-1/k)B_1(f_k)$
+and $B_1(f_k)>0$. Rescale $X_k$ by $\lambda_k=B_1(f_k)^{-1/2}$, so that $B_1=1$; then
+$B_m(f_k)\to m$.
+
+\emph{Bounded data.} Each class-$r$ squared distance is at most $N_r$ times the class
+average, where $N_r$ is the number of class-$r$ pairs; so it is at most $N_rr$. Thus the
+finitely many distances $d(f_k(U),f_k(V))$ are bounded uniformly in $k$.
+
+\emph{Pass to the limit.} Fix $U_0\in\cG$ and a non-principal ultrafilter $\omega$, and let
+\[Y=\ulim(\lambda_kX_k,\,f_k(U_0)).\]
+Each sequence $(f_k(U))_k$ stays at bounded distance from the
+base point, so it defines a point $f(U)\in Y$, with
+\[d(f(U),f(V))=\ulim d(f_k(U),f_k(V)).\]
+Averages of finitely many terms commute with $\omega$-limits, so $B_1(f)=1$ and $B_m(f)=m$.
+
+\emph{Contradiction.} $Y$ is CAT(0). By Lemmas~\ref{lem:rigid} and~\ref{lem:cube}, $Y$
+contains an isometric copy of $Q_\ell$, contradicting (U).
+\end{proof}
+
+\begin{remark}[Sharpness]\label{rem:building}
+Without (U) the gap can vanish. Let $K=\F_2((t))$ and $O=\F_2[[t]]$. Lifting each
+$U\in\cG$ to the lattice $tO^{2m}+\tilde UO$ embeds $\cG$ into the Bruhat--Tits building of
+$\mathrm{PGL}_{2m}(K)$, sending class-$r$ pairs to squared distance $2r$: an $\F_2$-basis
+adapted to $U$ and $V$ lifts to an apartment containing both lattices. Then $B_m=mB_1$ and
+$\eta=0$. This building has dimension $2m-1\ge\ell$, so it is excluded by (U), as it must be.
+In contrast, for a Hilbert space the best ratio is much smaller: an exact rational
+computation for $m\le6$ gives $\sup B_m/B_1=2-2^{1-m}$. Hilbert space contains every cube,
+but it still has a large gap: (U) is sufficient, not necessary.
+\end{remark}
+
+\begin{remark}[The formal route]\label{rem:formal34}
+Lean proves Lemma~\ref{lem:gap} directly for the class of CAT(0) spaces satisfying
+$(\mathrm J_2)$, with $m=4$ (\lean{lemma34}). It builds ultralimits from scratch, proves that
+the class is closed under them (\lean{UData.cat0}, \lean{UData.jung}), and uses
+Section~\ref{sec:fromAtoB} to see that the class contains no isometric $Q_3$.
+\end{remark}
+
+%======================================================================
+\section{Sparse matrices with slowly growing bound}\label{sec:sparse}
+%======================================================================
+
+This section is Step~2 of the roadmap, following \cite[\S11.1.2]{R5}. Throughout, $\cX$
+is a class of metric spaces satisfying the conclusion of Lemma~\ref{lem:gap} with some
+$\kappa=m-\eta$. Lowering $\eta$ if necessary, assume $1\le\kappa<m$, and set
+\[
+\varepsilon=\frac{m-\kappa}{2\kappa},\qquad \alpha=\kappa(1+\varepsilon)=\frac{m+\kappa}2\in(1,m),
+\qquad C'=1+\frac{\kappa(1+1/\varepsilon)}{\alpha-1}.
+\]
+Let $n_1$ be the number of adjacent (class-$1$) pairs in $\cG$.
+
+\subsection{Transporting the gap by random linear maps}
+
+\begin{motivation}
+Lemma~\ref{lem:gap} is an inequality for maps defined on the fixed finite set $\cG$. To
+build large graphs we need inequalities for maps on large sets. Random linear maps
+$\phi\colon W\to E$ into a large $\F_2$-vector space $E$ turn every map
+$x\colon E^m\to X$ into a family of maps $\cG\to X$, one for each $\phi$, and averaging the gap
+over $\phi$ gives an inequality for $x$.
+\end{motivation}
+
+Let $E=\F_2^k$, $N=2^k$ and $\Omega=E^m$, so $|\Omega|=N^m$. Fix an ordered basis
+$u_1,\dots,u_m$ of each $U\in\cG$, and for a linear map $\phi\colon W\to E$ set
+$\omega_U(\phi)=(\phi u_1,\dots,\phi u_m)\in\Omega$. Let $\phi$ be uniformly random.
+
+\begin{lemma}[Vertex laws]\label{lem:laws}
+\begin{enumerate}
+\item Each $\omega_U$ is uniform on $\Omega$.
+\item If $U\oplus V=W$, then $\omega_U$ and $\omega_V$ are independent.
+\item If $(U,V)$ is adjacent, with $I=U\cap V$, then conditionally on $\rho=\phi|_I$ the
+  variables $\omega_U$ and $\omega_V$ are independent, and uniform on fibres $F_U(\rho)$ and
+  $F_V(\rho)$ of size $N$. For each of $U$ and $V$, the fibres partition $\Omega$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+A uniform linear map restricts to a uniform linear map on any subspace, and to independent
+uniform maps on the summands of a direct sum. This gives (1) and (2). For (3), $U+V=I\oplus
+\langle u'\rangle\oplus\langle v'\rangle$ for some $u'\in U$, $v'\in V$, so given $\phi|_I$ the values
+$\phi u'$ and $\phi v'$ are independent and uniform. The fibre $F_U(\rho)$ is the set of
+$\omega\in\Omega$ which, read as a map on $U$ through the fixed basis, restrict to $\rho$ on $I$;
+these are the fibres of a surjective linear map $\Omega\to\mathrm{Hom}(I,E)$, each of size
+$|E|=N$.
+\end{proof}
+
+\begin{lemma}[One tensor step]\label{lem:step}
+Let $M$ be symmetric stochastic on $N$ points, with row support $\le s$ and bound $\gamma$ on
+$\cX$. Then there is a symmetric stochastic $M'$ on $\Omega$, $|\Omega|=N^m$, with row support
+$\le 3n_1s$ and bound $\alpha\gamma+\kappa(1+1/\varepsilon)$ on $\cX$.
+\end{lemma}
+
+\begin{intuition}
+Complementary subspaces see independent samples, so the left side of the gap becomes the
+spread $\cV(x)$. Adjacent subspaces see two samples from ``parallel'' fibres. We compare
+them in two hops: first within one fibre, which costs $\gamma$ because each fibre is a copy of
+the old matrix; then from a fibre to its parallel fibre along a fixed bijection, which
+costs only a constant. The parameter $\varepsilon$ balances the two hops.
+\end{intuition}
+
+\begin{proof}
+Let $x\colon\Omega\to X$ with $X\in\cX$.
+
+\emph{The gap, averaged.} For each $\phi$ apply Lemma~\ref{lem:gap} to
+$f_\phi(U)=x(\omega_U(\phi))$ and average over $\phi$. By Lemma~\ref{lem:laws}(1,2) the left side
+becomes $\cV(x)$, so
+\[
+\cV(x)\le\kappa\,\avg_{(U,V)\ \mathrm{adjacent}}\ \E\,d(x_{\omega_U},x_{\omega_V})^2 .
+\]
+
+\emph{Two hops.} Fix an adjacent pair $(U,V)$. Choose bijections $F_U(\rho)\to F_V(\rho)$ for
+every $\rho$; together they form a permutation $\pi$ of $\Omega$. Write $a=\omega_U$, $b=\omega_V$ and
+$c=\pi^{-1}(b)$. Given $\rho$, $a$ and $c$ are independent and uniform on the same fibre
+$F_U(\rho)$, and $c$ is uniform on $\Omega$. Using $(p+q)^2\le(1+\varepsilon)p^2+(1+1/\varepsilon)q^2$,
+\[
+\E\,d(x_a,x_b)^2\le(1+\varepsilon)\,\E\,d(x_a,x_c)^2+(1+\tfrac1\varepsilon)\,\E\,d(x_c,x_{\pi c})^2 .
+\]
+Identify each fibre $F_U(\rho)$ with the $N$ points of $M$, and let $G_{UV}$ be the direct sum
+of these copies of $M$. The first expectation is the average over fibres of the spread
+of $x$ on the fibre, so it is at most $\gamma\,\cE_{G_{UV}}(x)$. The second equals $\cE_{P_{UV}}(x)$,
+where $P_{UV}=(\Pi+\Pi^{\top})/2$ and $\Pi$ is the permutation matrix of $\pi$.
+
+\emph{Normalise.} Let $\bar G$ and $\bar P$ be the averages of $G_{UV}$ and $P_{UV}$ over
+adjacent pairs, put $c=(1+\varepsilon)\gamma+1+1/\varepsilon$, and
+\[
+M'=c^{-1}\big((1+\varepsilon)\gamma\,\bar G+(1+\tfrac1\varepsilon)\,\bar P\big).
+\]
+It is symmetric stochastic, and energy is linear in the matrix, so
+$\cV(x)\le\kappa c\,\cE_{M'}(x)=(\alpha\gamma+\kappa(1+1/\varepsilon))\,\cE_{M'}(x)$. Each $G_{UV}$ has row
+support $\le s$ and each $P_{UV}$ at most $2$, so $M'$ has row support
+$\le n_1(s+2)\le3n_1s$.
+\end{proof}
+
+\begin{lemma}\label{lem:sparse}
+For every power of two $D\ge2$ and every $j\ge0$ there is a symmetric stochastic matrix
+$M_{D,j}$ on $D^{m^j}$ points with row support $\le C_jD$, where $C_j=(3n_1)^j$, and bound
+$\le C'\alpha^j$ on $\cX$.
+\end{lemma}
+
+\begin{proof}
+Start from $M_{D,0}=J/D$, which has bound $1$ (Example~\ref{ex:complete}) and support $D$.
+Apply Lemma~\ref{lem:step} $j$ times; $D^{m^j}$ is a power of two at every stage, as
+Lemma~\ref{lem:step} needs. The bounds satisfy $\gamma_{j+1}\le\alpha\gamma_j+\kappa(1+1/\varepsilon)$ with
+$\gamma_0=1$, so
+$\gamma_j\le\alpha^j+\kappa(1+1/\varepsilon)\frac{\alpha^j-1}{\alpha-1}\le C'\alpha^j$.
+\end{proof}
+
+The bound grows like $\alpha^j$ and the number of points like $D^{m^j}$: the exponent grows like
+$m^j$, much faster, because $\alpha<m$. That gap between $\alpha$ and $m$ is all that
+Lemma~\ref{lem:gap} contributes to the final result.
+
+\subsection{From matrices to graphs}
+
+\begin{lemma}[Rounding]\label{lem:round}
+Let $M$ be symmetric stochastic with row support $\le s$ and bound $\gamma$ on a metric space
+$X$, and let $h\ge2s$ be an integer. Take $\lceil hM_{uv}/2\rceil$ arcs between $u\ne v$, and
+pad each row with loops to total $h$. This is an $h$-regular multigraph $H$ with bound
+$\le2\gamma$ on $X$.
+\end{lemma}
+
+\begin{proof}
+Off the diagonal, each row has at most $s$ nonzero entries, so its sum is at most
+$\sum_v(hM_{uv}/2+1)\le h/2+s\le h$, and padding is possible. The normalised entries
+of $H$ satisfy $H_{uv}/h\ge M_{uv}/2$ off the diagonal, and diagonal terms do not contribute to
+energy, so $\cE_H(x)\ge\tfrac12\cE_M(x)$ and $\cV(x)\le\gamma\cE_M(x)\le2\gamma\cE_H(x)$.
+\end{proof}
+
+%======================================================================
+\section{Amplification}\label{sec:amplify}
+%======================================================================
+
+This section is Step~3, following \cite[\S11.1.3]{R5}. From now on $X$ is a complete CAT(0)
+space, so barycentres exist (Lemma~\ref{lem:p2}).
+
+\subsection{Long walks mix better}
+
+\begin{motivation}
+A random walk of length $t$ on a graph with bound $\gamma$ should behave like a graph with
+bound about $\gamma/t$: in the linear case, eigenvalue $\lambda$ becomes $\lambda^t$. In a
+metric space there are no eigenvalues, so we need a substitute. The substitute is a
+discrete heat flow, in which each point moves to the barycentre of its neighbours.
+\end{motivation}
+
+\begin{lemma}[Lazy Ces\`aro averages]\label{lem:cesaro}
+Let $G$ be symmetric stochastic on $V$ with bound $\gamma\ge0$ on $X$. Let $A=(I+G)/2$, let
+$t=2\tau$ be even, and set $S=t^{-1}\sum_{h=1}^tA^h$. Then $S$ has bound
+$\max\{12,48\gamma/t\}$ on $X$.
+\end{lemma}
+
+\begin{intuition}
+Run the heat flow $x^0=x,x^1,x^2,\dots$. Each step lowers a ``potential'' by the energy it
+dissipates, and the total that can be dissipated in $t$ steps is controlled by the energy
+of $S$. So for some early time $g$ the flow has moved little \emph{and} has small energy. Then
+$x$ is close to $x^g$, and $x^g$ has small spread because its energy is small.
+\end{intuition}
+
+\begin{proof}
+\emph{The flow.} Let $x^0=x$, and let $x^{g+1}_i$ be the barycentre of the measure
+$\sum_jA_{ij}\delta_{x^g_j}$. Write $N=|V|$ and set
+\[
+E_g=\frac1N\sum_{i,j}A_{ij}\,d(x^{g+1}_i,x^g_j)^2,\qquad D_g=\frac1N\sum_id(x^g_i,x_i)^2 .
+\]
+
+\emph{The flow inequality: $\cE_{A^h}(x)\ge D_h+\sum_{g<h}E_g$.} Let $i_0,i_1,\dots,i_h$ be a
+stationary random walk for $A$, and let $\Phi_g=\E\,d(x_{i_0},x^g_{i_{h-g}})^2$. Then
+$\Phi_0=\cE_{A^h}(x)$ and $\Phi_h=D_h$. Condition on $i_0$ and $i:=i_{h-g-1}$; by the Markov
+property $i_{h-g}$ has law $A_{i\cdot}$. Lemma~\ref{lem:p2}, with test point $z=x_{i_0}$ and
+barycentre $x^{g+1}_i$, gives
+\[
+\sum_jA_{ij}\,d(x_{i_0},x^g_j)^2\ \ge\ d(x_{i_0},x^{g+1}_i)^2+\sum_jA_{ij}\,d(x^{g+1}_i,x^g_j)^2 .
+\]
+Taking expectations ($i$ is uniform) gives $\Phi_g\ge\Phi_{g+1}+E_g$. Telescope.
+
+\emph{Choosing a good time.} Sum the flow inequality over $h=1,\dots,t$:
+\[
+t\,\cE_S(x)\ \ge\ \sum_{h=1}^tD_h+\sum_{g<t}(t-g)E_g\ \ge\ \sum_{g<\tau}\big(D_g+\tau E_g\big),
+\]
+using $D_0=0$ and $t-g>\tau$ for $g<\tau$. There are $\tau$ terms, so some $g<\tau$ has
+$D_g+\tau E_g\le2\,\cE_S(x)$.
+
+\emph{Laziness: $\cE_G(x^g)\le4E_g$.} Let $e_i=\sum_jA_{ij}d(x^{g+1}_i,x^g_j)^2$. Since
+$A=\tfrac12I+\tfrac12G$,
+$e_i=\tfrac12d(x^{g+1}_i,x^g_i)^2+\tfrac12\sum_jG_{ij}d(x^{g+1}_i,x^g_j)^2$. By the triangle
+inequality through $x^{g+1}_i$,
+\[
+\sum_jG_{ij}\,d(x^g_i,x^g_j)^2\le2\,d(x^g_i,x^{g+1}_i)^2+2\sum_jG_{ij}\,d(x^{g+1}_i,x^g_j)^2=4e_i .
+\]
+Average over $i$.
+
+\emph{Assemble.} By the triangle inequality,
+$\cV(x)\le3(2D_g+\cV(x^g))\le6D_g+3\gamma\cE_G(x^g)\le6D_g+12\gamma E_g$. If $\gamma\le\tau/2$, this
+is at most $6(D_g+\tau E_g)\le12\,\cE_S(x)$. If $\gamma>\tau/2$, it is at most
+$\frac{12\gamma}\tau(D_g+\tau E_g)\le\frac{48\gamma}t\cE_S(x)$.
+\end{proof}
+
+\subsection{The replacement step}
+
+\begin{motivation}
+Lemma~\ref{lem:cesaro} improves the bound by a factor $t$, but the matrix $S$ is dense:
+its degree is about $(2b)^t$. The replacement product restores bounded degree. Each vertex
+becomes a cloud of $Q$ ports, one per unit of probability mass of $S$; the ports are wired
+inside each cloud by a fixed graph $H$, and across clouds by a perfect matching that
+realises $S$.
+\end{motivation}
+
+\begin{lemma}[One replacement step]\label{lem:replace}
+Let $\Gamma$ be $b$-regular on $V$ with bound $\gamma$ on $X$; let $t$ be even with $t(2b)^t$
+dividing $Q$; and let $H$ be $(b/2)$-regular on $[Q]$ with bound $\beta\ge1$ on $X$. Then
+there is a $b$-regular multigraph $\Gamma'$ on $V\times[Q]$, depending only on $\Gamma$, $H$ and
+$t$, with bound
+\[
+54\,\beta\,\Big(1+48\big(1+\tfrac\gamma t\big)\Big)\quad\text{on }X.
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Construction.} Let $S$ be the lazy Ces\`aro average of $\Gamma$ from
+Lemma~\ref{lem:cesaro}. The entries of $(I+A_\Gamma/b)/2$ lie in $(2b)^{-1}\mathbb Z$, so those
+of $S$ lie in $(t(2b)^t)^{-1}\mathbb Z$ and $QS$ is an integer matrix with row sums $Q$. Split
+cloud $\{u\}\times[Q]$ into parts $P_{uv}$ of sizes $QS_{uv}$. Since $S$ is symmetric,
+$|P_{uv}|=|P_{vu}|$; choose bijections $P_{uv}\to P_{vu}$, and let the identity act on $P_{uu}$.
+This defines an involution $\mu$ of $V\times[Q]$. Let $\Gamma'$ have a copy of $H$ inside each
+cloud and $b/2$ parallel arcs from each port $p$ to $\mu(p)$ (loops if $\mu(p)=p$). It is
+$b$-regular, with normalised matrix $\tfrac12(I\otimes M_H)+\tfrac12\Pi_\mu$.
+
+\emph{Energies.} Let $x\colon V\times[Q]\to X$. Let $y_u$ be the barycentre of the points of
+cloud $u$, and define
+\[
+V_0=\E_p\,d(x_p,y_{c(p)})^2,\qquad \cE_{\rm in}=\avg_u\cE_H(x|_u),\qquad
+\cE_{\rm match}=\E_p\,d(x_p,x_{\mu p})^2,
+\]
+for a uniform port $p$ in cloud $c(p)$. Then $\cE_{\Gamma'}(x)=\tfrac12(\cE_{\rm in}+\cE_{\rm match})$,
+and:
+\begin{enumerate}
+\item $V_0\le\beta\,\cE_{\rm in}$. The mean squared distance to the barycentre is at most that
+  to any single point of the cloud, hence at most the spread of the cloud, which is at most
+  $\beta$ times its energy.
+\item $\cE_S(y)\le3(2V_0+\cE_{\rm match})$. A uniform port $p$ of cloud $u$ lies in $P_{uv}$ with
+  probability $S_{uv}$, and then $\mu p$ lies in cloud $v$. So
+  $\cE_S(y)=\E_p\,d(y_{c(p)},y_{c(\mu p)})^2$. Go from $y_{c(p)}$ to $x_p$ to $x_{\mu p}$ to
+  $y_{c(\mu p)}$, and use that $\mu p$ is uniform.
+\item $\cV(x)\le3(2V_0+\cV(y))$, by the triangle inequality through the barycentres.
+\end{enumerate}
+By Lemma~\ref{lem:cesaro}, $\cV(y)\le C_0'\,\cE_S(y)$ with $C_0'=48(1+\gamma/t)\ge\max\{12,48\gamma/t\}$.
+Combining, and using $\beta\ge1$,
+\[
+\cV(x)\le(6+18C_0')V_0+9C_0'\,\cE_{\rm match}\le\beta(12+36C_0')\,\cE_{\Gamma'}(x)
+\le54\beta(1+C_0')\,\cE_{\Gamma'}(x). \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Why linearity in $\beta$ matters]
+Mendel and Naor bound the balanced replacement product in any metric space by
+$6\gamma_+(G_1)\gamma_+(G_2)^2$ \cite[Thm.~1.13(V)]{MN14}, which is quadratic in the cloud's
+bound. Plugged into the proof below, it would need $\alpha^2<m$, which Lemma~\ref{lem:gap}
+does not provide. The linear bound comes from item (1), which uses barycentres.
+\end{remark}
+
+\subsection{Proof of Theorem A}
+
+Let $\cX$ satisfy (U). By Lemma~\ref{lem:gap}, the hypothesis of Section~\ref{sec:sparse}
+holds for some $\kappa<m$; fix $\kappa,\varepsilon,\alpha,C',C_j$ as there.
+
+\emph{Choose the scale $j$.} Let $\beta_j=\max\{1,2C'\alpha^j\}$ and let $t_j$ be the largest power of
+two with $t_j\le m^j/4$, so $m^j/8<t_j\le m^j/4$. Since $\alpha<m$, we can fix $j$ with
+\[
+t_j\ge2\qquad\text{and}\qquad t_j\ge5184\,\beta_j .
+\]
+Write $t=t_j$ and $\beta=\beta_j$.
+
+\emph{Choose the cloud graph.} Choose a power of two $D$ with $t(16C_jD)^t\le D^{4t}$, and
+put $Q=D^{m^j}$. Let $H$ be the rounding (Lemma~\ref{lem:round}) of $M_{D,j}$, with $h$ the
+power of two in $[2C_jD,4C_jD)$. Then $H$ is $h$-regular on $Q$ vertices with bound
+$\le2C'\alpha^j\le\beta$ on $\cX$. Put $b=2h$. All of $t$, $2b=4h\le16C_jD$ and $Q\ge D^{4t}$ are
+powers of two, so $t(2b)^t$ divides $Q$.
+
+\emph{Iterate.} Let $\Gamma_0$ be one vertex with $b$ loops, and $\Gamma_{k+1}$ the graph of
+Lemma~\ref{lem:replace} built from $\Gamma_k$ and $H$. Then $|\Gamma_k|=Q^k\to\infty$. If $\Gamma_k$ has
+bound $\gamma_k\le5292\beta$ on $X\in\cX$ (true for $k=0$, where $\cV\equiv0$), then
+\[
+\gamma_{k+1}\le54\beta(1+48)+54\cdot48\,\beta\,\frac{\gamma_k}t
+=2646\beta+\frac{2592\beta}{t}\gamma_k\le2646\beta+\frac{\gamma_k}2\le5292\beta .
+\]
+So every $\Gamma_k$ has bound $5292\beta$ on every $X\in\cX$. \qed
+
+\begin{remark}[A corrected parameter]\label{rem:t}
+\cite[\S11.1.3]{R5} takes $t=m^j/4$, requiring it to be an even power of two. That is
+impossible unless $m$ is a power of two; for $m=3$, $m^j/4$ is not even an integer. Taking
+$t$ to be the largest power of two below $m^j/4$ costs a factor of at most $2$, and the
+argument goes through unchanged. This correction was found while formalizing the proof.
+\end{remark}
+
+%======================================================================
+\section{From Theorem A to Corollaries B and C\texorpdfstring{$_2$}{2}}\label{sec:fromAtoB}
+%======================================================================
+
+To apply Theorem~A we must show that (U) holds for spaces of dimension $\le n$, with
+$\ell=n+1$. Two things are needed: dimension does not jump up in ultralimits, and a
+CAT(0) space containing an isometric $Q_{n+1}$ has dimension $>n$.
+
+\subsection{Ultralimits keep the Jung bound}
+
+\begin{lemma}\label{lem:ujung}
+Let $X_k$ satisfy $(\mathrm J_n)$, $\lambda_k>0$ and $p_k\in X_k$. Then
+$Y=\ulim(\lambda_kX_k,p_k)$ satisfies $(\mathrm J_n)$.
+\end{lemma}
+
+\begin{proof}
+Let $B=\{b^1,\dots,b^r\}\subseteq Y$ have squared distances $\le D$, and let $\varepsilon>0$. Write
+$b^i=\ulim b^i_k$. For $\omega$-almost every $k$, the points $b^i_k$ have squared distances
+$\le D+\delta$ in $\lambda_kX_k$, where $c_n^2\delta=\varepsilon/3$. $(\mathrm J_n)$ for $\lambda_kX_k$ gives
+$y_k$ with $d(y_k,b^i_k)^2\le c_n^2(D+\delta)+\varepsilon/3$ for every $i$. The $y_k$ stay at bounded
+distance from the base points, so $y=\ulim y_k\in Y$, and $d(y,b^i)^2\le c_n^2D+\varepsilon$.
+\end{proof}
+
+This is the reason for working with the finite form $(\mathrm J_n)$, with its $\varepsilon$: no
+compactness or projection argument is needed.
+
+\subsection{Filling the cube}
+
+\begin{motivation}
+We know an isometric copy of the $2^{n+1}$ \emph{vertices} of a cube. On its own, the vertex
+set does not violate Jung's bound: its ratio $\rad/\diam$ is $\tfrac12\le c_n$. We need the
+inside of the cube. In a CAT(0) space the vertices determine the solid cube, by repeatedly
+drawing geodesics; the work is to show that the result is flat.
+\end{motivation}
+
+\begin{lemma}[Rectangles]\label{lem:rect}
+Let $A,B,C,D\in X$ have the distances of a flat $a\times b$ rectangle:
+$AB=CD=a$, $BC=DA=b$ and $AC^2=BD^2=a^2+b^2$. Let $\alpha$ and $\delta$ be the geodesics from $A$
+to $B$ and from $D$ to $C$, parametrised by arclength. Then
+\[
+d(\alpha(p),\delta(q))^2=(q-p)^2+b^2\qquad\text{for all }p,q\in[0,a].
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{The diagonals bisect each other.} The quadrilateral inequality is an equality, so
+by Lemma~\ref{lem:quad} the diagonals have a common midpoint $M$.
+
+\emph{Corners.} In the triangle $B,D,A$, the point $M$ is the midpoint of $[B,D]$ and
+$AM^2=\tfrac14AC^2=\tfrac12AB^2+\tfrac12AD^2-\tfrac14BD^2$: the CN inequality is sharp.
+By Lemma~\ref{lem:p1eq}, $D$ is at its comparison distance from every point of $[A,B]$, so
+$d(\alpha(p),D)^2=p^2+b^2$. The same argument in the triangle $A,C,B$ gives
+$d(\alpha(p),C)^2=(a-p)^2+b^2$, and symmetric statements hold for points of $[D,C]$.
+
+\emph{Upper bound.} For fixed $p$, $h(q)=d(\alpha(p),\delta(q))^2-(q-p)^2-b^2$ is convex, by
+Corollary~\ref{cor:convex}, and vanishes at $q=0$ and $q=a$ by the corner step. So $h\le0$.
+
+\emph{Lower bound.} Apply Lemma~\ref{lem:quad} to $A,\alpha(p),\delta(p),D$. The corner step gives
+every distance except $d(\alpha(p),\delta(p))$: the diagonals have squared length $p^2+b^2$, and
+the sides are $p$, $p$ and $b$. So $d(\alpha(p),\delta(p))^2\ge b^2$, i.e.\ $h(p)=0$. If $0<p<a$, a
+convex function $\le0$ with an interior zero vanishes identically (proof of
+Lemma~\ref{lem:p1eq}). If $p\in\{0,a\}$, the claim is the corner step for $[D,C]$.
+\end{proof}
+
+\begin{proposition}[Cube filling, {\cite[\S4.4]{R5}}]\label{prop:fill}
+Let $g\colon\{0,1\}^n\to X$ satisfy $d(g\sigma,g\tau)^2=|\sigma-\tau|$. Then $g$ extends to a map
+$F\colon[0,1]^n\to X$ with $d(Fu,Fv)=\|u-v\|$ for all $u,v$.
+\end{proposition}
+
+\begin{proof}
+Fill one coordinate at a time. Suppose $F$ is defined and isometric on the points whose
+first $k$ coordinates lie in $[0,1]$ and whose other coordinates are $0$ or $1$. For such
+a point $u$ with $u_{k+1}\in[0,1]$, let $u^0,u^1$ be $u$ with $u_{k+1}$ set to $0$, $1$,
+and let $F(u)$ be the point at time $u_{k+1}$ on the geodesic from $F(u^0)$ to $F(u^1)$. This
+does not change $F$ where $u_{k+1}\in\{0,1\}$. For two such points $u,v$, the four points
+$F(u^0),F(u^1),F(v^1),F(v^0)$ have the distances of a $1\times b$ rectangle, with
+$b^2=\sum_{i\ne k+1}(u_i-v_i)^2$, by the induction hypothesis. Lemma~\ref{lem:rect} gives
+$d(Fu,Fv)^2=(v_{k+1}-u_{k+1})^2+b^2=\|u-v\|^2$.
+\end{proof}
+
+\subsection{The tetrahedron}
+
+\begin{proposition}\label{prop:tet}
+Let $X$ be CAT(0) and $g\colon\{0,1\}^3\to X$ an isometric copy of $Q_3$. Let $T$ be the image
+of $000,110,101,011$. Then $\diam(T)^2=2$, and every $y\in X$ has
+$\max_{t\in T}d(y,t)^2\ge\tfrac34$. In particular $T$ violates $(\mathrm J_2)$.
+\end{proposition}
+
+\begin{intuition}
+In $\R^3$ the centre of the cube is the circumcentre of $T$, at squared distance $\tfrac34$.
+We cannot project onto the cube, since we do not know that $X$ is three-dimensional, but
+we do not need to. The centre is a midpoint of midpoints, and (P1) applied three times
+bounds the mean squared distance from any $y$ to $T$ below by the same $\tfrac34$.
+\end{intuition}
+
+\begin{proof}
+Let $F$ fill $g$ (Proposition~\ref{prop:fill}), and let $a=F(\tfrac12,\tfrac12,0)$ and
+$b=F(\tfrac12,\tfrac12,1)$. Since $F$ is isometric, $a$ is at distance $\tfrac{\sqrt2}2$ from
+$F(000)$ and $F(110)$, which are $\sqrt2$ apart, so it is their midpoint. Likewise $b$ is the
+midpoint of $F(101)$ and $F(011)$, and $d(a,b)=1$. Let $c$ be the midpoint of $a$ and $b$. For
+any $y$, three applications of \eqref{eq:cn} give
+\[
+0\le d(y,c)^2\le\tfrac12d(y,a)^2+\tfrac12d(y,b)^2-\tfrac14
+\le\tfrac14\sum_{t\in T}d(y,t)^2-\tfrac12-\tfrac14 .
+\]
+So the mean of $d(y,t)^2$ over $T$ is at least $\tfrac34$, and so is the maximum. Since
+$\tfrac34>\tfrac23=c_2^2\diam(T)^2$, taking $\varepsilon<\tfrac1{12}$ in Definition~\ref{def:jung} shows
+that $(\mathrm J_2)$ fails.
+\end{proof}
+
+\subsection{Proofs of the corollaries}
+
+\begin{proof}[Proof of Theorem~J]
+Let $\cX$ be the class of complete CAT(0) spaces satisfying $(\mathrm J_2)$, and take $\ell=3$,
+$m=4$. An ultralimit of rescaled spaces in $\cX$ is complete CAT(0) and satisfies
+$(\mathrm J_2)$ by Lemma~\ref{lem:ujung}. By Proposition~\ref{prop:tet} it contains no isometric
+$Q_3$. So (U) holds, and Theorem~A applies.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~B]
+Take $\ell=n+1$ and $\cX$ the complete CAT(0) spaces of dimension $\le n$. Let $Y$ be an
+ultralimit of rescaled spaces in $\cX$. By Theorem~\ref{thm:cl} the $X_k$ satisfy
+$(\mathrm J_n)$, so $Y$ does by Lemma~\ref{lem:ujung}. If $\dim Y>n$, the proof of
+Theorem~\ref{thm:cl} produces $n+2$ points of $Y$ violating Jung's bound strictly, and hence
+violating $(\mathrm J_n)$; so $\dim Y\le n$. If $Y$ contained an isometric $Q_{n+1}$,
+Proposition~\ref{prop:fill} would give an isometric solid cube $[0,1]^{n+1}$ in $Y$, a compact
+set of topological dimension $n+1$, so $\dim Y\ge n+1$. Hence (U) holds, and Theorem~A
+applies.
+\end{proof}
+
+Corollary~C$_2$ is Corollary~B with $n=2$, and also follows from Theorem~J by
+Theorem~\ref{thm:cl}.
+
+%======================================================================
+\section{Remarks and questions}\label{sec:remarks}
+%======================================================================
+
+\subsection{The graphs must have short cycles}
+
+\begin{proposition}\label{prop:girth}
+Let $G$ be $d$-regular with girth $g$, and let $\beta_g$ be the fraction of ordered vertex
+pairs at graph distance $<g/4$. There is a two-dimensional complete CAT(0) space $X$ with
+\[
+\gamma(G,X)\ \ge\ (1-\beta_g)\,\frac{g^2}{2\pi^2}.
+\]
+\end{proposition}
+
+\begin{proof}[Sketch]
+Metrise $G$ with every edge of length $2\pi/g$. Every cycle then has length at least $2\pi$,
+so this metric graph is CAT(1), and its Euclidean cone $X$ is CAT(0) and two-dimensional
+\cite[II.3.14]{BH}. Send each vertex to the corresponding point at radius $1$. Two points at
+radius $1$ and angular distance $\theta\le\pi$ are at squared distance $2-2\cos\theta$. Edges give
+$2-2\cos(2\pi/g)\le(2\pi/g)^2$, while pairs at graph distance $\ge g/4$ have $\theta\ge\pi/2$ and
+squared distance $\ge2$. So $\cV\ge2(1-\beta_g)$ and $\cE\le(2\pi/g)^2$.
+\end{proof}
+
+For bounded degree, the Moore bound gives $\beta_g\to0$ as $g\to\infty$. So any family
+witnessing Corollary~C$_2$ has bounded girth: it must contain short cycles, unlike the
+high-girth expanders that are often preferred in other applications. The graphs of
+Theorem~A have many loops and short cycles, built in by the lazy walks.
+
+\subsection{Dimension one}
+
+$\R$-trees have Izeki--Nayatani invariant $\delta=0$, so every regular graph $G$ satisfies
+$\gamma(G,T)\le C/(1-\lambda_2(G))$ for every $\R$-tree $T$, with an absolute constant $C$
+\cite{IN05}. So in dimension one every classical expander sequence is already universal.
+
+\subsection{Effectivity}
+
+The margin $\eta$ in Lemma~\ref{lem:gap} comes from compactness, so neither the degree $b$ nor
+the constant $\gamma$ in Theorem~A is explicit. Everything after Lemma~\ref{lem:gap} is
+effective in $\eta$. An effective version of Lemma~\ref{lem:gap} would need a quantitative
+form of the chain ``nearly equal $\Rightarrow$ nearly a cube $\Rightarrow$ nearly violates Jung'', and
+in particular a stable version of cube filling.
+
+\subsection{Questions}
+
+\begin{question}
+Can (U) be replaced by a quantitative local condition, for example a uniform bound on how
+well cubes can be approximated at all scales?
+\end{question}
+
+\begin{question}
+Is the dependence on $n$ necessary? That is, does one sequence work for every
+finite-dimensional complete CAT(0) space, or even for all of them, as Question~\ref{q:esk}
+asks?
+\end{question}
+
+\begin{question}
+Do the graphs of Corollary~C$_2$ work for some infinite-dimensional CAT(0) spaces, beyond
+Hilbert space?
+\end{question}
+
+\begin{question}
+What is the best possible $\eta$ in Lemma~\ref{lem:gap} for two-dimensional spaces, and which
+spaces come closest to equality?
+\end{question}
+
+%======================================================================
+\section{The formalization}\label{sec:lean}
+%======================================================================
+
+\subsection{What is proved}
+
+Theorem~J is proved in Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib}, together with every lemma
+it uses. Table~\ref{tab:lean} lists the main statements. The proofs follow this paper, with
+the differences noted in the text: the chain form of Lemma~\ref{lem:chain}, the
+group-theoretic certificate for connectivity when $m\le4$, the angle-free proof of
+Lemma~\ref{lem:p1eq}, and the corrected choice of $t$ (Remark~\ref{rem:t}).
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{0.34\textwidth}p{0.6\textwidth}@{}}
+\toprule
+Lean name & Statement \\
+\midrule
+\lean{jungC2} & Theorem J \\
+\lean{jungC2\_esk} & Theorem J in Eskenazis' definitions \cite{Esk22} \\
+\lean{theoremA} & Theorem A, with the conclusion of Lemma~\ref{lem:gap} as hypothesis \\
+\lean{lemma34} & Lemma~\ref{lem:gap} for CAT(0) + $(\mathrm J_2)$, $m=4$ \\
+\lean{UData.cat0}, \lean{UData.jung} & ultralimits keep CAT(0) and $(\mathrm J_2)$ \\
+\lean{lemma32\_full\_m}, \lean{lemma33} & Lemmas~\ref{lem:rigid} and~\ref{lem:cube}, $m\le4$ \\
+\lean{lemma41\_of\_gap}, \lean{round\_bound} & Lemmas~\ref{lem:sparse} and~\ref{lem:round} \\
+\lean{CAT0.lazy\_cesaro}, \lean{lemma52} & Lemmas~\ref{lem:cesaro} and~\ref{lem:replace} \\
+\lean{CAT0.p2}, \lean{CAT0.p1\_eq}, \lean{quad\_eq} & Lemmas~\ref{lem:p2}, \ref{lem:p1eq} and~\ref{lem:quad} \\
+\lean{CAT0.rectangle}, \lean{CAT0.cube\_fill} & Lemma~\ref{lem:rect}, Proposition~\ref{prop:fill} \\
+\lean{cube\_4\_3\_jung} & Proposition~\ref{prop:tet} \\
+\lean{eskCAT0\_iff} & Proposition~\ref{prop:bt} \\
+\lean{hasBound\_iff\_esk}, \lean{hasBound\_iff\_mn} & Remark~\ref{rem:normalisation} \\
+\lean{cat0\_real}, \lean{cat0\_tripod}, \lean{not\_cat0\_l4}, \dots & Proposition~\ref{prop:normed} \\
+\bottomrule
+\end{tabular}
+\caption{Main formalized statements.}\label{tab:lean}
+\end{table}
+
+\subsection{What is trusted}
+
+The development builds with Lean~4.24.0 and Mathlib~v4.24.0, with no \texttt{sorry} and no
+\texttt{native\_decide}. An audit of $215$ theorems with \texttt{\#print axioms} shows that
+each depends only on Lean's three standard axioms: propositional extensionality, the axiom
+of choice and quotient soundness. The finite certificates of Lemma~\ref{lem:rigid} are
+checked by the kernel itself, which accounts for most of the roughly twelve-minute build.
+
+A machine-checked proof establishes the statement that was formalized. Whether that
+statement is the intended one depends on the definitions, which a reader must check by
+hand. We have tried to make this check short.
+\begin{itemize}
+\item The definitions of CAT(0) and of $\gamma$ are tested against examples
+  (Proposition~\ref{prop:normed}) and proved equivalent to Eskenazis' definitions
+  (\lean{eskCAT0\_iff}, \lean{hasBound\_iff\_esk}). What remains is to compare a few lines of
+  Lean with \cite[\S5.3 and (5)]{Esk22}.
+\item The finite Jung bound is equivalent to dimension $\le2$ only through
+  Theorem~\ref{thm:cl}, which is cited, not formalized. Formalizing it would require
+  Kleiner's dimension theory.
+\item Classes of spaces are formalized as predicates on types in a fixed universe; the
+  statement holds in every universe.
+\end{itemize}
+The source repository lists every definition that needs this review in its
+\texttt{lean/README.md}, and marks each in the code.
+
+\subsection{What the formalization found}
+
+Formalizing the argument found one genuine error, the choice of $t$ in
+Remark~\ref{rem:t}, and several places where the written argument needed more than it
+said:
+\begin{itemize}
+\item the equality case (P1$'$) of the midpoint inequality, which the cube filling of
+  \cite[\S4.4]{R5} uses, but proves only for its own class of spaces;
+\item the identification of the GL-average with the class average;
+\item the requirement that the gap in Theorem~A be uniform over the whole class.
+\end{itemize}
+It also simplified two steps: Lemma~\ref{lem:rigid} needs only the chain
+$B_{k+1}\le B_k+B_1$, and Proposition~\ref{prop:tet} avoids projecting onto the cube.
+
+\subsection*{Acknowledgements}
+
+The construction is due to the authors of \cite{R5}. Any errors in the exposition are ours.
+
+%======================================================================
+\begin{thebibliography}{RVW02}
+%======================================================================
+
+\bibitem[BH99]{BH} M.~R.~Bridson and A.~Haefliger, \emph{Metric spaces of non-positive
+curvature}, Grundlehren der mathematischen Wissenschaften 319, Springer, 1999.
+
+\bibitem[CL10]{CL10} P.-E.~Caprace and A.~Lytchak, \emph{At infinity of finite-dimensional
+CAT(0) spaces}, Math.\ Ann.\ 346 (2010), 1--21. arXiv:0810.2895.
+
+\bibitem[Esk22]{Esk22} A.~Eskenazis, \emph{Average distortion embeddings, nonlinear spectral
+gaps, and a metric John theorem (after Assaf Naor)}, S\'eminaire Bourbaki, Exp.~1188,
+2022. arXiv:2201.12620.
+
+\bibitem[IK24]{IK24} H.~Izeki and A.~Karlsson, \emph{Torsion groups of subexponential
+growth cannot act on finite-dimensional CAT(0)-spaces without a fixed point}, 2024.
+arXiv:2404.19273.
+
+\bibitem[IN05]{IN05} H.~Izeki and S.~Nayatani, \emph{Combinatorial harmonic maps and
+discrete-group actions on Hadamard spaces}, Geom.\ Dedicata 114 (2005), 147--188.
+
+\bibitem[Iz23]{Iz23} H.~Izeki, \emph{Isometric group actions with vanishing rate of escape
+on CAT(0) spaces}, 2023. arXiv:2204.00206.
+
+\bibitem[Kle99]{Kle} B.~Kleiner, \emph{The local structure of length spaces with curvature
+bounded above}, Math.\ Z.\ 231 (1999), 409--456.
+
+\bibitem[Kon12]{Kon12} T.~Kondo, \emph{CAT(0) spaces and expanders}, Math.\ Z.\ 271 (2012),
+343--355.
+
+\bibitem[Lean4]{Lean4} L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem prover and
+programming language}, in: Automated Deduction -- CADE~28, LNCS 12699, Springer, 2021,
+625--635.
+
+\bibitem[LS97]{LS97} U.~Lang and V.~Schroeder, \emph{Jung's theorem for Alexandrov spaces of
+curvature bounded above}, Ann.\ Global Anal.\ Geom.\ 15 (1997), 263--275.
+
+\bibitem[Lyt05]{Lyt05} A.~Lytchak, \emph{Rigidity of spherical buildings and joins}, Geom.\
+Funct.\ Anal.\ 15 (2005), 720--752.
+
+\bibitem[Mathlib]{Mathlib} The mathlib Community, \emph{The Lean mathematical library}, in:
+Proceedings of CPP 2020, ACM, 2020, 367--381.
+
+\bibitem[MN14]{MN14} M.~Mendel and A.~Naor, \emph{Nonlinear spectral calculus and
+super-expanders}, Publ.\ Math.\ IH\'ES 119 (2014), 1--95. arXiv:1207.4705.
+
+\bibitem[MN15]{MN15} M.~Mendel and A.~Naor, \emph{Expanders with respect to Hadamard spaces
+and random graphs}, Duke Math.\ J.\ 164 (2015), 1471--1548. arXiv:1306.5434.
+
+\bibitem[R5]{R5} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors},
+preprint, 24 November 2026, \url{https://github.com/openai/math} (unrefereed).
+
+\bibitem[RVW02]{RVW02} O.~Reingold, S.~Vadhan and A.~Wigderson, \emph{Entropy waves, the
+zig-zag graph product, and new constant-degree expanders}, Ann.\ of Math.\ 155 (2002),
+157--187.
+
+\bibitem[Stu03]{Stu03} K.-T.~Sturm, \emph{Probability measures on metric spaces of
+nonpositive curvature}, in: Heat kernels and analysis on manifolds, graphs, and metric
+spaces, Contemp.\ Math.\ 338, AMS, 2003, 357--390.
+
+\bibitem[Toy10]{Toy10} T.~Toyoda, \emph{CAT(0) spaces on which a certain type of singularity
+is bounded}, Kodai Math.\ J.\ 33 (2010), 398--415. arXiv:1010.1963.
+
+\bibitem[Toy11]{Toy11} T.~Toyoda, \emph{Fixed point property for a CAT(0) space which admits
+a proper cocompact group action}, 2011. arXiv:1102.0729.
+
+\end{thebibliography}
+
+\end{document}
