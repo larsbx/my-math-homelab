@@ -24,3 +24,4 @@ import C2Core.Rounding
 import C2Core.SparseStep
 import C2Core.Lemma41
 import C2Core.VertexLaw
+import C2Core.TheoremA

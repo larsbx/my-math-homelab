@@ -144,3 +144,12 @@ import C2Core
 #print axioms C2Core.adj_sum
 #print axioms C2Core.gapLaw_of_gap
 #print axioms C2Core.lemma41_of_gap
+#print axioms C2Core.RegGraph.mono
+#print axioms C2Core.pointGraph_bound
+#print axioms C2Core.B_nonneg
+#print axioms C2Core.exists_class_pairs
+#print axioms C2Core.exists_scale
+#print axioms C2Core.iterGraph_bound
+#print axioms C2Core.lemma52_fixed
+#print axioms C2Core.theoremA
+#print axioms C2Core.jungC2_of_gap
