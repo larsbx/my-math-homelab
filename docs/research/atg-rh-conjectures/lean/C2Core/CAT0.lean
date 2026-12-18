@@ -36,9 +36,10 @@ triangle `0, d(x, y), Z` in `ℂ`.
 **Review:** the central modelling choice. To check against [BH, II.1.1]: the side
 labels `![γ₁, γ₂, γ₃]` against `![seg …]` (orientation of each side), the quantification
 over *all* geodesics and *all* `Z` with the right side lengths, degenerate triangles, and
-that completeness is not included (it is added separately, e.g. in `JungCAT0`). So far
-only `cat0_real` tests it, on `ℝ`, with no branching; a tripod and a non-example are
-still missing (`lean/README.md`). -/
+that completeness is not included (it is added separately, e.g. in `JungCAT0`). Tested
+on `ℝ` (`cat0_real`), on every ℝ-tree and the tripod (`cat0_of_fourPoint`, `cat0_tripod`
+in `Trees.lean`, `Tripod.lean`), and against the ℓ∞ plane, which it rejects
+(`not_cat0_sup`). -/
 structure CAT0 (X : Type*) [MetricSpace X] : Prop where
   geod : ∀ x y : X, ∃ γ, IsGeod x y γ
   comp : ∀ (x y z : X) (γ₁ γ₂ γ₃ : ℝ → X), IsGeod x y γ₁ → IsGeod y z γ₂ → IsGeod z x γ₃ →

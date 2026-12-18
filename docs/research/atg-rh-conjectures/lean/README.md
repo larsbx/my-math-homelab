@@ -29,6 +29,9 @@ lake env lean Axioms.lean
 | CAT(0) ⇒ (P1) | `CAT0`, `comparison_vertex`, `CAT0.cn`, `CAT0.midpointSpace` | CAT(0) defined by comparison triangles in ℂ [BH II.1.1]; comparison triangles exist; the CN inequality follows from comparing a vertex with the opposite midpoint (Apollonius); so every CAT(0) space, complete or not, is a `MidpointSpace` |
 | **(P1′)** | `CAT0.comp'`, `CAT0.stewart`, `CAT0.convex_dist_sq`, `CAT0.flat_line`, `CAT0.flat_vertex`, `CAT0.flat_cevian`, `CAT0.flat`, `CAT0.p1_eq` | Sharp (P1) at the midpoint of [x, y] puts every point of [x, y] at its comparison distance from every point of [x, z] and of [y, z]. No angles: along a geodesic, d(q, β s)² − s² is convex, so d² − model² is convex and ≤ 0, and one interior zero forces it to vanish; cevians, then a limit along [z, m], carry this to [x, z] |
 | Definition check | `geod_real`, `comparison_real`, `cat0_real` | ℝ is CAT(0), with equality in every comparison: its geodesics are affine and its comparison triangles are affine isometric images |
+| Definition check: trees | `Trees.lean`: `FourPoint.fellow`, `FourPoint.vertex`, `cat0_of_fourPoint` | Every geodesic space with Gromov's four-point condition (an ℝ-tree) is `CAT0`: geodesics from a common vertex agree up to the Gromov product, and the comparison inequality is checked side by side, for all six side pairs |
+| Definition check: tripod | `Tripod.lean`: `Tripod.fourPoint`, `Tripod.geod`, `cat0_tripod` | The tripod (three rays in ℓ¹(Fin 3)) is geodesic, satisfies the four-point condition, hence is `CAT0`: a branching positive example |
+| Definition check: non-example | `not_cat0_sup` | The ℓ∞ plane is not `CAT0`: the geodesic t ↦ (t, min(t, 2 − t)) from (0,0) to (2,0) violates CN at (1, −1) (2² > 0) |
 | Lemma 3.1, type (k, 1) | `B_class`, `B_quad`, `CoordCert.step_le` | B f x, the GL-mean of d(f(gU), f(gV))², depends only on the class of x; averaging Lemma 2.1 gives B_{k+1} ≤ B_k + B_1 |
 | Lemma 3.2, averaging | `B_quad_eq`, `lemma32_avg` | Equality of the averages makes every quadrilateral g·(P, P′, gP′, gP) flat; with B₁ = 1 and B_m = m, B_k = k for 1 ≤ k ≤ m and every class-r pair has d² = r |
 | **Lemma 3.2, complete** | `lemma32_full_m`, m = 2, 3, 4 | For any f from subspaces of 𝔽₂^{2m} to a `MidpointSpace`: B₁ = 1 and B_m = m imply d(f(U), f(V))² = r for every class-r pair, 0 < r < m |
@@ -66,7 +69,7 @@ by someone other than its author. Each is also marked **Review:** in its docstri
 
 | Definition | File | What to check |
 | --- | --- | --- |
-| `CAT0` | `CAT0.lean` | **Highest priority.** Against [BH, II.1.1]: the side labels `![γ₁, γ₂, γ₃]` against the comparison sides `![seg …]`, including each side's orientation; quantification over all geodesics and all comparison vertices `Z`; degenerate triangles; no completeness (added separately). It has been tested only on `ℝ` (`cat0_real`, no branching). Still missing: a tripod (a branching tree) as a positive example, and a negative example (e.g. a space with non-unique geodesics, or the ℓ∞ plane) shown to fail it |
+| `CAT0` | `CAT0.lean` | **Highest priority.** Against [BH, II.1.1]: the side labels `![γ₁, γ₂, γ₃]` against the comparison sides `![seg …]`, including each side's orientation; quantification over all geodesics and all comparison vertices `Z`; degenerate triangles; no completeness (added separately). Tested in Lean: `ℝ` (`cat0_real`, all comparisons equalities), every ℝ-tree and the tripod (`cat0_of_fourPoint`, `cat0_tripod`: branching, strict comparisons), and the ℓ∞ plane rejected (`not_cat0_sup`: non-unique geodesics). Not yet tested: a curved example (a hyperbolic or spherical model triangle) and a space that fails comparison while having unique geodesics. The tests confirm consistent side labelling and orientation; they don't replace reading the definition against BH II.1.1 |
 | `IsGeod` | `CAT0.lean` | Arc length on `[0, d(x, y)]` only; values outside that interval are unconstrained, and no proof may use them |
 | `MidpointSpace` | `Quadrilateral.lean` | (P1) is required only at the chosen midpoint; uniqueness makes it every midpoint. Sound as a hypothesis class, but every statement made "for MidpointSpace" should be read with that in mind |
 | `ClassR`, `Star` | `Reduction.lean` | Class r means dim U = dim V = m and dim(U + V) = m + r, in ambient dimension `n`; C₂ uses `n = 2m`. Check that (★) matches the note's quadrilaterals of type (r, 1) |
@@ -96,7 +99,7 @@ by someone other than its author. Each is also marked **Review:** in its docstri
   B_m ≤ B_r + B_{m−r}).
 - **More CAT(0) geometry**: R5 §4.4 is now formal in full. (P1′) is proved in the form §4.4 uses (side-to-side distances), not as BH's full
   Flat Triangle Lemma (interior points, isometric convex hull). (`CAT0` is defined here, by comparison triangles, since
-  Mathlib has no CAT(0) spaces; `cat0_real` checks it on the line.)
+  Mathlib has no CAT(0) spaces; `cat0_real`, `cat0_tripod` and `not_cat0_sup` test it.)
 - **The Jung criterion itself** (Caprace–Lytchak: dim ≤ n ⇔ rad ≤ c_n·diam, with Kleiner's
   dimension). Everything in Lean is stated with the Jung bound; the translation to dimension
   is cited.
