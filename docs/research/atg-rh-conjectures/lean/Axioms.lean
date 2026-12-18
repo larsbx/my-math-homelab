@@ -64,3 +64,8 @@ import C2Core
 #print axioms C2Core.CAT0.flat_cevian
 #print axioms C2Core.CAT0.flat
 #print axioms C2Core.CAT0.p1_eq
+#print axioms C2Core.corner_alg
+#print axioms C2Core.IsRect.flip
+#print axioms C2Core.CAT0.rect_mid
+#print axioms C2Core.CAT0.rect_corner
+#print axioms C2Core.CAT0.rectangle
