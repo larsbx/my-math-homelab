@@ -145,8 +145,17 @@ theorem side_self {P Q : X} {γ : ℝ → X} (hγ : IsGeod P Q γ) {P' Q' : ℂ}
     subst_vars; simp
   · rw [norm_seg_sub hPQ h]
 
-/-- **ℝ-trees are `CAT0`**: a geodesic space with the four-point condition. -/
-theorem cat0_of_fourPoint (hg : ∀ x y : X, ∃ γ, IsGeod x y γ) (h4 : FourPoint X) : CAT0 X where
+/-- Comparison for two consecutive sides `[P, Q]`, `[Q, R]` of every triangle, with the
+comparison triangle `P', Q', R'` anywhere in `ℂ`. -/
+def PairComp (X : Type*) [MetricSpace X] : Prop :=
+  ∀ (P Q R : X) (γ σ : ℝ → X), IsGeod P Q γ → IsGeod Q R σ → ∀ P' Q' R' : ℂ,
+    ‖Q' - P'‖ = dist P Q → ‖R' - Q'‖ = dist Q R → ‖P' - R'‖ = dist R P → ∀ s t : ℝ,
+    0 ≤ s → s ≤ dist P Q → 0 ≤ t → t ≤ dist Q R →
+    dist (γ s) (σ t) ≤ ‖seg P' Q' (dist P Q) s - seg Q' R' (dist Q R) t‖
+
+/-- **`CAT0` from comparison on consecutive sides**: the other cases are a side against
+itself, or a consecutive pair read backwards. -/
+theorem cat0_of_pair (hg : ∀ x y : X, ∃ γ, IsGeod x y γ) (hp : PairComp X) : CAT0 X where
   geod := hg
   comp x y z γ₁ γ₂ γ₃ h₁ h₂ h₃ Z hZ1 hZ2 i j s t hs hs' ht ht' := by
     have e0 : ‖((dist x y : ℝ) : ℂ) - 0‖ = dist x y := by simp
@@ -156,14 +165,19 @@ theorem cat0_of_fourPoint (hg : ∀ x y : X, ∃ γ, IsGeod x y γ) (h4 : FourPo
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
       Matrix.tail_cons] at hs' ht' ⊢
     · exact side_self h₁ e0 hs hs' ht ht'
-    · exact h4.pair h₁ h₂ e0 e1 e2 hs hs' ht ht'
-    · rw [dist_comm, norm_sub_rev]; exact h4.pair h₃ h₁ e2 e0 e1 ht ht' hs hs'
-    · rw [dist_comm, norm_sub_rev]; exact h4.pair h₁ h₂ e0 e1 e2 ht ht' hs hs'
+    · exact hp _ _ _ _ _ h₁ h₂ _ _ _ e0 e1 e2 s t hs hs' ht ht'
+    · rw [dist_comm, norm_sub_rev]; exact hp _ _ _ _ _ h₃ h₁ _ _ _ e2 e0 e1 t s ht ht' hs hs'
+    · rw [dist_comm, norm_sub_rev]; exact hp _ _ _ _ _ h₁ h₂ _ _ _ e0 e1 e2 t s ht ht' hs hs'
     · exact side_self h₂ e1 hs hs' ht ht'
-    · exact h4.pair h₂ h₃ e1 e2 e0 hs hs' ht ht'
-    · exact h4.pair h₃ h₁ e2 e0 e1 hs hs' ht ht'
-    · rw [dist_comm, norm_sub_rev]; exact h4.pair h₂ h₃ e1 e2 e0 ht ht' hs hs'
+    · exact hp _ _ _ _ _ h₂ h₃ _ _ _ e1 e2 e0 s t hs hs' ht ht'
+    · exact hp _ _ _ _ _ h₃ h₁ _ _ _ e2 e0 e1 s t hs hs' ht ht'
+    · rw [dist_comm, norm_sub_rev]; exact hp _ _ _ _ _ h₂ h₃ _ _ _ e1 e2 e0 t s ht ht' hs hs'
     · exact side_self h₃ e2 hs hs' ht ht'
+
+/-- **ℝ-trees are `CAT0`**: a geodesic space with the four-point condition. -/
+theorem cat0_of_fourPoint (hg : ∀ x y : X, ∃ γ, IsGeod x y γ) (h4 : FourPoint X) : CAT0 X :=
+  cat0_of_pair hg fun _ _ _ _ _ hγ hσ _ _ _ hPQ hQR hRP _ _ hs0 hs1 ht0 ht1 =>
+    h4.pair hγ hσ hPQ hQR hRP hs0 hs1 ht0 ht1
 
 /-! ### Non-example: the sup-metric plane -/
 

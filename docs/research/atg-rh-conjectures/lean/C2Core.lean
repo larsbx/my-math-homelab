@@ -33,3 +33,5 @@ import C2Core.Trees
 import C2Core.Tripod
 import C2Core.Normed
 import C2Core.Plane
+import C2Core.CN
+import C2Core.Literature
