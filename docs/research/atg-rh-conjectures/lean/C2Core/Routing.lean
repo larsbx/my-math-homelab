@@ -110,7 +110,7 @@ theorem hasBound_of_routing {b : ℕ} (G : RegGraph N b) (hb : 0 < b) (R : Routi
   calc varE x = (∑ i, ∑ j, dist (x i) (x j) ^ 2) / (N : ℝ) ^ 2 := by
         simp only [varE, Fintype.card_fin]
     _ ≤ K * (∑ u, ∑ v, (G.A u v : ℝ) * dist (x u) (x v) ^ 2) / (N : ℝ) ^ 2 := by gcongr
-    _ = K * b / N * energy G.M x := by rw [hE]; field_simp <;> ring
+    _ = K * b / N * energy G.M x := by rw [hE]; field_simp
 
 /-- The routing bound on any class of spaces. -/
 theorem boundOn_of_routing.{u} {b : ℕ} (G : RegGraph N b) (hb : 0 < b) (R : Routing N) {K : ℝ}
