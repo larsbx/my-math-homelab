@@ -265,6 +265,20 @@ def cloud_benchmark(beta: Fraction, h: int, Q: int, amp: Amplifier = REPLACE) ->
     return Benchmark(2 * h, amp.gamma * b1, tau_min, log2_Q, tau)
 
 
+def no_expander_lower_bound(Q: int, h: int) -> Fraction | None:
+    """`roundAmplifier` read in reverse (`lt_of_boundOn_of_not_isExpanderSeq`, Lean): on a class
+    of complete CAT(0) spaces with no expander sequence, every bound β of an h-regular cloud on Q
+    vertices exceeds τ/1752 for the largest τ ≥ 1752 with 4τ(4h)^{2τ} ≤ Q. None if none fits."""
+    t0 = ROUND.t_coeff // 2
+    fits = lambda t: ROUND.room * 2 * t * (4 * h) ** (2 * t) <= Q  # noqa: E731
+    if not fits(t0):
+        return None
+    t = t0
+    while fits(t + 1):
+        t += 1
+    return Fraction(t, t0)
+
+
 # ---- certificates and search ---------------------------------------------------------------
 @dataclass(frozen=True)
 class Certificate:
