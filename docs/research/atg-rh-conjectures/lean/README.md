@@ -46,6 +46,7 @@ lake env lean Axioms.lean
 | Lemma 3.1, type (k, 1) | `B_class`, `B_quad`, `CoordCert.step_le` | B f x, the GL-mean of d(f(gU), f(gV))², depends only on the class of x; averaging Lemma 2.1 gives B_{k+1} ≤ B_k + B_1 |
 | Lemma 3.2, averaging | `B_quad_eq`, `lemma32_avg` | Equality of the averages makes every quadrilateral g·(P, P′, gP′, gP) flat; with B₁ = 1 and B_m = m, B_k = k for 1 ≤ k ≤ m and every class-r pair has d² = r |
 | **Lemma 3.2, complete** | `lemma32_full_m`, m = 2, 3, 4 | For any f from subspaces of 𝔽₂^{2m} to a `MidpointSpace`: B₁ = 1 and B_m = m imply d(f(U), f(V))² = r for every class-r pair, 0 < r < m |
+| **Lemma 3.2, every m** | `Lemma32General.lean`: `steinberg`, `swap_conj`, `mapsInto_transvection`, `GenCert.generate`, `GenCert.cert`, `lemma32_gen`, `lemma32_full_gen` | The same, for **all** m and 0 < r < m, with no finite certificate. Coordinates of 𝔽₂^{2m} split into I = [0, m−r), A, B, O; base pair P = I ∪ A, P′ = I ∪ B. Generators: every elementary transvection fixing 𝔽₂^P and 𝔽₂^{P′}, plus the swap g of s₀ = 0 ∈ I and s₁ = m + r ∈ O (a (★)-move). Generation by hand: g t_{s₀s₁} g = t_{s₁s₀} (`swap_conj`), then three rounds of the Steinberg relation [t_{ik}, t_{kj}] = t_{ij} over 𝔽₂ (`steinberg`) reach t_{ab} for a ∈ O, b ∈ I; then every b ∈ I; then b ∈ A ∪ B through s₀. An `example` rederives `lemma32_full_4` from it |
 | Lemma 3.3, counts | `cube_classes`, ℓ < m ≤ 4 | P_σ has m coordinates, P_σ ∪ P_τ has m + Hamming(σ, τ), and Hamming(σ, τ) < m |
 | **Lemma 3.3** | `cube_classR`, `lemma33`, `cube_4_3` | (P_σ, P_τ) has class Hamming(σ, τ), and class 0 means equal; so under Lemma 3.2's conclusion d(f(P_σ), f(P_τ))² = Hamming(σ, τ). For C₂ (m = 4, ℓ = 3): B₁ = 1 and B₄ = 4 give an isometric Q₃, in any CAT(0) space (`cube_4_3_cat0`) |
 | R5 §4.4 | `Rectangle.slacks` | Every bound the filling uses is an equality in the model rectangle, for all real a, b, s, t |
@@ -104,7 +105,7 @@ by someone other than its author. Each is also marked **Review:** in its docstri
 
 ## What is *not* proved here (hypotheses of the whole argument)
 
-- **Lemma 3.2 for m > 4**: the certificate is only generated for m ≤ 4 (all C₂ needs).
+- ~~Lemma 3.2 for m > 4~~: now proved for every m (`lemma32_full_gen`). `lemma34` still uses the m = 4 certificates; generalizing it to (m, n) is the next step towards Corollary B in Lean.
 - **Lemma 3.1 beyond type (k, 1)**: only the (k, 1) quadrilaterals of the certificates
   are formalized; they are all Lemma 3.2 needs (B_m ≤ B_{m−1} + B_1 ≤ … replaces
   B_m ≤ B_r + B_{m−r}).
