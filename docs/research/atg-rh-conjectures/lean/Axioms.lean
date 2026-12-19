@@ -232,3 +232,6 @@ import C2Core
 #print axioms C2Core.noCube_pow
 #print axioms C2Core.jungCn
 #print axioms C2Core.jungCn_esk
+#print axioms C2Core.lemma34_U
+#print axioms C2Core.theoremA_U
+#print axioms C2Core.uCond_of_noCube

@@ -373,7 +373,7 @@ also proved in `lean/` (Lean 4 + Mathlib, kernel-checked, standard axioms only; 
 | Lemma 4.2 | randomised property test; **Lean**: in full, on any metric space, for h ≥ 2s (`round_bound`) | `r5_ports.py`, `lean/` |
 | (P2) | **Lean**: existence, uniqueness and the variance inequality in complete CAT(0) spaces (`CAT0.p2`) | `lean/` |
 | Lemma 5.1 | by hand; each inequality evaluated on trees with exact barycentres (tight; a mutation check fails 72/72); **Lean**: in full, for any γ ≥ 0 (`CAT0.lazy_cesaro`) | `R5-PORTS-CHECK.md`, `lean/` |
-| Theorem A | **Lean**: the assembly in full, from Lemma 3.4's gap as a hypothesis (`theoremA`; bound 5292β for every Γ_k); `jungC2_of_gap` reduces C₂ (Jung form) to that gap. The proof's choice of t is corrected above | `lean/` |
+| Theorem A | **Lean, in full under (U)** (`theoremA_U`, with (U) as `UCond`: free ultrafilters, any scales and base points); the assembly from Lemma 3.4's gap (`theoremA`; bound 5292β for every Γ_k); `jungC2_of_gap` reduces C₂ (Jung form) to that gap. The proof's choice of t is corrected above | `lean/` |
 | Lemma 5.2 | by hand; the involution and the three estimates evaluated on trees; **Lean**: in full, as a graph statement with Γ′ chosen before the space (`lemma52`), bound 54β(1 + 48(1 + γ/t)) | `r5_ports.py`, `lean/` |
 | Prop. 6.1 and the tree bound | proofs; cages up to the Tutte 12-cage; 60 random trees | `cat0_expanders.py` |
 | Corollary B: ultralimit dimension | statement checked at source [Lyt05 via CL10 §2.1, IK24 Prop. 6]; direct proof from [CL10, Thm 1.3] given above | `CITED-FACTS-CHECK.md` |

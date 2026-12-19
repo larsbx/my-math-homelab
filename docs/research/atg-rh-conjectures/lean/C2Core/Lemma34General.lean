@@ -7,9 +7,12 @@
   `ℓ < m ≤ 4` by `decide`).
 * `lemma33_gen`: hence Lemma 3.2's conclusion embeds `Q_ℓ` isometrically, and
   `cube_of_gap_zero`: `B₁ = 1`, `B_m = m` give an isometric `Q_ℓ` in any `MidpointSpace`.
-* `lemma34_gen`: Lemma 3.4 on the class "CAT(0) with the `n`-dimensional Jung bound", for
-  every `m > ℓ`, **given** `NoCube n ℓ`: no such space contains an isometric `Q_ℓ`.
-* `jungCn_of_noCube`: `NoCube n ℓ` gives an expander sequence for `JungCAT0 n`.
+* `UCond 𝒳 ℓ`: the note's condition (U), with ultralimits along free ultrafilters.
+* `lemma34_U`, `theoremA_U`: **Lemma 3.4 and Theorem A for every class of complete CAT(0)
+  spaces with (U)**, every `m > ℓ`.
+* `uCond_of_noCube`, `lemma34_gen`, `jungCn_of_noCube`: on the Jung class (U) is `NoCube n ℓ`
+  (no such space contains an isometric `Q_ℓ`), so `NoCube n ℓ` gives an expander sequence
+  for `JungCAT0 n`.
   `jungC2'` rederives `jungC2` this way from `no_cube_of_jung` (`ℓ = 3`).
 
 What remains of Corollary B (Jung form, every `n`) is exactly `NoCube n ℓ` for some `ℓ`.
@@ -183,17 +186,27 @@ def NoCube (n ℓ : ℕ) : Prop :=
 def certGen (m : ℕ) : ∀ k, 0 < k → k < m → CoordCert (m + m) m k :=
   fun _ _ hk => GenCert.cert hk
 
-/-- **Lemma 3.4 (gap), every `m > ℓ`.** Under `NoCube n ℓ` there is `η > 0` with
-`B_m(f) ≤ (m − η)·B₁(f)` for every CAT(0) `X` with the `n`-dimensional Jung bound and every
-`f : Sub (m + m) → X`. The proof is `lemma34`'s, with `m` for `4`. -/
-theorem lemma34_gen {n ℓ m : ℕ} (hℓm : ℓ < m) (hno : NoCube.{u} n ℓ) :
-    ∃ η > 0, ∀ (X : Type u) [MetricSpace X], CAT0 X → JungBound n X →
+/-- **Condition (U)** of the note, for a class `𝒳`: for spaces `X k ∈ 𝒳`, scales `r k > 0`,
+base points and a free ultrafilter `ω` on `ℕ` (`ω ≤ atTop`), the ultralimit contains no
+isometric `Q_ℓ`. -/
+def UCond (𝒳 : SpaceClass.{u}) (ℓ : ℕ) : Prop :=
+  ∀ D : UData.{u}, (∀ k, 𝒳 (D.X k)) → (D.ω : Filter ℕ) ≤ atTop →
+    ∀ g : (Fin ℓ → Bool) → D.Ult, (∀ σ τ, dist (g σ) (g τ) ^ 2 = hamming σ τ) → False
+
+/-- **Lemma 3.4 (gap), every `m > ℓ`, for any class of CAT(0) spaces with (U).** There is
+`η > 0` with `B_m(f) ≤ (m − η)·B₁(f)` for every `X ∈ 𝒳` and every `f : Sub (m + m) → X`.
+The note's compactness argument: rescale counterexamples to `B₁ = 1`, pass to the
+ultralimit along `Ultrafilter.of atTop`, where `B₁ = 1`, `B_m = m` give an isometric `Q_ℓ`. -/
+theorem lemma34_U (𝒳 : SpaceClass.{u}) (hcat𝒳 : ∀ (X : Type u) [MetricSpace X], 𝒳 X → CAT0 X)
+    {ℓ m : ℕ} (hℓm : ℓ < m) (hU : UCond 𝒳 ℓ) :
+    ∃ η > 0, ∀ (X : Type u) [MetricSpace X], 𝒳 X →
       ∀ f : Sub (m + m) → X, ∀ xm x1 : Pair (m + m), ClassR m m xm → ClassR m 1 x1 →
         B f xm ≤ (m - η) * B f x1 := by
   by_contra hcon
   push_neg at hcon
-  choose X inst hcat hjung f xm x1 hxm hx1 hlt using
+  choose X inst h𝒳 f xm x1 hxm hx1 hlt using
     fun k : ℕ => hcon (1 / (k + 1)) (by positivity)
+  have hcat : ∀ k, CAT0 (X k) := fun k => hcat𝒳 _ (h𝒳 k)
   obtain ⟨Pm, P1, hPm, hP1⟩ := exists_class_pairs (m := m) (by omega)
   have hB1 : ∀ k, B (f k) (x1 k) = B (f k) P1 := fun k => B_class _ (hx1 k) hP1
   have hBm : ∀ k, B (f k) (xm k) = B (f k) Pm := fun k => B_class _ (hxm k) hPm
@@ -268,18 +281,43 @@ theorem lemma34_gen {n ℓ m : ℕ} (hℓm : ℓ < m) (hno : NoCube.{u} n ℓ) :
       have := ge_of_tendsto (hBlim hPm) hev
       linarith
   have hcat' : CAT0 D.Ult := UData.cat0 (D := D) hcat
-  exact hno D.Ult hcat' (UData.jung (D := D) hjung) (fun σ => F (gcube m ℓ σ))
+  exact hU D h𝒳 hω (fun σ => F (gcube m ℓ σ))
     (cube_of_gap_zero hcat'.midpointSpace hℓm F (fun x hx => (B_class F hx hP1).trans lim1)
       (fun x hx => (B_class F hx hPm).trans limm))
+
+/-- **Theorem A.** Every class of complete CAT(0) spaces with (U) has an expander sequence:
+one sequence of bounded-degree graphs, with one constant, for all spaces of the class. -/
+theorem theoremA_U (𝒳 : SpaceClass.{u})
+    (h𝒳 : ∀ (X : Type u) [MetricSpace X], 𝒳 X → CAT0 X ∧ CompleteSpace X) {ℓ : ℕ}
+    (hU : UCond 𝒳 ℓ) : IsExpanderSeq 𝒳 := by
+  obtain ⟨η, hη, h⟩ := lemma34_U 𝒳 (fun X _ hX => (h𝒳 X hX).1) (m := ℓ + 2) (by omega) hU
+  obtain ⟨Pm, P1, hPm, hP1⟩ := exists_class_pairs (m := ℓ + 2) (by omega)
+  exact theoremA 𝒳 h𝒳 (m := ℓ + 2) (by omega) (κ := (ℓ + 2 : ℕ) - η) (by linarith) hPm hP1
+    fun X _ hX f => h X hX f Pm P1 hPm hP1
+
+/-- On the Jung class, (U) is the cube obstruction: ultralimits of CAT(0) spaces with the
+`n`-dimensional Jung bound are again such spaces (`UData.cat0`, `UData.jung`). -/
+theorem uCond_of_noCube {n ℓ : ℕ} (𝒳 : SpaceClass.{u})
+    (h𝒳 : ∀ (X : Type u) [MetricSpace X], 𝒳 X → CAT0 X ∧ JungBound n X)
+    (hno : NoCube.{u} n ℓ) : UCond 𝒳 ℓ := fun D hD _ g hg =>
+  hno D.Ult (UData.cat0 (D := D) fun k => (h𝒳 _ (hD k)).1)
+    (UData.jung (D := D) fun k => (h𝒳 _ (hD k)).2) g hg
+
+/-- `lemma34_U` on the Jung class. -/
+theorem lemma34_gen {n ℓ m : ℕ} (hℓm : ℓ < m) (hno : NoCube.{u} n ℓ) :
+    ∃ η > 0, ∀ (X : Type u) [MetricSpace X], CAT0 X → JungBound n X →
+      ∀ f : Sub (m + m) → X, ∀ xm x1 : Pair (m + m), ClassR m m xm → ClassR m 1 x1 →
+        B f xm ≤ (m - η) * B f x1 := by
+  obtain ⟨η, hη, h⟩ := lemma34_U (fun X _ => CAT0 X ∧ JungBound n X) (fun _ _ hX => hX.1) hℓm
+    (uCond_of_noCube _ (fun _ _ hX => hX) hno)
+  exact ⟨η, hη, fun X _ hX hJ => h X ⟨hX, hJ⟩⟩
 
 /-- **Corollary B (Jung form) from the cube obstruction.** If no CAT(0) space with the
 `n`-dimensional Jung bound contains an isometric `Q_ℓ`, then one sequence of bounded-degree
 graphs is an expander sequence, with one constant, for all of `JungCAT0 n`. -/
-theorem jungCn_of_noCube {n ℓ : ℕ} (hno : NoCube.{u} n ℓ) : IsExpanderSeq (JungCAT0.{u} n) := by
-  obtain ⟨η, hη, h⟩ := lemma34_gen (m := ℓ + 2) (by omega) hno
-  obtain ⟨Pm, P1, hPm, hP1⟩ := exists_class_pairs (m := ℓ + 2) (by omega)
-  exact theoremA _ (fun _ _ hX => ⟨hX.1, hX.2.1⟩) (m := ℓ + 2) (by omega) (κ := (ℓ + 2 : ℕ) - η)
-    (by linarith) hPm hP1 fun X _ hX f => h X hX.1 hX.2.2 f Pm P1 hPm hP1
+theorem jungCn_of_noCube {n ℓ : ℕ} (hno : NoCube.{u} n ℓ) : IsExpanderSeq (JungCAT0.{u} n) :=
+  theoremA_U _ (fun _ _ hX => ⟨hX.1, hX.2.1⟩)
+    (uCond_of_noCube _ (fun _ _ hX => ⟨hX.1, hX.2.2⟩) hno)
 
 /-- `NoCube 2 3`, from the vertex tetrahedron of `Q₃` (`no_cube_of_jung`). -/
 theorem noCube_2_3 : NoCube.{u} 2 3 := fun _ _ hX hJ g hg => hX.no_cube_of_jung hJ g hg
