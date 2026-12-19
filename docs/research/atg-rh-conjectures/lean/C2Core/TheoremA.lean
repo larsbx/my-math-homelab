@@ -8,8 +8,8 @@ complete CAT(0) spaces. Lemma 3.4 itself (an ultralimit argument) enters as the 
 * `exists_class_pairs`: pairs of classes `m` and `1` exist in `𝔽₂^{m+m}`, so `hgap` is not
   vacuous for want of pairs.
 * `exists_scale`: a scale `j` with `16·5184·C′αʲ ≤ mʲ` and `8·5184 ≤ mʲ`, from `α < m`.
-* `iterGraph`: `Γ₀ = ` one vertex, `Γ_{k+1} = ` Lemma 5.2 applied to `Γ_k` and the cloud `H`.
-* `theoremA`: `IsExpanderSeq 𝒳`, degree `2h`, sizes `Qᵏ`, bound `5292·β` for all `k`.
+* `theoremA`: `IsExpanderSeq 𝒳`: the cloud `H` from Lemmas 4.1–4.2, then
+  `expanderSeqWith_of_cloud` (`Amplify.lean`): degree `2h`, sizes `Qᵏ`, bound `5292·β`.
 
 **Review:** the constants (`t = 2τ ≥ 5184·β`, `Γ* = 5292·β`) are those of `lemma52`'s
 bound `54β(1 + 48(1 + γ/2τ))`; the note's Theorem A states only that some uniform bound
@@ -17,7 +17,7 @@ exists, so no constant here needs to match the note.
 -/
 import C2Core.VertexLaw
 import C2Core.Rounding
-import C2Core.Lemma52
+import C2Core.Amplify
 
 namespace C2Core
 
@@ -25,29 +25,7 @@ open Finset Filter Topology
 
 universe u
 
-/-! ### Monotonicity and the one-vertex graph -/
-
-theorem RegGraph.energy_nonneg {N b : ℕ} (G : RegGraph N b) {X : Type*} [MetricSpace X]
-    (x : Fin N → X) : 0 ≤ energy G.M x := by
-  unfold energy RegGraph.M
-  positivity
-
-theorem RegGraph.mono {N b : ℕ} {G : RegGraph N b} {X : Type*} [MetricSpace X] {γ γ' : ℝ}
-    (h : HasBound G.M X γ) (hγ : γ ≤ γ') : HasBound G.M X γ' := fun x =>
-  (h x).trans (mul_le_mul_of_nonneg_right hγ (G.energy_nonneg x))
-
-/-- One vertex carrying `b` loops. -/
-def pointGraph (b : ℕ) : RegGraph 1 b where
-  A _ _ := b
-  symm _ _ := rfl
-  reg _ := by simp
-
-theorem pointGraph_bound (b : ℕ) (X : Type*) [MetricSpace X] :
-    HasBound (pointGraph b).M X 0 := fun x => by
-  have : varE x = 0 := by
-    unfold varE
-    simp
-  rw [this, zero_mul]
+/-! ### Non-negativity of `B` -/
 
 theorem B_nonneg {n : ℕ} {X : Type*} [MetricSpace X] (f : Sub n → X) (x : Pair n) :
     0 ≤ B f x := by
@@ -102,29 +80,6 @@ theorem exists_scale {m : ℕ} {α C : ℝ} (hα : 1 < α) (hαm : α < m) (hC :
   refine ⟨j, ?_, hj2⟩
   have hmj : (0 : ℝ) < (m : ℝ) ^ j := by positivity
   rw [div_pow, div_lt_div_iff₀ hmj (by positivity)] at hj1
-  nlinarith
-
-/-! ### Iterating Lemma 5.2 -/
-
-/-- `Γ₀` is one vertex; `Γ_{k+1} = step Γ_k`. -/
-noncomputable def iterGraph {b Q : ℕ} (step : ∀ n, RegGraph n b → RegGraph (n * Q) b) :
-    ∀ k, RegGraph (Q ^ k) b
-  | 0 => pointGraph b
-  | k + 1 => step _ (iterGraph step k)
-
-theorem iterGraph_bound (𝒳 : SpaceClass.{u}) {b Q : ℕ}
-    (step : ∀ n, RegGraph n b → RegGraph (n * Q) b) {Γ : ℝ} (hΓ : 0 ≤ Γ)
-    (hstep : ∀ n (G : RegGraph n b), BoundOn G.M 𝒳 Γ → BoundOn (step n G).M 𝒳 Γ) :
-    ∀ k, BoundOn (iterGraph step k).M 𝒳 Γ
-  | 0 => fun X _ _ => RegGraph.mono (pointGraph_bound b X) hΓ
-  | k + 1 => hstep _ _ (iterGraph_bound 𝒳 step hΓ hstep k)
-
-/-- Lemma 5.2's bound is a contraction once `t ≥ 5184β`: it maps `5292β` into itself. -/
-theorem lemma52_fixed {β t : ℝ} (hβ : 0 ≤ β) (ht : 5184 * β ≤ t) (ht0 : 0 < t) :
-    54 * β * (1 + 48 * (1 + 5292 * β / t)) ≤ 5292 * β := by
-  have hu : 48 * (5292 * β / t) ≤ 49 := by
-    rw [← mul_div_assoc, div_le_iff₀ ht0]
-    nlinarith
   nlinarith
 
 /-! ### Theorem A -/
@@ -214,17 +169,9 @@ theorem theoremA (𝒳 : SpaceClass.{u})
     calc q + 1 + (e + 2) * 2 ^ (q + 1) ≤ d * 2 ^ (q + 3) := by rw [h3]; nlinarith
       _ ≤ d * N := Nat.mul_le_mul_left _ hNle
   have hQ1 : 1 < (2 ^ d) ^ N := Nat.one_lt_pow (by omega) (Nat.one_lt_two_pow (by omega))
-  -- iterate
-  have h52 := fun n' (G : RegGraph n' (2 * 2 ^ e)) =>
-    lemma52 (by positivity) (by positivity) (by omega) hdiv G H
-  let step : ∀ n', RegGraph n' (2 * 2 ^ e) → RegGraph (n' * (2 ^ d) ^ N) (2 * 2 ^ e) :=
-    fun n' G => (h52 n' G).choose
-  refine ⟨2 * 2 ^ e, fun k => ((2 ^ d) ^ N) ^ k, iterGraph step, 5292 * β, by positivity,
-    Nat.tendsto_pow_atTop_atTop_of_one_lt hQ1,
-    iterGraph_bound 𝒳 step (by positivity) fun n' G hG X _ hX => ?_⟩
-  obtain ⟨hc, hcomp⟩ := h𝒳 X hX
-  exact RegGraph.mono ((h52 n' G).choose_spec X hc hcomp (by positivity) hβ1 (hG X hX) (hHb X hX))
-    (by have := lemma52_fixed (by linarith) ht (by positivity); push_cast at this ⊢; linarith)
+  -- amplify the cloud: degree `2h`, bound `5292 β`
+  exact (expanderSeqWith_of_cloud 𝒳 h𝒳 (by positivity) (by positivity) hQ1 hdiv H hβ1 hHb
+    ht).isExpanderSeq (by positivity)
 
 /-- **C₂ from the gap.** Lemma 3.4's gap on the Jung class, for one pair of each class in
 `𝔽₂^{m+m}`, gives `JungC2`. What remains of C₂ is exactly this hypothesis. -/
