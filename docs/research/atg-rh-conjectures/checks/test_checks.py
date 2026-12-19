@@ -913,7 +913,7 @@ def test_cycle_routing_constant_is_the_sum_of_squares():
 def test_cloud_benchmark_matches_theorem_A_constants():
     b = cs.cloud_benchmark(F(3, 2), h=4, Q=10**6)
     assert (b.degree, b.gamma, b.tau_min) == (8, 5292 * F(3, 2), 2592 * 3 // 2)
-    assert b.tau is None and b.log2_divisor > 10**4      # small clouds are not admissible
+    assert b.tau is None and b.log2_Q_needed > 10**4     # small clouds are not admissible
     small = cs.cloud_benchmark(F(1, 2), h=1, Q=2 * 2592 * 4 ** (2 * 2592))
     assert small.gamma == 5292 and small.tau == 2592    # β is raised to 1, as Lean needs β ≥ 1
 
@@ -925,3 +925,39 @@ def test_search_ranks_by_certified_upper_bound():
     assert [c.upper for c in res] == sorted(c.upper for c in res)
     assert all(len(c.gens) == 4 and c.lower_real <= c.upper for c in res)
     assert all(cs.generates(cs.psl2(5), c.gens) for c in res)
+
+
+def test_amplifier_constants_are_fixed_points_of_their_lean_bounds():
+    """`lemma52_fixed`: 54β(1 + 48(1 + γ/t)) ≤ γ at γ = 5292β, t = 5184β; `round_fixed`:
+    (12 + 72·max(12, 48γ/t))β ≤ γ at γ = 876β, t = 3504β, with equality."""
+    for beta in (F(1), F(3, 2), F(41, 10)):
+        g, t = 5292 * beta, 5184 * beta
+        assert 54 * beta * (1 + 48 * (1 + g / t)) <= g
+        g, t = cs.ROUND.gamma * beta, cs.ROUND.t_coeff * beta
+        assert (12 + 72 * max(12, 48 * g / t)) * beta == g
+
+
+def test_round_amplifier_needs_room_not_divisibility():
+    tau = 3504 // 2                                         # β = 1
+    D = 2 * tau * 4 ** (2 * tau)                            # h = 1
+    for Q in (2 * D, 2 * D + 1, 3 * D + 7):
+        assert cs.cloud_benchmark(F(1), h=1, Q=Q, amp=cs.ROUND).tau == tau
+        assert cs.cloud_benchmark(F(1), h=1, Q=Q, amp=cs.REPLACE).tau is None
+    assert cs.cloud_benchmark(F(1), h=1, Q=2 * D - 1, amp=cs.ROUND).tau is None
+
+
+def test_round_amplifier_improves_both_constants():
+    for beta, h in ((F(1), 3), (F(4), 4), (F(82, 5), 4)):
+        r = cs.cloud_benchmark(beta, h, 168, amp=cs.ROUND)
+        p = cs.cloud_benchmark(beta, h, 168, amp=cs.REPLACE)
+        assert r.degree == p.degree == 2 * h
+        assert r.gamma == 876 * beta < p.gamma == 5292 * beta
+        assert r.log2_Q_needed < p.log2_Q_needed
+        assert r.tau is None and p.tau is None              # PSL₂(7)-sized clouds: neither
+
+
+def test_certificate_row_reports_every_amplifier():
+    G = cs.psl2(5)
+    row = cs.certify(G, cs.random_generators(G, 4, random.Random(15))).row()
+    assert set(row["amplifiers"]) == {"replAmplifier", "roundAmplifier"}
+    assert all(not a["admissible"] for a in row["amplifiers"].values())
