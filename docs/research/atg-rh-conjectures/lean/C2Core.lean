@@ -8,6 +8,7 @@ import C2Core.Transitivity
 import C2Core.Reduction
 import C2Core.Lemma32
 import C2Core.Averaging
+import C2Core.Lemma32General
 import C2Core.Lemma33
 import C2Core.CAT0
 import C2Core.Flat

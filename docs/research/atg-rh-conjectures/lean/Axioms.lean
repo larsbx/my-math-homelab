@@ -215,3 +215,9 @@ import C2Core
 #print axioms C2Core.RegGraph.mnFactor_le_two
 #print axioms C2Core.hasBound_iff_mn
 #print axioms C2Core.jungC2_esk
+#print axioms C2Core.steinberg
+#print axioms C2Core.swap_conj
+#print axioms C2Core.GenCert.generate
+#print axioms C2Core.GenCert.cert
+#print axioms C2Core.lemma32_gen
+#print axioms C2Core.lemma32_full_gen
