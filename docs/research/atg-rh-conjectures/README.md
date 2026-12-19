@@ -14,7 +14,7 @@ reports or is about where their methods lead.
 | File | Content | Status |
 | --- | --- | --- |
 | `CONJECTURES.md` | C1–C6: statement, rationale, refutation, harness | prose |
-| `Statements.lean` | C1–C5 as `Prop`s (C5 in Mathlib terms, C1–C4 over placeholders) | **not type-checked** |
+| `Statements.lean` | C1–C5 as `Prop`s (C5 in Mathlib terms, C1–C4 over placeholders) | elaborates; checked by CI |
 | `AxiomAudit.lean` | `#print axioms` template for the RH archive (C1's first question) | identifiers to fill in |
 | `checks/geometry.py` | C2: `V₁` via mean width, the paper's Gaussian `W`, extracted cost oracle `ghz_value` | tested; C2 settled except its equality clause |
 | `checks/heights.py` | C3: Weil height, adelic log-widths `W_v`, adelic log polytope `Π(S)` | tested |

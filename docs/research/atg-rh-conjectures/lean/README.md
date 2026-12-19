@@ -14,7 +14,7 @@ Sources read: arXiv:1306.5434 (MN15, `cone.tex` SHA-256 prefix `012fd936443770de
 arXiv:2201.12620 (Esk22, `Exp1188-Eskenazis.tex`, `b445c1f3e7f9cfa1`), arXiv:0810.2895
 (CL10, `main.tex`, `30035e4fac4461e1`). It builds with no `sorry` and no `native_decide`: every
 theorem below depends only on `propext`, `Classical.choice` and `Quot.sound`
-(`lake env lean Axioms.lean`). The repository's CI does **not** build it.
+(`lake env lean Axioms.lean`). CI (`.github/workflows/c2-lean.yml`) builds it, rejects `sorry`/`admit`, and fails unless every theorem in `Axioms.lean` passes `checks/axiom_audit.py`.
 
 ```sh
 lake exe cache get   # prebuilt Mathlib (v4.24.0, pinned in lake-manifest.json)

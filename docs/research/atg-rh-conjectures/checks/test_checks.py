@@ -134,6 +134,13 @@ def test_audit_clean_only_when_every_expected_theorem_reports():
     assert not audit.audit(DIRTY, ["RH", "GRH"]).clean
 
 
+def test_audit_parses_primed_names():
+    text = ("'C2Core.jungC2'' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+            "'C2Core.CAT0.comp'' does not depend on any axioms")
+    a = audit.audit(text, ["C2Core.jungC2'", "C2Core.CAT0.comp'"])
+    assert a.clean and set(a.report) == {"C2Core.jungC2'", "C2Core.CAT0.comp'"}
+
+
 def test_audit_rejects_lean_errors_and_missing_theorems():
     # Codex review on PR #22: a clean RH report plus an elaboration error must not pass.
     text = "'RH' depends on axioms: [propext, Classical.choice, Quot.sound]\n" \

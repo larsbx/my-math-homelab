@@ -1,9 +1,9 @@
 /-
 # ATG × RH follow-on conjectures — statement skeleton
 
-STATUS: NOT YET TYPE-CHECKED. Written against Mathlib names as of mid-2026; expect small
-elaboration fixes. Every statement is a `def … : Prop`; nothing is proved and nothing is
-asserted as an axiom. Not built by CI.
+STATUS: elaborates against the Mathlib pinned in `lean/lake-manifest.json`; CI checks it
+(`.github/workflows/c2-lean.yml`). Every statement is a `def … : Prop`; nothing is proved and
+nothing is asserted as an axiom.
 
 Only C5 is stated fully in Mathlib terms. C1–C4 need objects Mathlib lacks (Iwasawa μ,
 the ATG cost, local hull widths, an effective abc constant); they appear as named
