@@ -110,6 +110,9 @@ by someone other than its author. Each is also marked **Review:** in its docstri
 
 ## What is *not* proved here (hypotheses of the whole argument)
 
+The full register of open gaps (formal, definitional, mathematical, infrastructure) is
+[GAPS.md](GAPS.md).
+
 - ~~Lemma 3.2 for m > 4~~: now proved for every m (`lemma32_full_gen`). `lemma34` still uses the m = 4 certificates; generalizing it to (m, n) is the next step towards Corollary B in Lean.
 - **Lemma 3.1 beyond type (k, 1)**: only the (k, 1) quadrilaterals of the certificates
   are formalized; they are all Lemma 3.2 needs (B_m ≤ B_{m−1} + B_1 ≤ … replaces
