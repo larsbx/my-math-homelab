@@ -108,7 +108,7 @@ theorem lemma52_round {n h Q τ : ℕ} (hh : 0 < h) (hτ : 0 < τ)
     (R.symmStoch hQ0).nonneg hreal) finProdFinEquiv.symm
 
 /-- The rounded step maps `876 β` into itself once `3504 β ≤ t`: then `48 · 876 β / t ≤ 12`. -/
-theorem round_fixed {β t : ℝ} (hβ : 0 ≤ β) (ht : 3504 * β ≤ t) (ht0 : 0 < t) :
+theorem round_fixed {β t : ℝ} (ht : 3504 * β ≤ t) (ht0 : 0 < t) :
     (12 + 36 * (2 * max 12 (48 * (876 * β) / t))) * β ≤ 876 * β := by
   have h : 48 * (876 * β) / t ≤ 12 := by
     rw [div_le_iff₀ ht0]; linarith
@@ -130,7 +130,7 @@ noncomputable def roundAmplifier (𝒳 : SpaceClass.{u})
     obtain ⟨hc, hcomp⟩ := h𝒳 X hX
     have hτ' : (0 : ℝ) < 2 * τ := by have : (0 : ℝ) < τ := Nat.cast_pos.2 hτ; linarith
     exact RegGraph.mono ((lemma52_round hh hτ hQ G H).choose_spec X hc hcomp
-      (by linarith) hβ (hG X hX) (hH X hX)) (round_fixed (by linarith) ht hτ')
+      (by linarith) hβ (hG X hX) (hH X hX)) (round_fixed ht hτ')
 
 /-- **Theorem A from a cloud, without divisibility**: an `h`-regular cloud on
 `Q ≥ 4τ (4h)^{2τ}` vertices with bound `β ≥ 1` and `3504 β ≤ 2τ` gives degree `2h`,
