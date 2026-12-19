@@ -961,3 +961,18 @@ def test_certificate_row_reports_every_amplifier():
     row = cs.certify(G, cs.random_generators(G, 4, random.Random(15))).row()
     assert set(row["amplifiers"]) == {"replAmplifier", "roundAmplifier"}
     assert all(not a["admissible"] for a in row["amplifiers"].values())
+
+
+def test_no_expander_lower_bound_reads_the_round_amplifier_in_reverse():
+    """`lt_of_boundOn_of_not_isExpanderSeq`: with no expanders, β > τ/1752 for the largest
+    τ ≥ 1752 with 4τ(4h)^{2τ} ≤ Q, so β ≳ log₂Q / (3504·log₂ 4h)."""
+    h = 1
+    Q0 = 4 * 1752 * 4 ** 3504
+    assert cs.no_expander_lower_bound(Q0 - 1, h) is None   # too small: vacuous
+    assert cs.no_expander_lower_bound(Q0, h) == 1
+    assert cs.no_expander_lower_bound(168, 4) is None       # PSL₂(7)
+    Q1 = 4 * 1800 * 4 ** 3600
+    assert cs.no_expander_lower_bound(Q1, h) == F(1800, 1752)
+    assert cs.no_expander_lower_bound(Q1 - 1, h) == F(1799, 1752)
+    lb, rough = cs.no_expander_lower_bound(Q1, h), math.log2(Q1) / (3504 * math.log2(4 * h))
+    assert float(lb) <= rough < float(lb) * 1.01

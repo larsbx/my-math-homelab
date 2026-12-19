@@ -15,6 +15,9 @@ ports of the cloud, so `Q · S` must be integral: `2τ (4h)^{2τ} ∣ Q`. Roundi
   `Q ≥ 4τ (4h)^{2τ}` vertices with bound `β ≥ 1` on a class of complete CAT(0) spaces, and
   `3504 β ≤ 2τ`, give **degree `2h` and `γ = 876 β`**. No divisibility. The smaller `γ` (vs
   `5292 β`) is because `repl_bound` is used directly, not through the note's `C₀`, `C₁`.
+* `not_boundOn_of_not_isExpanderSeq`, `lt_of_boundOn_of_not_isExpanderSeq`: read in reverse,
+  on a class with no expander sequence every `h`-regular cloud on `Q ≥ 4τ (4h)^{2τ}`
+  vertices, `τ ≥ 1752`, has every bound `β > τ / 1752`, i.e. `β ≳ log₂ Q / (3504 log₂ 4h)`.
 
 What rounding cannot remove is the *size*. `Realises.rowSupp`: any port involution that
 realises a matrix needs `|W|` at least its row support. A Cesàro average of walks of length
@@ -145,5 +148,33 @@ theorem expanderSeqWith_of_cloud_round (𝒳 : SpaceClass.{u})
     generalize 2 * τ * (2 * (2 * h)) ^ (2 * τ) = D at hD hQ
     omega
   exact (roundAmplifier 𝒳 h𝒳 hh hτ hQ H hβ hH ht).expanderSeqWith hQ1 (by linarith)
+
+/-! ### Read in reverse: lower bounds where expanders fail -/
+
+/-- **No expanders, no small cloud bound.** On a class of complete CAT(0) spaces with no
+expander sequence, no `h`-regular cloud on `Q ≥ 4τ (4h)^{2τ}` vertices has a bound `β ≥ 1`
+with `3504 β ≤ 2τ`. -/
+theorem not_boundOn_of_not_isExpanderSeq (𝒳 : SpaceClass.{u})
+    (h𝒳 : ∀ (X : Type u) [MetricSpace X], 𝒳 X → CAT0 X ∧ CompleteSpace X)
+    (hno : ¬ IsExpanderSeq 𝒳) {h Q τ : ℕ} (hh : 0 < h) (hτ : 0 < τ)
+    (hQ : 2 * (2 * τ * (2 * (2 * h)) ^ (2 * τ)) ≤ Q) (H : RegGraph Q h) {β : ℝ} (hβ : 1 ≤ β)
+    (ht : 3504 * β ≤ 2 * τ) : ¬ BoundOn H.M 𝒳 β := fun hH =>
+  hno ((expanderSeqWith_of_cloud_round 𝒳 h𝒳 hh hτ hQ H hβ hH ht).isExpanderSeq (by omega))
+
+/-- **The quantitative form.** There, every bound `β` of an `h`-regular cloud on
+`Q ≥ 4τ (4h)^{2τ}` vertices with `τ ≥ 1752` exceeds `τ / 1752`. With the largest such `τ`,
+this is `β ≳ log₂ Q / (3504 log₂ (4h))`. -/
+theorem lt_of_boundOn_of_not_isExpanderSeq (𝒳 : SpaceClass.{u})
+    (h𝒳 : ∀ (X : Type u) [MetricSpace X], 𝒳 X → CAT0 X ∧ CompleteSpace X)
+    (hno : ¬ IsExpanderSeq 𝒳) {h Q τ : ℕ} (hh : 0 < h) (hτ : 1752 ≤ τ)
+    (hQ : 2 * (2 * τ * (2 * (2 * h)) ^ (2 * τ)) ≤ Q) (H : RegGraph Q h) {β : ℝ}
+    (hH : BoundOn H.M 𝒳 β) : (τ : ℝ) / 1752 < β := by
+  by_contra hle
+  push_neg at hle
+  have hτ' : (1752 : ℝ) ≤ τ := by exact_mod_cast hτ
+  exact not_boundOn_of_not_isExpanderSeq 𝒳 h𝒳 hno hh (by omega) hQ H (β := τ / 1752)
+    (by rw [le_div_iff₀ (by norm_num)]; linarith)
+    (by rw [mul_div_assoc', div_le_iff₀ (by norm_num)]; linarith)
+    (fun X _ hX => RegGraph.mono (hH X hX) hle)
 
 end C2Core

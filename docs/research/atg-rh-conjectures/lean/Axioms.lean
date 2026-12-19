@@ -155,6 +155,8 @@ import C2Core
 #print axioms C2Core.lemma52_round
 #print axioms C2Core.round_fixed
 #print axioms C2Core.expanderSeqWith_of_cloud_round
+#print axioms C2Core.not_boundOn_of_not_isExpanderSeq
+#print axioms C2Core.lt_of_boundOn_of_not_isExpanderSeq
 #print axioms C2Core.le_of_hasBound
 #print axioms C2Core.dist_sq_le_walk
 #print axioms C2Core.step_eq
