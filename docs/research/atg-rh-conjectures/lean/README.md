@@ -119,6 +119,8 @@ by someone other than its author. Each is also marked **Review:** in its docstri
   Mathlib has no CAT(0) spaces; `cat0_real`, `cat0_complex`, `cat0_tripod`, `not_cat0_sup` and `not_cat0_l4` test it.)
 - **The Jung criterion itself** (Caprace–Lytchak: dim ≤ n ⇔ rad ≤ c_n·diam, with Kleiner's
   dimension). Everything in Lean is stated with the Jung bound; the translation to dimension
-  is cited.
+  is cited. Only the half dim ≤ n ⇒ Jung (Lang–Schroeder) is needed for
+  Corollary B in dimension form; the plan to formalize it is in
+  [KLEINER-PLAN.md](KLEINER-PLAN.md).
 - **Effective constants**: η in Lemma 3.4 (hence b and γ) comes from compactness and is
   not explicit, in any dimension.
