@@ -1,8 +1,10 @@
 """Cayley clouds for C₂: a generator search with certified brackets on the cloud bound β.
 
-Theorem A turns one cloud into an expander sequence (`expanderSeqWith_of_cloud`, Lean): an
-h-regular H on Q vertices with bound β ≥ 1 on the class gives degree b = 2h and γ = 5292·β,
-provided some τ ≥ 2592·β has 2τ·(4h)^{2τ} | Q. So the cloud's (h, β) is the whole interface,
+Theorem A turns one cloud into an expander sequence (Lean): an h-regular H on Q vertices with
+bound β ≥ 1 on the class gives degree b = 2h and
+  γ = 5292·β if some τ ≥ 2592·β has 2τ·(4h)^{2τ} | Q        (`expanderSeqWith_of_cloud`),
+  γ =  876·β if some τ ≥ 1752·β has 2·2τ·(4h)^{2τ} ≤ Q       (`expanderSeqWith_of_cloud_round`).
+So the cloud's (h, β) is the whole interface,
 and this module searches symmetric generating sets S of small groups G for H = Cay(G, S),
 h = |S|, Q = |G|.
 
@@ -226,22 +228,41 @@ def ramanujan_beta(h: int) -> float:
 
 # ---- Theorem A's cloud step ---------------------------------------------------------------
 @dataclass(frozen=True)
+class Amplifier:
+    """A Lean amplifier as its constants: degree 2h, γ = gamma·β, for 2τ ≥ t_coeff·β and a cloud
+    size Q ≥ room·D(τ), D(τ) = 2τ·(4h)^{2τ}, with D(τ) | Q too if `divides`."""
+    name: str
+    gamma: int
+    t_coeff: int
+    room: int
+    divides: bool
+
+    def fits(self, Q: int, D: int) -> bool:
+        return Q >= self.room * D and (not self.divides or Q % D == 0)
+
+
+REPLACE = Amplifier("replAmplifier", 5292, 5184, 1, True)     # Amplify.lean, Lemma 5.2
+ROUND = Amplifier("roundAmplifier", 876, 3504, 2, False)      # RoundAmplify.lean
+AMPLIFIERS = (REPLACE, ROUND)
+
+
+@dataclass(frozen=True)
 class Benchmark:
     degree: int                 # b = 2h
-    gamma: Fraction             # γ = 5292·max(1, β)
-    tau_min: int                # least τ with 5184·max(1, β) ≤ 2τ
-    log2_divisor: float         # log₂ of 2τ·(4h)^{2τ} at τ_min
-    tau: int | None             # a τ ≥ τ_min with 2τ·(4h)^{2τ} | Q, if any
+    gamma: Fraction             # γ = amp.gamma·max(1, β)
+    tau_min: int                # least τ with amp.t_coeff·max(1, β) ≤ 2τ
+    log2_Q_needed: float        # log₂ of room·2τ·(4h)^{2τ} at τ_min
+    tau: int | None             # a τ ≥ τ_min that Q fits, if any
 
 
-def cloud_benchmark(beta: Fraction, h: int, Q: int) -> Benchmark:
-    """The (b, γ) that `expanderSeqWith_of_cloud` gives from an h-regular cloud on Q vertices."""
+def cloud_benchmark(beta: Fraction, h: int, Q: int, amp: Amplifier = REPLACE) -> Benchmark:
+    """The (b, γ) that `amp` gives from an h-regular cloud on Q vertices."""
     b1 = max(Fraction(1), Fraction(beta))
-    tau_min = math.ceil(2592 * b1)
-    div = lambda t: 2 * t * (4 * h) ** (2 * t)  # noqa: E731
-    tau = next((t for t in range(tau_min, tau_min + 64) if div(t) <= Q and Q % div(t) == 0), None)
-    return Benchmark(2 * h, 5292 * b1, tau_min,
-                     math.log2(2 * tau_min) + 2 * tau_min * math.log2(4 * h), tau)
+    tau_min = math.ceil(amp.t_coeff * b1 / 2)
+    D = lambda t: 2 * t * (4 * h) ** (2 * t)  # noqa: E731
+    tau = next((t for t in range(tau_min, tau_min + 64) if amp.fits(Q, D(t))), None)
+    log2_Q = math.log2(amp.room * 2 * tau_min) + 2 * tau_min * math.log2(4 * h)
+    return Benchmark(2 * h, amp.gamma * b1, tau_min, log2_Q, tau)
 
 
 # ---- certificates and search ---------------------------------------------------------------
@@ -257,17 +278,17 @@ class Certificate:
     lower_cone: float
     metric_floor: Fraction
 
-    @property
-    def benchmark(self) -> Benchmark:
-        return cloud_benchmark(self.upper, self.h, self.n)
+    def benchmark(self, amp: Amplifier = REPLACE) -> Benchmark:
+        return cloud_benchmark(self.upper, self.h, self.n, amp)
 
     def row(self) -> dict:
-        b = self.benchmark
+        bench = {a.name: self.benchmark(a) for a in AMPLIFIERS}
         return {**{k: (str(v) if isinstance(v, Fraction) else v) for k, v in asdict(self).items()},
                 "upper_f": float(self.upper), "lower_real_f": float(self.lower_real),
                 "ramanujan": ramanujan_beta(self.h) if self.h >= 3 else None,
-                "b": b.degree, "gamma": str(b.gamma), "log2_Q_needed": b.log2_divisor,
-                "admissible": b.tau is not None}
+                "amplifiers": {n: {"b": b.degree, "gamma": str(b.gamma), "gamma_f": float(b.gamma),
+                                   "log2_Q_needed": b.log2_Q_needed, "admissible": b.tau is not None}
+                               for n, b in bench.items()}}
 
 
 def upper_bound(G: Group, S: Sequence[int]) -> tuple[int, Fraction]:

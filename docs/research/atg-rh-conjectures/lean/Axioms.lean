@@ -150,6 +150,11 @@ import C2Core
 #print axioms C2Core.ExpanderSeqWith.mono
 #print axioms C2Core.Amplifier.expanderSeqWith
 #print axioms C2Core.expanderSeqWith_of_cloud
+#print axioms C2Core.cesaro_rowSupp
+#print axioms C2Core.Realises.rowSupp
+#print axioms C2Core.lemma52_round
+#print axioms C2Core.round_fixed
+#print axioms C2Core.expanderSeqWith_of_cloud_round
 #print axioms C2Core.le_of_hasBound
 #print axioms C2Core.dist_sq_le_walk
 #print axioms C2Core.step_eq
