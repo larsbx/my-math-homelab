@@ -227,3 +227,8 @@ import C2Core
 #print axioms C2Core.lemma34_gen
 #print axioms C2Core.jungCn_of_noCube
 #print axioms C2Core.jungC2'
+#print axioms C2Core.sum_cube_succ
+#print axioms C2Core.CAT0.dyadic_var
+#print axioms C2Core.noCube_pow
+#print axioms C2Core.jungCn
+#print axioms C2Core.jungCn_esk

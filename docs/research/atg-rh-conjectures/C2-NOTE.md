@@ -380,6 +380,7 @@ also proved in `lean/` (Lean 4 + Mathlib, kernel-checked, standard axioms only; 
 | Corollary B: cube filling | R5 §4.4 checked line by line for general CAT(0); every bound exactly tight in the model; **Lean**: tightness for all real $a,b,s,t$, the convexity step, (P1′) (`CAT0.p1_eq`), the rectangle step (`CAT0.rectangle`) and the full filling (`CAT0.cube_fill`, `cube_4_3_fill`) | `CITED-FACTS-CHECK.md`, `cited_facts.py`, `lean/` |
 | Corollary B: Jung constants, simplex vs cube | exact, $n\le7$; **Lean**, all $n$ | `cited_facts.py`, `lean/` |
 | Corollary B: Jung violation, $n=2$ | **Lean**: in any CAT(0) space the vertex tetrahedron of the isometric $Q_3$ has $\mathrm{rad}^2\ge\tfrac34>c_2^2\,\mathrm{diam}^2$ (`cube_4_3_jung`) | `lean/` |
+| Corollary B: Jung violation, every $n$, and Corollary B (Jung form) | **Lean**: for $\ell=2^k\ge n+2$, the $\ell$ weight-one vertices of an isometric $Q_\ell$ (a regular simplex, $\mathrm{diam}^2=2$) have, for every $y$, some squared distance $\ge(\ell-1)/\ell>c_n^2\cdot2$: (P1) applied $k$ times in the filled cube bounds the mean of $d(y,\cdot)^2$ below by the Euclidean variance (`dyadic_var`, `noCube_pow`). With Lemmas 3.2–3.4 for every $m$ this gives Corollary B in Jung form for every $n$ (`jungCn`; `jungCn_esk` in [Esk22]'s terms). The test set is cube vertices only; the filled cube supplies the midpoints |
 | §3: $B_r$ as a class mean | **Lean**: GL-mean = class mean, by orbit–stabilizer (`B_class_mean`) | `lean/` |
 
 Applying Corollary B with $n=2$ (so $\ell=3$) needs only $m=4$, which is exactly the case
@@ -393,7 +394,8 @@ definition (`eskCAT0_iff`, via Bruhat–Tits); $\gamma$ is proved equal to [Esk2
 within a factor in $[1,2]$ of [MN15]'s (`hasBound_iff_esk`, `hasBound_iff_mn`); and the
 finite form of the Jung criterion is checked in [CL10]'s proof of Thm 1.3. `jungC2_esk`
 states C₂ (Jung form) in [Esk22]'s own definitions, as an answer to [Esk22, Q5] on the Jung
-class. What is left to review (short transcriptions of the sources' definitions) is listed
+class; `jungCn_esk` does the same on the $n$-dimensional Jung class for every $n$
+(Corollary B, Jung form). What is left to review (short transcriptions of the sources' definitions) is listed
 in `lean/README.md`, "Definitions to review", and marked **Review:** in the Lean sources.
 
 ## References

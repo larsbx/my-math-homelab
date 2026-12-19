@@ -37,3 +37,4 @@ import C2Core.Normed
 import C2Core.Plane
 import C2Core.CN
 import C2Core.Literature
+import C2Core.JungGeneral
