@@ -30,9 +30,11 @@ import C2Core.Ultra
 import C2Core.UltraCAT0
 import C2Core.UltraJung
 import C2Core.Lemma34
+import C2Core.Lemma34General
 import C2Core.Trees
 import C2Core.Tripod
 import C2Core.Normed
 import C2Core.Plane
 import C2Core.CN
 import C2Core.Literature
+import C2Core.JungGeneral

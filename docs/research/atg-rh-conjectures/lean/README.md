@@ -1,7 +1,9 @@
 # C2Core: C₂ (Jung form) in Lean
 
 A Lean 4 + Mathlib formalization of [C2-NOTE.md](../C2-NOTE.md). **`jungC2 : JungC2` is
-proved**: C₂ with "dimension ≤ 2" read as the 2-dimensional Jung bound. The central
+proved**: C₂ with "dimension ≤ 2" read as the 2-dimensional Jung bound. **So is Corollary B
+in Jung form for every n** (`jungCn n : IsExpanderSeq (JungCAT0 n)`, and `jungCn_esk` in
+[Esk22]'s terms), with the degree and constant depending on n. The central
 definitions are now proved equal to the sources' (`Literature.lean`, `CN.lean`):
 `CAT0` + completeness is [Esk22, §5.3]'s CN definition (`eskCAT0_iff`), `HasBound` is
 [Esk22]'s γ(A, d²) and within a factor in [1, 2] of [MN15]'s, and `jungC2_esk` restates
@@ -12,7 +14,7 @@ Sources read: arXiv:1306.5434 (MN15, `cone.tex` SHA-256 prefix `012fd936443770de
 arXiv:2201.12620 (Esk22, `Exp1188-Eskenazis.tex`, `b445c1f3e7f9cfa1`), arXiv:0810.2895
 (CL10, `main.tex`, `30035e4fac4461e1`). It builds with no `sorry` and no `native_decide`: every
 theorem below depends only on `propext`, `Classical.choice` and `Quot.sound`
-(`lake env lean Axioms.lean`). The repository's CI does **not** build it.
+(`lake env lean Axioms.lean`). CI (`.github/workflows/c2-lean.yml`) builds it, rejects `sorry`/`admit`, and fails unless every theorem in `Axioms.lean` passes `checks/axiom_audit.py`.
 
 ```sh
 lake exe cache get   # prebuilt Mathlib (v4.24.0, pinned in lake-manifest.json)
@@ -68,6 +70,9 @@ lake env lean Axioms.lean
 | **Ultralimits of CAT(0) spaces are CAT(0)** [BH, II.3.10] | `UltraCAT0.lean`: `CAT0.stewart_ratio`, `cα`, `cβ`, `seg_ratio`, `Ψ`, `norm_comb_sq`, `UData.rp`, `UData.geod_exists`, `UData.geod_eq`, `UData.cat0` | Geodesic: limits of chosen geodesics, by ratio. **Every** geodesic of the limit is such a limit (`geod_eq`): Stewart's inequality in X k gives d(w, limit point)² ≤ (1−ρ)s² + ρ(L−s)² − ρ(1−ρ)L² = 0. So each comparison inequality is a limit of comparisons in the X k; the comparison distance is the quadratic form Ψ in the side lengths (`norm_comb_sq`), hence continuous. Completeness is not needed |
 | **The Jung bound passes to ultralimits** | `UltraJung.lean`: `jungSq_nonneg`, `jungSq_le_one`, `UData.jung` | For finitely many limit points, ω-almost every X k has a near-centre (the bound has slack ε); the near-centres are bounded and converge. Corollary B's step "dim Y ≤ n" in Jung form, so [Lyt05, Lemma 11.1] is not needed |
 | **Lemma 3.4 (gap), m = 4, and C₂ (Jung form)** | `Lemma34.lean`: `B_le_mul`, `sqd_le_B`, `eq_or_class`, `sqd_le_B1`, `cert4`, `lemma34`, `jungC2` | ∃ η > 0 with B₄(f) ≤ (4 − η)B₁(f) for every CAT(0) X with the 2-dimensional Jung bound and every f : Sub 8 → X. **Proof:** otherwise take X k, f k with B₄ > (4 − 1/(k+1))B₁; B₁ > 0 since B₄ ≤ 4B₁ (`B_le_mul`); rescale by r k = B₁^{−1/2}; every pair of 4-dimensional subspaces has d² ≤ \|GL\|·4 (`sqd_le_B1`), so f k converges in the ultralimit along an ultrafilter ω ≤ atTop, with B₁ = 1 and B₄ = 4 there; the limit is CAT(0) with the Jung bound, so `no_gap_zero` gives a contradiction. **`jungC2`** = `lemma34` + `jungC2_of_gap` |
+| **Lemmas 3.3–3.4, every (m, n), and Corollary B from the cube obstruction** | `Lemma34General.lean`: `ecoord`, `gmask`, `card_gmask`, `card_gmask_union`, `gcube_classR`, `lemma33_gen`, `cube_of_gap_zero`, `NoCube`, `certGen`, `lemma34_gen`, `jungCn_of_noCube`, `noCube_2_3`, `jungC2'` | **Cube, every ℓ < m:** in 𝔽₂^{m+m} with a_i = i, b_i = ℓ + i, c = [2ℓ, m + ℓ), P_σ has dimension m and dim(P_σ + P_τ) = m + \|σ − τ\| (counting through `Fin.valEmbedding`), so B₁ = 1, B_m = m give an isometric Q_ℓ in any `MidpointSpace` (`cube_of_gap_zero`, via `lemma32_full_gen`). **Gap:** `lemma34`'s compactness argument with m for 4 and the uniform certificates, for the class "CAT(0) with the n-dimensional Jung bound", **given** `NoCube n ℓ` (no such space contains an isometric Q_ℓ) and m > ℓ. **`jungCn_of_noCube`:** `NoCube n ℓ` ⇒ `IsExpanderSeq (JungCAT0 n)`, with m = ℓ + 2. `jungC2'` rederives `jungC2` from `noCube_2_3` (the tetrahedron). What remains of Corollary B (Jung form) for n is `NoCube n ℓ` for one ℓ |
+| **Theorem A under (U)** | `Lemma34General.lean`: `UCond`, `lemma34_U`, `theoremA_U`, `uCond_of_noCube` | The note's Theorem A in its own generality: for every class 𝒳 of complete CAT(0) spaces satisfying (U) (`UCond 𝒳 ℓ`: no ultralimit of rescaled, based spaces of 𝒳 along a free ultrafilter contains an isometric Q_ℓ), `IsExpanderSeq 𝒳`. `lemma34_U` is the compactness argument for any such class; the Jung-class results (`lemma34_gen`, `jungCn_of_noCube`) are now corollaries via `uCond_of_noCube` |
+| **Corollary B, Jung form, every n** | `JungGeneral.lean`: `sum_cube_succ`, `cen`, `halve`, `cen_halve`, `esq_par`, `CAT0.dyadic_var`, `evert`, `hamming_evert`, `esq_evert_const`, `noCube_pow`, `noCube_exists`, `jungCn`, `jungCn_esk` | **Dyadic variance bound:** for an isometric solid cube F : [0,1]^ℓ → X in a CAT(0) space and 2^k cube points w : Q_k → [0,1]^ℓ, every y ∈ X has Σ‖w x − c‖² ≤ Σ d(y, F(w x))², c the Euclidean centroid: induction on k, pairing w(0σ) with w(1σ), (P1) at the midpoint, which is F of the Euclidean midpoint (`mid_eq_avg`), and ‖a−c‖² + ‖b−c‖² = 2‖(a+b)/2 − c‖² + ‖a−b‖²/2 (`tet_jung` is k = 2). **Jung step:** for ℓ = 2^k ≥ n + 2, the weight-one vertices e_j of an isometric Q_ℓ have diam² = 2 and variance sum ℓ − 1, so some d(y, e_j)² ≥ (ℓ−1)/ℓ > n/(n+1) = c_n²·2: `NoCube n ℓ` (`noCube_pow`). With `jungCn_of_noCube` this is Corollary B in Jung form for every n |
 | Cor. B, Jung | `jung_strict`, `cube_le_jung`, `simplex_centroid`, `simplex_edge`, `cube_centre` | c_n² < c_{n+1}² and 1/4 ≤ c_n² (n ≥ 1); centroid and edge distances of the regular simplex and the cube |
 
 `C2Core/Certificate.lean` and `C2Core/Lemma32.lean` are generated by
@@ -105,6 +110,9 @@ by someone other than its author. Each is also marked **Review:** in its docstri
 
 ## What is *not* proved here (hypotheses of the whole argument)
 
+The full register of open gaps (formal, definitional, mathematical, infrastructure) is
+[GAPS.md](GAPS.md).
+
 - ~~Lemma 3.2 for m > 4~~: now proved for every m (`lemma32_full_gen`). `lemma34` still uses the m = 4 certificates; generalizing it to (m, n) is the next step towards Corollary B in Lean.
 - **Lemma 3.1 beyond type (k, 1)**: only the (k, 1) quadrilaterals of the certificates
   are formalized; they are all Lemma 3.2 needs (B_m ≤ B_{m−1} + B_1 ≤ … replaces
@@ -114,8 +122,8 @@ by someone other than its author. Each is also marked **Review:** in its docstri
   Mathlib has no CAT(0) spaces; `cat0_real`, `cat0_complex`, `cat0_tripod`, `not_cat0_sup` and `not_cat0_l4` test it.)
 - **The Jung criterion itself** (Caprace–Lytchak: dim ≤ n ⇔ rad ≤ c_n·diam, with Kleiner's
   dimension). Everything in Lean is stated with the Jung bound; the translation to dimension
-  is cited.
-- **Lemma 3.4 and Theorem A for general m and classes with (U)**: formalized only for m = 4
-  on the Jung class (`lemma34`), which is all C₂ needs.
-- **Corollary B for n ≠ 2**: the Jung step is proved only for n = 2, the case C₂ uses
-  (there the regular simplex is a vertex tetrahedron of Q₃).
+  is cited. Only the half dim ≤ n ⇒ Jung (Lang–Schroeder) is needed for
+  Corollary B in dimension form; the plan to formalize it is in
+  [KLEINER-PLAN.md](KLEINER-PLAN.md).
+- **Effective constants**: η in Lemma 3.4 (hence b and γ) comes from compactness and is
+  not explicit, in any dimension.

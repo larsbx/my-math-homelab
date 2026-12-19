@@ -1,0 +1,76 @@
+name: C2 Lean proofs
+
+# Builds the C₂ / Corollary B formalization and fails unless every audited theorem depends
+# only on Lean's standard axioms. Also elaborates the conjecture statements.
+
+on:
+  pull_request:
+    paths:
+      - "docs/research/atg-rh-conjectures/lean/**"
+      - "docs/research/atg-rh-conjectures/Statements.lean"
+      - "docs/research/atg-rh-conjectures/checks/axiom_audit.py"
+      - ".github/workflows/c2-lean.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/research/atg-rh-conjectures/lean/**"
+      - "docs/research/atg-rh-conjectures/Statements.lean"
+      - "docs/research/atg-rh-conjectures/checks/axiom_audit.py"
+      - ".github/workflows/c2-lean.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c2-lean-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: docs/research/atg-rh-conjectures/lean
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install elan (toolchain from lean-toolchain)
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
+            https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Cache .lake
+        uses: actions/cache@v4
+        with:
+          path: docs/research/atg-rh-conjectures/lean/.lake
+          key: c2-lake-${{ hashFiles('docs/research/atg-rh-conjectures/lean/lake-manifest.json', 'docs/research/atg-rh-conjectures/lean/lean-toolchain') }}
+      - name: Fetch prebuilt Mathlib
+        run: lake exe cache get
+      - name: No sorry in sources
+        run: |
+          set -euo pipefail
+          if grep -rnw --include='*.lean' -e sorry -e admit C2Core C2Core.lean; then
+            echo "::error::sorry/admit found"; exit 1
+          fi
+      - name: Build
+        run: lake build
+      - name: Axiom audit (standard axioms only)
+        run: |
+          set -euo pipefail
+          mapfile -t thms < <(sed -n 's/^#print axioms \([^ ]*\).*/\1/p' Axioms.lean)
+          echo "auditing ${#thms[@]} theorems"
+          lake env lean Axioms.lean 2>&1 | python3 ../checks/axiom_audit.py "${thms[@]}"
+      - name: Conjecture statements elaborate
+        run: |
+          set -euo pipefail
+          out=$(lake env lean ../Statements.lean 2>&1) || { echo "$out"; exit 1; }
+          if grep -q 'error' <<<"$out"; then echo "$out"; exit 1; fi

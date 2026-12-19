@@ -221,3 +221,17 @@ import C2Core
 #print axioms C2Core.GenCert.cert
 #print axioms C2Core.lemma32_gen
 #print axioms C2Core.lemma32_full_gen
+#print axioms C2Core.card_gmask_union
+#print axioms C2Core.lemma33_gen
+#print axioms C2Core.cube_of_gap_zero
+#print axioms C2Core.lemma34_gen
+#print axioms C2Core.jungCn_of_noCube
+#print axioms C2Core.jungC2'
+#print axioms C2Core.sum_cube_succ
+#print axioms C2Core.CAT0.dyadic_var
+#print axioms C2Core.noCube_pow
+#print axioms C2Core.jungCn
+#print axioms C2Core.jungCn_esk
+#print axioms C2Core.lemma34_U
+#print axioms C2Core.theoremA_U
+#print axioms C2Core.uCond_of_noCube

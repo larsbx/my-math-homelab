@@ -13,7 +13,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 STANDARD = frozenset({"propext", "Classical.choice", "Quot.sound"})
-_HEAD = re.compile(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)")
+# Names may contain primes (`foo'`), so match lazily up to the `' depends` that follows.
+_HEAD = re.compile(r"'(\S+?)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)")
 _ERROR = re.compile(r"^.*\berror:.*$", re.MULTILINE)  # Lean: "file:l:c: error: msg"
 
 

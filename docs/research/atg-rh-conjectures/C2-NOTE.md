@@ -367,19 +367,20 @@ also proved in `lean/` (Lean 4 + Mathlib, kernel-checked, standard axioms only; 
 | Lemma 2.1 | by hand; **Lean** (`quad_ineq`, `quad_eq`, from (P1) and unique midpoints; CAT(0) spaces have both, `CAT0.midpointSpace`) | §2, `lean/` |
 | Lemma 3.1, its Hilbert value and building sharpness | exact rational computation, $m\le6$; proof; **Lean** for type $(k,1)$ (`CoordCert.step_le`) | `CAT0-EXPANDER-TEST.md` |
 | Lemma 3.2, connectivity | exhaustive tuple-move BFS ($n=4,6$), union-find ($m=2$), $\mathrm{GL}(2m,2)$ transvection certificate ($m\le4$), with controls; **Lean**: for $m\le4$ and every class, the certificate ⟨Stab gens, g⟩ = GL(2m, 2) and the whole reduction (transitivity, invariance, orbit argument), so δ is constant on class r (`lemma32_m_r`); and the averaging step, so B₁ = 1, B_m = m give d² = r on class r for maps into any `MidpointSpace` (`lemma32_full_m`); **Lean, every $m$**: generation by Steinberg commutators instead of a certificate (`lemma32_full_gen`) | `LEMMA113-CHECK.md`, `lemma113.py`, `lean/` |
-| Lemma 3.3 | exhaustive, $m\le4$; **Lean**: the classes (`cube_classes`) and the isometric cube from Lemma 3.2's conclusion (`lemma33`; `cube_4_3` for C₂) | `lemma113.py`, `lean/` |
-| Lemma 3.4 | **Lean**: for $m=4$ on CAT(0) spaces with the 2-dimensional Jung bound (`lemma34`), by the compactness argument above, with ultralimits built in `Ultra.lean`, shown CAT(0) (`UData.cat0`) and Jung (`UData.jung`); with Theorem A this gives C₂ in Jung form (`jungC2`) | `lean/` |
+| Lemma 3.3 | exhaustive, $m\le4$; **Lean**: the classes (`cube_classes`) and the isometric cube from Lemma 3.2's conclusion (`lemma33`; `cube_4_3` for C₂); **Lean, every $\ell<m$**: the counts in $\mathbb F_2^{m+m}$ and the isometric cube (`lemma33_gen`, `cube_of_gap_zero`) | `lemma113.py`, `lean/` |
+| Lemma 3.4 | **Lean**: for $m=4$ on CAT(0) spaces with the 2-dimensional Jung bound (`lemma34`), by the compactness argument above, with ultralimits built in `Ultra.lean`, shown CAT(0) (`UData.cat0`) and Jung (`UData.jung`); with Theorem A this gives C₂ in Jung form (`jungC2`); **Lean, every $m$, $n$**: from the cube obstruction `NoCube n ℓ` with $\ell<m$ (`lemma34_gen`), so Corollary B in Jung form reduces to `NoCube n ℓ` for one $\ell$ (`jungCn_of_noCube`; `jungC2'` rederives C₂) | `lean/` |
 | Lemma 4.1, vertex laws | exact enumeration, $m=2$, $N\in\{2,4\}$; **Lean**: in full for every $m$, $k$, from Lemma 3.4's gap as a hypothesis (`lemma41_of_gap`) | `r5_ports.py`, `lean/` |
 | Lemma 4.2 | randomised property test; **Lean**: in full, on any metric space, for h ≥ 2s (`round_bound`) | `r5_ports.py`, `lean/` |
 | (P2) | **Lean**: existence, uniqueness and the variance inequality in complete CAT(0) spaces (`CAT0.p2`) | `lean/` |
 | Lemma 5.1 | by hand; each inequality evaluated on trees with exact barycentres (tight; a mutation check fails 72/72); **Lean**: in full, for any γ ≥ 0 (`CAT0.lazy_cesaro`) | `R5-PORTS-CHECK.md`, `lean/` |
-| Theorem A | **Lean**: the assembly in full, from Lemma 3.4's gap as a hypothesis (`theoremA`; bound 5292β for every Γ_k); `jungC2_of_gap` reduces C₂ (Jung form) to that gap. The proof's choice of t is corrected above | `lean/` |
+| Theorem A | **Lean, in full under (U)** (`theoremA_U`, with (U) as `UCond`: free ultrafilters, any scales and base points); the assembly from Lemma 3.4's gap (`theoremA`; bound 5292β for every Γ_k); `jungC2_of_gap` reduces C₂ (Jung form) to that gap. The proof's choice of t is corrected above | `lean/` |
 | Lemma 5.2 | by hand; the involution and the three estimates evaluated on trees; **Lean**: in full, as a graph statement with Γ′ chosen before the space (`lemma52`), bound 54β(1 + 48(1 + γ/t)) | `r5_ports.py`, `lean/` |
 | Prop. 6.1 and the tree bound | proofs; cages up to the Tutte 12-cage; 60 random trees | `cat0_expanders.py` |
 | Corollary B: ultralimit dimension | statement checked at source [Lyt05 via CL10 §2.1, IK24 Prop. 6]; direct proof from [CL10, Thm 1.3] given above | `CITED-FACTS-CHECK.md` |
 | Corollary B: cube filling | R5 §4.4 checked line by line for general CAT(0); every bound exactly tight in the model; **Lean**: tightness for all real $a,b,s,t$, the convexity step, (P1′) (`CAT0.p1_eq`), the rectangle step (`CAT0.rectangle`) and the full filling (`CAT0.cube_fill`, `cube_4_3_fill`) | `CITED-FACTS-CHECK.md`, `cited_facts.py`, `lean/` |
 | Corollary B: Jung constants, simplex vs cube | exact, $n\le7$; **Lean**, all $n$ | `cited_facts.py`, `lean/` |
 | Corollary B: Jung violation, $n=2$ | **Lean**: in any CAT(0) space the vertex tetrahedron of the isometric $Q_3$ has $\mathrm{rad}^2\ge\tfrac34>c_2^2\,\mathrm{diam}^2$ (`cube_4_3_jung`) | `lean/` |
+| Corollary B: Jung violation, every $n$, and Corollary B (Jung form) | **Lean**: for $\ell=2^k\ge n+2$, the $\ell$ weight-one vertices of an isometric $Q_\ell$ (a regular simplex, $\mathrm{diam}^2=2$) have, for every $y$, some squared distance $\ge(\ell-1)/\ell>c_n^2\cdot2$: (P1) applied $k$ times in the filled cube bounds the mean of $d(y,\cdot)^2$ below by the Euclidean variance (`dyadic_var`, `noCube_pow`). With Lemmas 3.2–3.4 for every $m$ this gives Corollary B in Jung form for every $n$ (`jungCn`; `jungCn_esk` in [Esk22]'s terms). The test set is cube vertices only; the filled cube supplies the midpoints |
 | §3: $B_r$ as a class mean | **Lean**: GL-mean = class mean, by orbit–stabilizer (`B_class_mean`) | `lean/` |
 
 Applying Corollary B with $n=2$ (so $\ell=3$) needs only $m=4$, which is exactly the case
@@ -393,7 +394,8 @@ definition (`eskCAT0_iff`, via Bruhat–Tits); $\gamma$ is proved equal to [Esk2
 within a factor in $[1,2]$ of [MN15]'s (`hasBound_iff_esk`, `hasBound_iff_mn`); and the
 finite form of the Jung criterion is checked in [CL10]'s proof of Thm 1.3. `jungC2_esk`
 states C₂ (Jung form) in [Esk22]'s own definitions, as an answer to [Esk22, Q5] on the Jung
-class. What is left to review (short transcriptions of the sources' definitions) is listed
+class; `jungCn_esk` does the same on the $n$-dimensional Jung class for every $n$
+(Corollary B, Jung form). What is left to review (short transcriptions of the sources' definitions) is listed
 in `lean/README.md`, "Definitions to review", and marked **Review:** in the Lean sources.
 
 ## References
