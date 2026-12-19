@@ -827,3 +827,101 @@ def test_lean_files_match_generator(name):
         {"Certificate": lean_certs.main, "Lemma32": lean_certs.main_lemma32}[name]([2, 3, 4])
     path = pathlib.Path(__file__).parent.parent / "lean" / "C2Core" / f"{name}.lean"
     assert buf.getvalue() == path.read_text()
+
+
+# ---- C₂ clouds: Cayley-generator search with certified (b, γ) brackets -------------------
+import cayley_search as cs  # noqa: E402
+
+
+def test_groups_have_the_right_order_and_inverses():
+    for G, n in ((cs.cyclic(12), 12), (cs.dihedral(7), 14), (cs.symmetric(4), 24),
+                 (cs.affine(7), 42), (cs.sl2(5), 120), (cs.psl2(5), 60), (cs.psl2(7), 168)):
+        assert len(G) == n
+        e = G.identity
+        assert all(G.mul[g][G.inv[g]] == e == G.mul[G.inv[g]][g] for g in range(n))
+        assert all(G.mul[e][g] == g for g in range(n))
+
+
+def test_complete_graph_closes_the_bracket_exactly():
+    """Cay(Z_n, Z_n∖0) = K_n: every bound equals (n−1)/n (`complete_bound` has bound 1 with loops)."""
+    for n in (3, 5, 8):
+        G = cs.cyclic(n)
+        c = cs.certify(G, cs.symmetrize(G, range(1, n)))
+        assert c.lower_real == c.upper == F(n - 1, n)
+
+
+def test_routing_closed_form_matches_generic_load_count():
+    rng = random.Random(11)
+    for G in (cs.cyclic(10), cs.dihedral(6), cs.symmetric(4), cs.psl2(5)):
+        for _ in range(3):
+            S = cs.random_generators(G, rng.choice((3, 4)), rng)  # 2 would only give dihedral groups
+            words = cs.geodesic_words(G, S)
+            assert cs.routing_constant(G, S, words) == cs.generic_routing_constant(G, S, words)
+
+
+def test_words_are_geodesic_and_evaluate_correctly():
+    rng = random.Random(12)
+    G = cs.psl2(7)
+    S = cs.random_generators(G, 4, rng)
+    words = cs.geodesic_words(G, S)
+    dist = cx.bfs(cs.cayley(G, S), G.identity)
+    for z, w in enumerate(words):
+        assert cs.evaluate(G, w) == z and len(w) == dist[z]
+
+
+def test_upper_bound_holds_in_every_metric_target():
+    """The routing bound uses only the triangle inequality: trees, the plane, the graph's own
+    path metric and the cone over the graph (a 2-dim CAT(0) space) all obey it."""
+    rng = random.Random(13)
+    for G in (cs.dihedral(8), cs.symmetric(4), cs.affine(5)):
+        S = cs.random_generators(G, 4, rng)
+        adj, c = cs.cayley(G, S), cs.certify(G, S)
+        D = [cx.bfs(adj, s) for s in range(len(adj))]
+        assert c.metric_floor == F(sum(d * d for row in D for d in row), len(adj) ** 2)
+        assert c.metric_floor <= c.upper                    # own path metric, exactly
+        assert cx.cone_ratio(adj) <= c.upper * (1 + 1e-9)   # cone over the graph
+        for _ in range(5):
+            T = cx.random_tree(rng.randint(2, 9), rng)
+            f = [rng.randrange(len(T.adj)) for _ in adj]
+            V, E = cx.energies(adj, lambda i, j: T.dist[f[i]][f[j]] ** 2)
+            assert V <= c.upper * E * (1 + 1e-9)
+            pts = [(rng.gauss(0, 1), rng.gauss(0, 1)) for _ in adj]
+            V, E = cx.energies(adj, lambda i, j: math.dist(pts[i], pts[j]) ** 2)
+            assert V <= c.upper * E * (1 + 1e-9)
+
+
+def test_bracket_is_ordered_and_lower_bound_is_the_fiedler_ratio():
+    rng = random.Random(14)
+    for G in (cs.cyclic(9), cs.dihedral(5), cs.psl2(5)):
+        S = cs.random_generators(G, 4, rng)
+        c = cs.certify(G, S)
+        adj = cs.cayley(G, S)
+        assert c.lower_real <= c.upper
+        assert float(c.lower_real) == pytest.approx(1 / cx.spectral_gap(adj), rel=1e-5)
+        assert c.lower_cone <= float(c.upper) * (1 + 1e-9)
+
+
+def test_cycle_routing_constant_is_the_sum_of_squares():
+    for n in (7, 11):  # odd n: unique geodesics, K = Σ_{z=1}^{(n−1)/2} z²
+        G = cs.cyclic(n)
+        c = cs.certify(G, cs.symmetrize(G, [1]))
+        k = (n - 1) // 2
+        assert c.K == k * (k + 1) * (2 * k + 1) // 6
+        assert c.upper == F(2 * c.K, n)
+
+
+def test_cloud_benchmark_matches_theorem_A_constants():
+    b = cs.cloud_benchmark(F(3, 2), h=4, Q=10**6)
+    assert (b.degree, b.gamma, b.tau_min) == (8, 5292 * F(3, 2), 2592 * 3 // 2)
+    assert b.tau is None and b.log2_divisor > 10**4      # small clouds are not admissible
+    small = cs.cloud_benchmark(F(1, 2), h=1, Q=2 * 2592 * 4 ** (2 * 2592))
+    assert small.gamma == 5292 and small.tau == 2592    # β is raised to 1, as Lean needs β ≥ 1
+
+
+def test_search_ranks_by_certified_upper_bound():
+    rng = random.Random(15)
+    res = cs.search(cs.psl2(5), h=4, trials=12, rng=rng, keep=3)
+    assert len(res) == 3
+    assert [c.upper for c in res] == sorted(c.upper for c in res)
+    assert all(len(c.gens) == 4 and c.lower_real <= c.upper for c in res)
+    assert all(cs.generates(cs.psl2(5), c.gens) for c in res)
