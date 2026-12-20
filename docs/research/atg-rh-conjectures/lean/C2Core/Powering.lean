@@ -62,6 +62,7 @@ theorem eigen_lazy {M : Matrix V V ℝ} {x : V → ℝ} {ν : ℝ}
 
 /-! ### The two energies on `ℝ` -/
 
+omit [DecidableEq V] in
 theorem varE_real {x : V → ℝ} (h0 : ∑ i, x i = 0) :
     varE x = 2 * (∑ i, x i ^ 2) / Fintype.card V := by
   have hs : ∑ i, ∑ j, dist (x i) (x j) ^ 2 = 2 * Fintype.card V * ∑ i, x i ^ 2 := by
