@@ -157,6 +157,14 @@ import C2Core
 #print axioms C2Core.expanderSeqWith_of_cloud_round
 #print axioms C2Core.not_boundOn_of_not_isExpanderSeq
 #print axioms C2Core.lt_of_boundOn_of_not_isExpanderSeq
+#print axioms C2Core.eigen_pow
+#print axioms C2Core.eigen_cesaro
+#print axioms C2Core.eigen_lazy
+#print axioms C2Core.varE_real
+#print axioms C2Core.energy_real
+#print axioms C2Core.bound_of_eigen
+#print axioms C2Core.le_bound_cesaro
+#print axioms C2Core.le_bound_cesaro_lazy
 #print axioms C2Core.le_of_hasBound
 #print axioms C2Core.dist_sq_le_walk
 #print axioms C2Core.step_eq
