@@ -13,7 +13,7 @@ wherever `M` has bound `γ ≥ 0` (`round_bound`), on any metric space.
 
 The note's `h ≤ 4s` only controls the degree; the bound does not need it.
 -/
-import C2Core.Statement
+import C2Core.GraphCore
 
 namespace C2Core
 

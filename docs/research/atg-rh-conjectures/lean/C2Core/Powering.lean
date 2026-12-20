@@ -1,9 +1,10 @@
 /-
 # Lemma 5.1's rate is sharp: on `ℝ`, Cesàro averages gain at most a factor `t`
 
-`roundAmplifier` needs clouds with `exp(Ω(β))` vertices because Lemma 5.1 lowers a bound `γ`
-only to `max{12, 48γ/t}`, so contraction needs walks of length `t ≳ β`, and a port realisation
-needs room for their support (`Realises.rowSupp`). A faster rate, such as `C ρᵗ γ`, would need
+The sufficient parameters of `roundAmplifier` require exponentially many cloud vertices
+for fixed degree: its use of the bound `max{12, 48γ/t}` takes `t ≳ β`, and its support
+upper estimate is exponential in `t`. `Realises.rowSupp` separately bounds cloud size
+below by the actual support. A faster rate, such as `C ρᵗ γ`, would need
 only `t ≈ log β`. It is false on `ℝ`, which lies in every class of interest
 (`real_mem_jungCAT0`), so no argument valid on the class can give it:
 

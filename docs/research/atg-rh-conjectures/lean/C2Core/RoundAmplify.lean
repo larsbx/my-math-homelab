@@ -19,10 +19,12 @@ ports of the cloud, so `Q · S` must be integral: `2τ (4h)^{2τ} ∣ Q`. Roundi
   on a class with no expander sequence every `h`-regular cloud on `Q ≥ 4τ (4h)^{2τ}`
   vertices, `τ ≥ 1752`, has every bound `β > τ / 1752`, i.e. `β ≳ log₂ Q / (3504 log₂ 4h)`.
 
-What rounding cannot remove is the *size*. `Realises.rowSupp`: any port involution that
-realises a matrix needs `|W|` at least its row support. A Cesàro average of walks of length
-`t ≥ 3504 β` on a graph of girth `> 2t` has row support `≥ (b − 1)ᵗ` (a ball of radius `t`); so every
-replace-the-Cesàro-average step, rounded or not, needs a cloud with `exp(Ω(β))` vertices.
+The stated sufficient size requirement is exponential in `β` for fixed degree.
+`Realises.rowSupp` also proves a necessary bound by the *actual* row support, not by
+the upper estimate `t (2b)^t`. On simple regular bases of degree `b ≥ 3` and girth
+`> 2t`, a separate ball-counting argument gives support at least `(b - 1)^t`;
+this conditional observation is not formalized in this file. The support theorem
+alone does not assert an exponential lower bound for every base graph or realization.
 -/
 import C2Core.Amplify
 import C2Core.Rounding

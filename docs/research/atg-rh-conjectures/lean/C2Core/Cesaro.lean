@@ -15,7 +15,7 @@ Proof as in the note, in unnormalised sums (`n = |V|`):
 * **Laziness** (`CAT0.lazy_energy`): `∑ G_{ij} d(x^g_i, x^g_j)² ≤ 4 e_g`.
 * **Assembly**: `∑ d(xᵢ, xⱼ)² ≤ n (6 D_g + 12 γ e_g)`, and the cases `γ ≤ t/4`, `γ > t/4`.
 -/
-import C2Core.Statement
+import C2Core.GraphCore
 import C2Core.Bary
 
 namespace C2Core
