@@ -33,6 +33,11 @@ import C2Core.SlowCloud
 import C2Core.Cartesian
 import C2Core.TwoMap
 import C2Core.AdditiveAmplify
+import C2Core.FixedCalculusObstruction
+import C2Core.TwoMapProduct
+import C2Core.TensorProduct
+import C2Core.TensorGraph
+import C2Core.ProductCounterexamples
 import C2Core.SparseStep
 import C2Core.Lemma41
 import C2Core.VertexLaw

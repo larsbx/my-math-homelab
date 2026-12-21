@@ -11,6 +11,8 @@ on:
       - "docs/research/atg-rh-conjectures/checks/axiom_audit.py"
       - "docs/research/atg-rh-conjectures/checks/small_cloud_obstruction.py"
       - "docs/research/atg-rh-conjectures/checks/test_small_cloud_obstruction.py"
+      - "docs/research/atg-rh-conjectures/checks/fixed_calculus_obstruction.py"
+      - "docs/research/atg-rh-conjectures/checks/test_fixed_calculus_obstruction.py"
       - ".github/workflows/c2-lean.yml"
   push:
     branches: [main]
@@ -20,6 +22,8 @@ on:
       - "docs/research/atg-rh-conjectures/checks/axiom_audit.py"
       - "docs/research/atg-rh-conjectures/checks/small_cloud_obstruction.py"
       - "docs/research/atg-rh-conjectures/checks/test_small_cloud_obstruction.py"
+      - "docs/research/atg-rh-conjectures/checks/fixed_calculus_obstruction.py"
+      - "docs/research/atg-rh-conjectures/checks/test_fixed_calculus_obstruction.py"
       - ".github/workflows/c2-lean.yml"
   workflow_dispatch:
 
@@ -63,7 +67,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m pip install pytest
-          python3 -m pytest -q ../checks/test_small_cloud_obstruction.py
+          python3 -m pytest -q ../checks/test_small_cloud_obstruction.py ../checks/test_fixed_calculus_obstruction.py
       - name: Exact small-cloud witnesses and negative controls
         run: |
           set -euo pipefail
@@ -73,6 +77,8 @@ jobs:
           python3 ../checks/small_cloud_obstruction.py --family fixed_degree --n 4 --q 20 \
             --coefficient 1 --additive 100 > "$RUNNER_TEMP/c2-fixed-degree.json"
           python3 ../checks/small_cloud_obstruction.py --verify "$RUNNER_TEMP/c2-fixed-degree.json"
+          python3 ../checks/fixed_calculus_obstruction.py > "$RUNNER_TEMP/c2-fixed-calculus.json"
+          python3 ../checks/fixed_calculus_obstruction.py --verify "$RUNNER_TEMP/c2-fixed-calculus.json"
       - name: No sorry in sources
         run: |
           set -euo pipefail
