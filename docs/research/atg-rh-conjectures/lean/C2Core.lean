@@ -39,6 +39,13 @@ import C2Core.TwoMapProduct
 import C2Core.TensorProduct
 import C2Core.TensorGraph
 import C2Core.ProductCounterexamples
+import C2Core.ReflectingPath
+import C2Core.PathMoments
+import C2Core.PathPortWitness
+import C2Core.ZigzagGraph
+import C2Core.FixedDegreeObstruction
+import C2Core.RoundingUpper
+import C2Core.FixedDegreeRounded
 import C2Core.SparseStep
 import C2Core.Lemma41
 import C2Core.VertexLaw

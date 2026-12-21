@@ -378,3 +378,87 @@ import C2Core
 #print axioms C2Core.lemma34_U
 #print axioms C2Core.theoremA_U
 #print axioms C2Core.uCond_of_noCube
+
+-- ReflectingPath
+#print axioms C2Core.ReflectingPath.neighborCount_le_two
+#print axioms C2Core.ReflectingPath.adjacency_symm
+#print axioms C2Core.ReflectingPath.sum_next
+#print axioms C2Core.ReflectingPath.sum_prev
+#print axioms C2Core.ReflectingPath.adjacency_row
+#print axioms C2Core.ReflectingPath.graph_A
+#print axioms C2Core.ReflectingPath.adjacency_diag
+#print axioms C2Core.ReflectingPath.adjacency_offdiag
+#print axioms C2Core.ReflectingPath.edgeSum_nonneg
+#print axioms C2Core.ReflectingPath.energy_graph
+#print axioms C2Core.ReflectingPath.energy_affine
+#print axioms C2Core.ReflectingPath.dist_sq_le_edgeSum
+#print axioms C2Core.ReflectingPath.varE_le_edgeSum
+#print axioms C2Core.ReflectingPath.hasBound_half
+#print axioms C2Core.ReflectingPath.hasBound
+#print axioms C2Core.ReflectingPath.hasBound_two
+
+-- PathMoments
+#print axioms C2Core.varE_comp_equiv
+#print axioms C2Core.ReflectingPath.sum_coord
+#print axioms C2Core.ReflectingPath.sum_coord_sq
+#print axioms C2Core.ReflectingPath.varE_real_moments
+#print axioms C2Core.ReflectingPath.varE_affine_grid
+
+-- PathPortWitness
+#print axioms C2Core.PathPortWitness.step_involutive
+#print axioms C2Core.PathPortWitness.matching_apply
+#print axioms C2Core.PathPortWitness.matching_involutive
+#print axioms C2Core.PathPortWitness.ports_card
+#print axioms C2Core.PathPortWitness.realises
+#print axioms C2Core.PathPortWitness.witness_matching
+
+-- ZigzagGraph
+#print axioms C2Core.HasTwoMapBound.reindex
+#print axioms C2Core.zigzagGraph_M
+#print axioms C2Core.zigzagGraph_twoMap_bound
+#print axioms C2Core.exists_zigzagGraph_twoMap
+#print axioms C2Core.exists_lazy_zigzagGraph
+
+-- FixedDegreeObstruction
+#print axioms C2Core.FixedDegree.input_bounds
+#print axioms C2Core.FixedDegree.energy_inner_slices
+#print axioms C2Core.FixedDegree.varE_witness
+#print axioms C2Core.FixedDegree.varE_witness_pos
+#print axioms C2Core.FixedDegree.energy_inner_witness
+#print axioms C2Core.FixedDegree.energy_replacement_witness
+#print axioms C2Core.FixedDegree.replacement_lower
+#print axioms C2Core.FixedDegree.zigzag_lower
+#print axioms C2Core.FixedDegree.choose_parameters_above
+#print axioms C2Core.FixedDegree.no_uniform_replacement
+#print axioms C2Core.FixedDegree.no_uniform_zigzag
+#print axioms C2Core.FixedDegree.no_uniform_replacement_after_cesaro
+#print axioms C2Core.FixedDegree.no_uniform_zigzag_after_cesaro
+#print axioms C2Core.FixedDegree.replacementGraph_M
+#print axioms C2Core.FixedDegree.zigzagRegGraph_M
+#print axioms C2Core.FixedDegree.replacementGraph_bound_iff
+#print axioms C2Core.FixedDegree.zigzagRegGraph_bound_iff
+#print axioms C2Core.FixedDegree.replacementGraph_lower
+#print axioms C2Core.FixedDegree.zigzagRegGraph_lower
+#print axioms C2Core.FixedDegree.no_uniform_replacementGraph
+#print axioms C2Core.FixedDegree.no_uniform_zigzagRegGraph
+#print axioms C2Core.FixedDegree.concrete_input_bounds
+#print axioms C2Core.FixedDegree.concrete_replacement_counterexample
+#print axioms C2Core.FixedDegree.concrete_zigzag_counterexample
+
+-- RoundingUpper
+#print axioms C2Core.ceilArcs_le_of_integral
+#print axioms C2Core.energy_round_le_of_integral
+#print axioms C2Core.HasBound.of_round_integral
+#print axioms C2Core.energy_round_cesaro_le
+#print axioms C2Core.HasBound.of_round_cesaro
+#print axioms C2Core.energy_additivePrep_le
+#print axioms C2Core.HasBound.of_additivePrep
+
+-- FixedDegreeRounded
+#print axioms C2Core.FixedDegree.rounded_replacement_lower
+#print axioms C2Core.FixedDegree.rounded_zigzag_lower
+#print axioms C2Core.FixedDegree.no_uniform_rounded_replacement
+#print axioms C2Core.FixedDegree.no_uniform_rounded_zigzag
+#print axioms C2Core.FixedDegree.concrete_rounded_input_bounds
+#print axioms C2Core.FixedDegree.concrete_rounded_replacement_counterexample
+#print axioms C2Core.FixedDegree.concrete_rounded_zigzag_counterexample
