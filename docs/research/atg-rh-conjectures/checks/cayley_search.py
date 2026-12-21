@@ -23,6 +23,8 @@ CAT(0) and in the Jung class (`real_mem_jungCAT0`):
                 certificate (valid in all metric spaces) can go below it.
 
 So lower_real, lower_cone ≤ β(H, JungCAT0 2) ≤ upper, and metric_floor ≤ upper.
+The upper certificate can never make a cloud admissible for `roundAmplifier`, whatever the
+group (`routing_floor`, Lean): once Q ≥ 4τ(4h)^{2τ}, any routing bound is ≥ 2τ² > 2τ/3504.
 Graphs are adjacency lists of frozensets, as in `cat0_expanders`. Stdlib only.
 """
 from __future__ import annotations
