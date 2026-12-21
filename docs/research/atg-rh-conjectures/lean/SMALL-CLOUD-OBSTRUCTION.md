@@ -1,5 +1,11 @@
 # Small-cloud amplification: the product must be specified more narrowly
 
+**Historical proposal record for PR #57.** The local continuation in
+[SMALL-CLOUD-CONTINUATION.md](SMALL-CLOUD-CONTINUATION.md) adds a fixed-length
+post-calculus obstruction, formalizes the two-map zig-zag inequality, and
+derives a CAT(0) tensor bound with an exact regular-graph realization. Its
+verification receipt is separate from the original 81-endpoint receipt below.
+
 **Research continuation, 20 December 2026.** The proposed one-step inequality
 `γ(Γ′) ≤ aκ + c(β)`, with `a < 1`, is incompatible with the standard zig-zag
 and balanced replacement products. Moreover, allowing an arbitrary absolute
