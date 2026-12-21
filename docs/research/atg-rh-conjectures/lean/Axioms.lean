@@ -245,6 +245,12 @@ import C2Core
 #print axioms C2Core.Routing.sum_le
 #print axioms C2Core.hasBound_of_routing
 #print axioms C2Core.boundOn_of_routing
+#print axioms C2Core.Routing.sum_load
+#print axioms C2Core.Routing.arc_of_step
+#print axioms C2Core.card_reach_le
+#print axioms C2Core.path_mem_reach
+#print axioms C2Core.card_short_le
+#print axioms C2Core.routing_floor
 #print axioms C2Core.pointGraph_bound
 #print axioms C2Core.B_nonneg
 #print axioms C2Core.exists_class_pairs
