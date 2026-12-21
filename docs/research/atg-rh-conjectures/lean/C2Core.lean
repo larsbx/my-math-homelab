@@ -16,6 +16,7 @@ import C2Core.Fill
 import C2Core.CubeFill
 import C2Core.Jung
 import C2Core.ClassMean
+import C2Core.GraphCore
 import C2Core.Statement
 import C2Core.Bary
 import C2Core.Cesaro
@@ -25,6 +26,13 @@ import C2Core.Amplify
 import C2Core.Routing
 import C2Core.Rounding
 import C2Core.RoundAmplify
+import C2Core.Powering
+import C2Core.Projection
+import C2Core.ProjectionExamples
+import C2Core.SlowCloud
+import C2Core.Cartesian
+import C2Core.TwoMap
+import C2Core.AdditiveAmplify
 import C2Core.SparseStep
 import C2Core.Lemma41
 import C2Core.VertexLaw

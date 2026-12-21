@@ -18,6 +18,7 @@ exists, so no constant here needs to match the note.
 import C2Core.VertexLaw
 import C2Core.Rounding
 import C2Core.Amplify
+import C2Core.Statement
 
 namespace C2Core
 

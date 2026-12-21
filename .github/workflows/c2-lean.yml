@@ -9,6 +9,8 @@ on:
       - "docs/research/atg-rh-conjectures/lean/**"
       - "docs/research/atg-rh-conjectures/Statements.lean"
       - "docs/research/atg-rh-conjectures/checks/axiom_audit.py"
+      - "docs/research/atg-rh-conjectures/checks/small_cloud_obstruction.py"
+      - "docs/research/atg-rh-conjectures/checks/test_small_cloud_obstruction.py"
       - ".github/workflows/c2-lean.yml"
   push:
     branches: [main]
@@ -16,6 +18,8 @@ on:
       - "docs/research/atg-rh-conjectures/lean/**"
       - "docs/research/atg-rh-conjectures/Statements.lean"
       - "docs/research/atg-rh-conjectures/checks/axiom_audit.py"
+      - "docs/research/atg-rh-conjectures/checks/small_cloud_obstruction.py"
+      - "docs/research/atg-rh-conjectures/checks/test_small_cloud_obstruction.py"
       - ".github/workflows/c2-lean.yml"
   workflow_dispatch:
 
@@ -55,6 +59,20 @@ jobs:
           key: c2-lake-${{ hashFiles('docs/research/atg-rh-conjectures/lean/lake-manifest.json', 'docs/research/atg-rh-conjectures/lean/lean-toolchain') }}
       - name: Fetch prebuilt Mathlib
         run: lake exe cache get
+      - name: Exact counterexample regression tests
+        run: |
+          set -euo pipefail
+          python3 -m pip install pytest
+          python3 -m pytest -q ../checks/test_small_cloud_obstruction.py
+      - name: Exact small-cloud witnesses and negative controls
+        run: |
+          set -euo pipefail
+          python3 ../checks/small_cloud_obstruction.py --family projection --q 20 \
+            --coefficient 1/2 --additive 2 > "$RUNNER_TEMP/c2-projection.json"
+          python3 ../checks/small_cloud_obstruction.py --verify "$RUNNER_TEMP/c2-projection.json"
+          python3 ../checks/small_cloud_obstruction.py --family fixed_degree --n 4 --q 20 \
+            --coefficient 1 --additive 100 > "$RUNNER_TEMP/c2-fixed-degree.json"
+          python3 ../checks/small_cloud_obstruction.py --verify "$RUNNER_TEMP/c2-fixed-degree.json"
       - name: No sorry in sources
         run: |
           set -euo pipefail
