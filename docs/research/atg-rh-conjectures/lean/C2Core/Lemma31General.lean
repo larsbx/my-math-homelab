@@ -31,10 +31,10 @@ def C (m r s : ℕ) : Finset (Fin (m + m)) := iv (m + m) 0 (m - r - s) ∪ iv (m
 /-- `D = K + R₀ + S₁ = [0, m−s) ∪ [m+r, m+r+s)`. -/
 def D (m r s : ℕ) : Finset (Fin (m + m)) := iv (m + m) 0 (m - s) ∪ iv (m + m) (m + r) (m + r + s)
 
+theorem cA (m : ℕ) : (A m).card = m := by rw [A, card_iv (by omega)]; omega
+
 variable {m r s : ℕ} (h : r + s ≤ m)
 include h
-
-theorem cA : (A m).card = m := by rw [A, card_iv (by omega)]; omega
 
 theorem cB : (B' m r s).card = m := by
   rw [B', card_iv2 (by omega) (by omega) (by omega)]; omega
@@ -82,12 +82,12 @@ theorem lemma31 (S : MidpointSpace X) {m r s : ℕ} (h : r + s ≤ m) (f : Sub (
     (hz : ClassR m s z) : B f x ≤ B f y + B f z := by
   have hq := B_quad S f (coordSub (A m)) (coordSub (B' m r s)) (coordSub (C m r s))
     (coordSub (D m r s))
-  rw [B_class f (classR_coord (cA h) (cC h) (uAC h)) hx,
+  rw [B_class f (classR_coord (cA m) (cC h) (uAC h)) hx,
     B_class f (classR_coord (cB h) (cD h) (uBD h)) hx,
-    B_class f (classR_coord (cA h) (cB h) (uAB h)) hy,
+    B_class f (classR_coord (cA m) (cB h) (uAB h)) hy,
     B_class f (classR_coord (cB h) (cC h) (uBC h)) hz,
     B_class f (classR_coord (cC h) (cD h) (uCD h)) hy,
-    B_class f (classR_coord (cD h) (cA h) (uDA h)) hz] at hq
+    B_class f (classR_coord (cD h) (cA m) (uDA h)) hz] at hq
   linarith
 
 /-- **Lemma 3.1, second half.** `B_r ≤ r B₁` for `1 ≤ r ≤ m`. -/
@@ -99,7 +99,7 @@ theorem lemma31_linear (S : MidpointSpace X) {m : ℕ} (f : Sub (m + m) → X) {
   | succ r hr ih =>
     intro hm x hx
     have hstd : ClassR m r (coordSub (A m), coordSub (B' m r 0)) :=
-      classR_coord (cA (r := r) (s := 0) (by omega)) (cB (by omega)) (uAB (by omega))
+      classR_coord (cA m) (cB (by omega)) (uAB (by omega))
     have h1 := lemma31 S (r := r) (s := 1) (by omega) f hx hstd hy
     have h2 := ih (by omega) _ hstd
     push_cast
