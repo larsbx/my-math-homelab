@@ -193,6 +193,12 @@ column outside it. $\square$
 - By T, with $F=\varnothing$ and length $2r<2m$, $\varphi$ is constant. It therefore
   equals $B_r=r$. $\square$
 
+*Formal status.* Lean proves Lemma 3.2 for every $m$ by a different connectivity argument,
+so Claim T is not needed: the stabiliser of the base pair and one $(\star)$-move generate
+$\mathrm{GL}(2m,\mathbb F_2)$ by Steinberg commutators (`generate`, `lemma32_gen`), and the
+averaging step finishes as above (`lemma32_full_gen`). Lemma 3.1 is proved for every type
+$(r,s)$ (`lemma31`, `lemma31_linear`).
+
 **Lemma 3.3 (cube).** Under the conclusion of Lemma 3.2, $f$ contains an isometric $Q_\ell$.
 
 *Proof.* Take independent columns $a_1,b_1,\dots,a_\ell,b_\ell,c_1,\dots,c_{m-\ell}$; their
@@ -365,7 +371,7 @@ also proved in `lean/` (Lean 4 + Mathlib, kernel-checked, standard axioms only; 
 | Step | How | Where |
 | --- | --- | --- |
 | Lemma 2.1 | by hand; **Lean** (`quad_ineq`, `quad_eq`, from (P1) and unique midpoints; CAT(0) spaces have both, `CAT0.midpointSpace`) | §2, `lean/` |
-| Lemma 3.1, its Hilbert value and building sharpness | exact rational computation, $m\le6$; proof; **Lean** for type $(k,1)$ (`CoordCert.step_le`) | `CAT0-EXPANDER-TEST.md` |
+| Lemma 3.1, its Hilbert value and building sharpness | exact rational computation, $m\le6$; proof; **Lean** for type $(k,1)$ (`CoordCert.step_le`) and for every type $(r,s)$ on $\mathrm{Gr}(m,\mathbb F_2^{2m})$, with $B_r\le rB_1$ (`lemma31`, `lemma31_linear`) | `CAT0-EXPANDER-TEST.md` |
 | Lemma 3.2, connectivity | exhaustive tuple-move BFS ($n=4,6$), union-find ($m=2$), $\mathrm{GL}(2m,2)$ transvection certificate ($m\le4$), with controls; **Lean**: for $m\le4$ and every class, the certificate ⟨Stab gens, g⟩ = GL(2m, 2) and the whole reduction (transitivity, invariance, orbit argument), so δ is constant on class r (`lemma32_m_r`); and the averaging step, so B₁ = 1, B_m = m give d² = r on class r for maps into any `MidpointSpace` (`lemma32_full_m`); **Lean, every $m$**: generation by Steinberg commutators instead of a certificate (`lemma32_full_gen`) | `LEMMA113-CHECK.md`, `lemma113.py`, `lean/` |
 | Lemma 3.3 | exhaustive, $m\le4$; **Lean**: the classes (`cube_classes`) and the isometric cube from Lemma 3.2's conclusion (`lemma33`; `cube_4_3` for C₂); **Lean, every $\ell<m$**: the counts in $\mathbb F_2^{m+m}$ and the isometric cube (`lemma33_gen`, `cube_of_gap_zero`) | `lemma113.py`, `lean/` |
 | Lemma 3.4 | **Lean**: for $m=4$ on CAT(0) spaces with the 2-dimensional Jung bound (`lemma34`), by the compactness argument above, with ultralimits built in `Ultra.lean`, shown CAT(0) (`UData.cat0`) and Jung (`UData.jung`); with Theorem A this gives C₂ in Jung form (`jungC2`); **Lean, every $m$, $n$**: from the cube obstruction `NoCube n ℓ` with $\ell<m$ (`lemma34_gen`), so Corollary B in Jung form reduces to `NoCube n ℓ` for one $\ell$ (`jungCn_of_noCube`; `jungC2'` rederives C₂) | `lean/` |

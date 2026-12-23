@@ -378,3 +378,7 @@ import C2Core
 #print axioms C2Core.lemma34_U
 #print axioms C2Core.theoremA_U
 #print axioms C2Core.uCond_of_noCube
+#print axioms C2Core.lemma31
+#print axioms C2Core.lemma31_linear
+#print axioms C2Core.IsExpanderSeq.mono
+#print axioms C2Core.corollaryB_of_jung

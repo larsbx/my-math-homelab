@@ -12,11 +12,11 @@ why it matters, and where to start. Proved results are listed in [README.md](REA
 
 | # | Gap | Needed for | Status / next step |
 | --- | --- | --- | --- |
-| F1 | **dim ≤ n ⇒ Jung bound** (Lang–Schroeder 1997; one half of CL10 Thm 1.3), with Kleiner's geometric dimension | Corollary B stated with *dimension* rather than the Jung bound. Without it, the Lean theorems are about `JungCAT0 n` | Cited. Plan in [KLEINER-PLAN.md](KLEINER-PLAN.md): K0 sources → K1 typed hypothesis (≈ 1 day) → K2–K4 angles, links, cones, CAT(1), Lang–Schroeder (months) |
+| F1 | **dim ≤ n ⇒ Jung bound** (Lang–Schroeder 1997; one half of CL10 Thm 1.3), with Kleiner's geometric dimension | Corollary B stated with *dimension* rather than the Jung bound. Without it, the Lean theorems are about `JungCAT0 n` | Cited. Plan in [KLEINER-PLAN.md](KLEINER-PLAN.md): K0 sources → K1 typed hypothesis (≈ 1 day) → K2–K4 angles, links, cones, CAT(1), Lang–Schroeder (months). **K1 done** (`corollaryB_of_jung`): for any dimension predicate `D`, the implication `D ⇒ JungBound n` on complete CAT(0) spaces is now the only hypothesis; fixing `D` as Kleiner's geometric dimension waits on K0 |
 | F2 | Kleiner's geometric dimension = sup of topological dimensions of compact subsets | Reading "dim" as topological dimension | Cited, only as quoted by CL10. Optional milestone K5; Mathlib has no covering dimension or Lebesgue covering theorem |
-| F3 | Lemma 3.1 for all types, B_{r+s} ≤ B_r + B_s | Completeness of the note's §3 only; the proof uses type (k, 1) | Not formalized. Average Lemma 2.1 over (r, s) quadrilaterals as in `CoordCert.step_le` |
+| F3 | Lemma 3.1 for all types, B_{r+s} ≤ B_r + B_s | Completeness of the note's §3 only; the proof uses type (k, 1) | **Closed.** `lemma31`: `B_{r+s} ≤ B_r + B_s` for every `r + s ≤ m` on `Gr(m, 𝔽₂^{2m})`, by the note's quadrilateral `K+R_i+S_j` averaged over `GL`; `lemma31_linear`: `B_r ≤ r B₁` |
 | F4 | Full Flat Triangle Lemma (interior points, isometric convex hull) | Nothing in the proof: only the side-to-side form (`CAT0.p1_eq`) is used | Not formalized |
-| F5 | The note's Lemma 3.2 proof (Claim T, tuple moves) as written | Nothing: Lean uses a different proof (Steinberg commutators, `GenCert.generate`) | The note's §3 could cite the Lean argument instead |
+| F5 | The note's Lemma 3.2 proof (Claim T, tuple moves) as written | Nothing: Lean uses a different proof (Steinberg commutators, `GenCert.generate`) | **Closed.** Lemma 3.2 is proved for every `m` by Steinberg generation (`lemma32_full_gen`); the note's §3 now cites this route, so Claim T is not needed |
 
 ## 2. Definitions awaiting independent human review
 
