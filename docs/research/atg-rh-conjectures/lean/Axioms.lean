@@ -378,3 +378,13 @@ import C2Core
 #print axioms C2Core.lemma34_U
 #print axioms C2Core.theoremA_U
 #print axioms C2Core.uCond_of_noCube
+#print axioms C2Core.lemma31
+#print axioms C2Core.lemma31_linear
+#print axioms C2Core.IsExpanderSeq.mono
+#print axioms C2Core.corollaryB_of_jung
+#print axioms C2Core.monoWalk_step
+#print axioms C2Core.monoWalk_inj
+#print axioms C2Core.monoRouting_count
+#print axioms C2Core.monoRouting_load_le
+#print axioms C2Core.hasBound_of_path
+#print axioms C2Core.boundOn_of_path

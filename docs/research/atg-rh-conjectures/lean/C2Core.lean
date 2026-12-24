@@ -9,6 +9,7 @@ import C2Core.Reduction
 import C2Core.Lemma32
 import C2Core.Averaging
 import C2Core.Lemma32General
+import C2Core.Lemma31General
 import C2Core.Lemma33
 import C2Core.CAT0
 import C2Core.Flat
@@ -25,6 +26,7 @@ import C2Core.Lemma52
 import C2Core.Amplify
 import C2Core.Routing
 import C2Core.RoutingFloor
+import C2Core.PathRouting
 import C2Core.Rounding
 import C2Core.RoundAmplify
 import C2Core.Powering
@@ -55,3 +57,4 @@ import C2Core.Plane
 import C2Core.CN
 import C2Core.Literature
 import C2Core.JungGeneral
+import C2Core.DimensionForm
