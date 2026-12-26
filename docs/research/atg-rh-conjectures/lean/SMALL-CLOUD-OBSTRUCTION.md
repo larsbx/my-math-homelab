@@ -230,7 +230,7 @@ rescue the unrestricted assertion.
 This section is an analytic proof with independently recomputed exact
 finite certificates. The general reflecting-path formulas and their
 unbounded-parameter argument are **not claimed as Lean theorems** in
-this continuation. The all-cloud universal obstruction is separately
+this continuation; they were proved later, in `FixedDegreeObstruction.lean` and `PathSharp.lean`. The all-cloud universal obstruction is separately
 formalized using the simpler family of Section 3.
 
 ### Two concrete refutations

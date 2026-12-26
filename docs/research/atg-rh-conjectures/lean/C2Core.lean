@@ -13,6 +13,9 @@ import C2Core.Lemma31General
 import C2Core.Lemma33
 import C2Core.CAT0
 import C2Core.Flat
+import C2Core.FlatTriangle
+import C2Core.Angle
+import C2Core.AngleMetric
 import C2Core.Fill
 import C2Core.CubeFill
 import C2Core.Jung
@@ -41,6 +44,14 @@ import C2Core.TwoMapProduct
 import C2Core.TensorProduct
 import C2Core.TensorGraph
 import C2Core.ProductCounterexamples
+import C2Core.ReflectingPath
+import C2Core.PathMoments
+import C2Core.PathPortWitness
+import C2Core.ZigzagGraph
+import C2Core.FixedDegreeObstruction
+import C2Core.RoundingUpper
+import C2Core.FixedDegreeRounded
+import C2Core.PathSharp
 import C2Core.SparseStep
 import C2Core.Lemma41
 import C2Core.VertexLaw
@@ -50,6 +61,7 @@ import C2Core.UltraCAT0
 import C2Core.UltraJung
 import C2Core.Lemma34
 import C2Core.Lemma34General
+import C2Core.IzekiNayatani
 import C2Core.Trees
 import C2Core.Tripod
 import C2Core.Normed

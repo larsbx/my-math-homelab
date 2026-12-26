@@ -1,6 +1,6 @@
 # Plan: removing the last citation (Jung bound ⇐ geometric dimension)
 
-**Status:** plan only, nothing formalized yet. Statements marked *(source)* are as quoted by
+**Status:** K1 and K2 are formalized (`DimensionForm.lean`; `Angle.lean`, `AngleMetric.lean`); K0, K3 and K4 are not. Statements marked *(source)* are as quoted by
 CL10 and have not been checked against Kleiner 1999 or Lang–Schroeder 1997; milestone K0
 checks them first.
 
@@ -52,7 +52,8 @@ proof.
   `corollaryB_of_LS : (∀ X, CAT0 X → CompleteSpace X → GeomDimLE n X → JungBound n X) →
   IsExpanderSeq {X | CAT0 ∧ complete ∧ GeomDimLE n}`. This turns the citation into one
   explicit Lean hypothesis, reviewable on its own.
-- **K2 — angles (1–2 weeks).** Alexandrov angle in CAT(0) spaces (monotone limit of
+- **K2 — angles. Done.** `CAT0.tendsto_cosAngle`, `CAT0.alexAngle_le`,
+  `CAT0.alexAngle_triangle`, `CAT0.first_variation`. Alexandrov angle in CAT(0) spaces (monotone limit of
   comparison angles), angle ≤ comparison angle, triangle inequality for angles, first
   variation of distance.
 - **K3 — links and cones (several weeks).** Space of directions Σ_x (germs, angle metric,
