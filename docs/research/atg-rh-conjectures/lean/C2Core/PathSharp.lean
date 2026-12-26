@@ -80,11 +80,11 @@ theorem sum_cut {N : ℕ} (k : ℕ) (hk : k + 1 < N) :
 
 theorem monoWalk_up {i j k u : ℕ} (h0 : monoWalk i j k = u)
     (h1 : monoWalk i j (k + 1) = u + 1) : i ≤ u ∧ u < j := by
-  unfold monoWalk gap at *; split_ifs at * <;> omega
+  unfold monoWalk at *; split_ifs at * <;> omega
 
 theorem monoWalk_down {i j k u : ℕ} (h0 : monoWalk i j k = u + 1)
     (h1 : monoWalk i j (k + 1) = u) : j ≤ u ∧ u < i := by
-  unfold monoWalk gap at *; split_ifs at * <;> omega
+  unfold monoWalk at *; split_ifs at * <;> omega
 
 /-- The contribution of the walk `i → j` to the load of the arc `(u, v)`. -/
 def arcLoad {N : ℕ} (i j u v : Fin N) : ℕ :=

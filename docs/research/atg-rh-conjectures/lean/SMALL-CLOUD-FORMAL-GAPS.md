@@ -99,7 +99,8 @@ For zig-zag, the formal proof uses the existing matching-invariance estimate
 This is one eighth of the replacement ratio. The sharper formula
 `E_zigzag(f) = (2nQ−n−2)/(nQ)` remains an exact rational replay result in
 `checks/small_cloud_obstruction.py`; this continuation does not claim a Lean
-proof of that sharper equality.
+proof of that sharper equality. It was proved later:
+`FixedDegree.energy_zigzag_witness` in `PathSharp.lean`.
 
 ## 3. No uniform affine coefficient, even at cloud degree two
 
@@ -327,4 +328,4 @@ an adequate estimate and degree reduction. The existing `Amplifier`,
 interfaces for such a result. The routing floor from PR #58 is already
 formalized and is not counted again as new work here. The general sharp
 path-routing loads and the exact zig-zag path energy are also not claimed
-as newly formalized results.
+as newly formalized results here; `PathSharp.lean` proves both.

@@ -378,9 +378,13 @@ claim is made.
 3. **Parameterized fixed-degree formalization.** Convert the reflecting-path
    routing/load and witness formulas into general Lean theorems. Existing
    exact finite certificates and the analytic argument remain separate evidence.
+   **Done:** `ReflectingPath.lean` to `FixedDegreeObstruction.lean`, with the sharp loads and
+   the exact zig-zag energy in `PathSharp.lean`.
 4. **An optional restricted-target branch.** Formalize the uniform
    Izeki–Nayatani comparison and its graph normalization before applying a
    classical spectral construction to that explicitly smaller class.
+   **Done:** `IzekiNayatani.lean` (`HasBound.of_IN`, `isExpanderSeq_IN_of_real`), for
+   regular multigraphs with loops.
 
 M7 remains open. No new admissible small cloud, degree-reducing amplifier,
 or completed small-cloud expander construction is claimed.

@@ -507,7 +507,7 @@ import C2Core
 #print axioms C2Core.cosCmp_sub_le_alg
 #print axioms C2Core.CAT0.cosAngle_comm
 #print axioms C2Core.CAT0.alexAngle_comm
-#print axioms C2Core.CAT0.cosCmp_sub_le
+#print axioms C2Core.cosCmp_sub_le
 #print axioms C2Core.CAT0.tendsto_cosCmp_left
 #print axioms C2Core.CAT0.first_variation
 #print axioms C2Core.CAT0.cosAngle_self

@@ -6,7 +6,7 @@ What the space of directions needs from angles, in a CAT(0) space:
 * `CAT0.cosAngle_comm`, `CAT0.cosAngle_self`: symmetry, and angle `0` from a geodesic to itself.
 * **`CAT0.alexAngle_triangle`**: `∠(γ₁, γ₃) ≤ ∠(γ₁, γ₂) + ∠(γ₂, γ₃)` [BH, I.1.14]. So the angle is a
   pseudometric on geodesics issuing from one point.
-* `CAT0.cosCmp_sub_le`: `cosCmp s t − s/(2t) ≤ cosCmp s (d(x, z))`, so the angle can be read off with
+* `cosCmp_sub_le`: `cosCmp s t − s/(2t) ≤ cosCmp s (d(x, z))`, so the angle can be read off with
   one endpoint fixed (`CAT0.tendsto_cosCmp_left`) [BH, II.3.5].
 * **`CAT0.first_variation`**: `(d(x, z) − d(γ s, z))/s → cos ∠` as `s → 0⁺` [BH, II.3.6].
 
@@ -57,7 +57,7 @@ theorem midpoint_config (a b k : ℝ) :
   · linear_combination (-4 * B ^ 2 * k ^ 2) * hC + (4 * A ^ 2 * k ^ 2) * hD
   · linear_combination (-12 * B ^ 2 * k ^ 2) * hC + (4 * A ^ 2 * k ^ 2) * hD
 
-/-- The arithmetic of `CAT0.cosCmp_sub_le`: `D = d(γ s, σ t)`, `d = d(γ s, z)`, `b = d(x, z)`. First
+/-- The arithmetic of `cosCmp_sub_le`: `D = d(γ s, σ t)`, `d = d(γ s, z)`, `b = d(x, z)`. First
 `D ≤ t − s(c − e)`, then `d ≤ D + b − t` in the law of cosines for `q`. -/
 theorem cosCmp_sub_le_alg {s t b c e q D d : ℝ} (ht : 0 < t) (hb : 0 < b) (he : 0 < e)
     (hse : s = 2 * t * e) (hD0 : 0 ≤ D) (hd0 : 0 ≤ d) (d1 : D ^ 2 = s ^ 2 + t ^ 2 - 2 * s * t * c)
@@ -102,8 +102,10 @@ theorem cosAngle_comm : cosAngle γ σ = cosAngle σ γ := by
 theorem alexAngle_comm : alexAngle γ σ = alexAngle σ γ := by
   rw [alexAngle, alexAngle, hX.cosAngle_comm hγ hσ hxy hxz]
 
-/-- Moving the second point out to `z` costs at most `s/(2t)` in the comparison cosine. -/
-theorem cosCmp_sub_le {s t : ℝ} (hs : 0 < s) (hs' : s ≤ dist x y) (ht : 0 < t)
+omit hX hxy in
+/-- Moving the second point out to `z` costs at most `s/(2t)` in the comparison cosine, in every
+metric space. -/
+theorem _root_.C2Core.cosCmp_sub_le {s t : ℝ} (hs : 0 < s) (hs' : s ≤ dist x y) (ht : 0 < t)
     (ht' : t ≤ dist x z) : cosCmp γ σ s t - s / (2 * t) ≤ cosCmp γ σ s (dist x z) := by
   have a1 := hγ.dist_left hs.le hs'
   have a2 := hσ.dist_left ht.le ht'
@@ -131,7 +133,7 @@ theorem tendsto_cosCmp_left :
     have h2 := (tendsto_ray one_pos hM).eventually (Ioo_mem_smallPos hxy hxz)
     filter_upwards [h1, h2] with s hs hb
     have hs0 : 0 < 1 * s := hb.1.1
-    have key := hX.cosCmp_sub_le hγ hσ hxy hxz hs0 hb.1.2.le hb.2.1 hb.2.2.le
+    have key := cosCmp_sub_le hγ hσ hxz hs0 hb.1.2.le hb.2.1 hb.2.2.le
     have e : 1 * s / (2 * (1 / (κ - a) * s)) = (κ - a) / 2 := by
       rw [one_mul] at hs0 ⊢
       field_simp
