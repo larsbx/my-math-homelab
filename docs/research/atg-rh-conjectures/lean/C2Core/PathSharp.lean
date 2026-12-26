@@ -78,11 +78,11 @@ theorem sum_cut {N : ℕ} (k : ℕ) (hk : k + 1 < N) :
           fun i hi => if_neg (by omega), e', sum_comm]
     _ = _ := by rw [sum_cross]; push_cast; ring
 
-theorem monoWalk_up {i j k u : ℕ} (hk : k < gap i j) (h0 : monoWalk i j k = u)
+theorem monoWalk_up {i j k u : ℕ} (h0 : monoWalk i j k = u)
     (h1 : monoWalk i j (k + 1) = u + 1) : i ≤ u ∧ u < j := by
   unfold monoWalk gap at *; split_ifs at * <;> omega
 
-theorem monoWalk_down {i j k u : ℕ} (hk : k < gap i j) (h0 : monoWalk i j k = u + 1)
+theorem monoWalk_down {i j k u : ℕ} (h0 : monoWalk i j k = u + 1)
     (h1 : monoWalk i j (k + 1) = u) : j ≤ u ∧ u < i := by
   unfold monoWalk gap at *; split_ifs at * <;> omega
 
@@ -112,7 +112,7 @@ theorem arcLoad_up {N : ℕ} (i j u v : Fin N) (huv : u.val + 1 = v.val) :
     rw [if_pos h, ← Nat.cast_sub hij]
     refine Nat.cast_le.2 ((arcLoad_le i j u v (Or.inl huv)).trans_eq ?_)
     unfold gap; rw [if_pos hij]
-  · rw [if_neg h, arcLoad_eq_zero fun k hk h0 h1 => h (monoWalk_up hk h0 (h1.trans huv.symm)),
+  · rw [if_neg h, arcLoad_eq_zero fun k _ h0 h1 => h (monoWalk_up h0 (h1.trans huv.symm)),
       Nat.cast_zero]
 
 /-- The same for `v + 1 → v`. -/
@@ -123,7 +123,7 @@ theorem arcLoad_down {N : ℕ} (i j u v : Fin N) (huv : v.val + 1 = u.val) :
     rw [if_pos h, ← Nat.cast_sub hij]
     refine Nat.cast_le.2 ((arcLoad_le i j u v (Or.inr huv)).trans_eq ?_)
     unfold gap; rw [if_neg (by omega)]
-  · rw [if_neg h, arcLoad_eq_zero fun k hk h0 h1 => h (monoWalk_down hk (h0.trans huv.symm) h1),
+  · rw [if_neg h, arcLoad_eq_zero fun k _ h0 h1 => h (monoWalk_down (h0.trans huv.symm) h1),
       Nat.cast_zero]
 
 /-- `N (k + 1)(N − k − 1)/2 ≤ N ⌊N²/4⌋/2`. -/
@@ -203,7 +203,7 @@ theorem lower {N d : ℕ} (hN : 2 ≤ N) (hd : 2 ≤ d) {γ : ℝ}
     rw [varE_real_moments (by rw [Fintype.card_fin]; omega)]
     simp only [zero_add, one_mul, sum_coord, sum_coord_sq, Fintype.card_fin]
     field_simp
-    <;> ring
+    ring
   have h := hγ fun i => (0 : ℝ) + 1 * (i.val : ℝ)
   rw [hV, energy_affine hN hd 0 1, one_pow, mul_one, mul_div_assoc',
     le_div_iff₀ (by positivity)] at h
@@ -332,20 +332,20 @@ theorem drift_mul_matching (hQ : 2 ≤ Q) (u : Fin n) (a : Fin Q) :
   rw [matching_apply]
   by_cases hl : a.val = 0 ∧ 0 < u.val
   · rw [step_left hQ u a hl.1 hl.2, drift_witness, drift_witness]
-    simp [hl.1, hl.2.ne', show Q - 1 ≠ 0 by omega, show ¬ Q ≤ 1 by omega, show Q - 1 + 1 = Q by omega,
+    simp [hl.1, hl.2.ne', show Q - 1 ≠ 0 by omega, show Q - 1 + 1 = Q by omega,
       show ¬ 1 = Q by omega]
-    <;> norm_num
+    norm_num
   · by_cases hr : a.val + 1 = Q ∧ u.val + 1 < n
     · rw [step_right hQ u a hr.1 hr.2, drift_witness, drift_witness]
       simp [hr.1, hr.2.ne, show a.val ≠ 0 by omega, show ¬ 1 = Q by omega]
-      <;> norm_num
+      norm_num
     · rw [step_fixed hQ u a hl hr, drift_witness]
       by_cases h0 : a.val = 0
       · simp [h0, show u.val = 0 by omega, show ¬ 1 = Q by omega]
-        <;> norm_num
+        norm_num
       · by_cases h1 : a.val + 1 = Q
         · simp [h0, h1, show u.val + 1 = n by omega]
-          <;> norm_num
+          norm_num
         · simp [h0, h1]
 
 theorem sum_drift_matching (hn : 2 ≤ n) (hQ : 2 ≤ Q) :
@@ -365,7 +365,7 @@ theorem energy_zigzag_witness (hn : 2 ≤ n) (hQ : 2 ≤ Q) :
     (witness_matching hQ), energy_inner_witness hn hQ, sum_drift_matching hn hQ,
     Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, Nat.cast_mul]
   field_simp
-  <;> ring
+  ring
 
 /-- **The sharp zig-zag lower bound**: the ratio `𝒱/ℰ` of the witness, for every `n, Q ≥ 2`. -/
 theorem zigzag_lower_sharp (hn : 2 ≤ n) (hQ : 2 ≤ Q) {γ : ℝ}
@@ -378,7 +378,6 @@ theorem zigzag_lower_sharp (hn : 2 ≤ n) (hQ : 2 ≤ Q) {γ : ℝ}
     nlinarith [mul_nonneg (show (0 : ℝ) ≤ n by linarith) (sub_nonneg.2 hQR)]
   have hE : (2 : ℝ) - 1 / Q - 2 / (n * Q) = (2 * n * Q - n - 2) / (n * Q) := by
     field_simp
-    <;> ring
   have h := hγ witness
   rw [varE_witness hn hQ, energy_zigzag_witness hn hQ, hE, mul_div_assoc',
     le_div_iff₀ hnQ] at h
@@ -409,7 +408,7 @@ theorem concrete_sharp (X : Type*) [MetricSpace X] :
     ∀ γ, HasBound (zigzagRegGraph 4 (Q := 20) (by decide)).M ℝ γ → 38760 / 77 ≤ γ := by
   refine ⟨?_, fun γ h => ?_⟩
   · obtain ⟨h1, h2⟩ := input_bounds_sharp (n := 4) (Q := 20) (by decide) (by decide) X
-    exact ⟨by convert h1 using 1; norm_num, by convert h2 using 1; norm_num⟩
+    exact ⟨by convert h1 using 1; norm_num, by convert h2 using 1⟩
   · have := zigzagRegGraph_lower_sharp (by decide) (by decide) h
     norm_num at this
     linarith

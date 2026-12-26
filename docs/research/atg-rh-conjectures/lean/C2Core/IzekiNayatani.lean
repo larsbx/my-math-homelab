@@ -76,8 +76,8 @@ theorem sum_norm_sub_sq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
     (φ : Fin N → E) :
     ∑ i, ∑ j, ‖φ i - φ j‖ ^ 2 = 2 * N * ∑ i, ‖φ i‖ ^ 2 - 2 * ‖∑ i, φ i‖ ^ 2 := by
   have e : ∀ i j, ‖φ i - φ j‖ ^ 2 =
-      ‖φ i‖ ^ 2 - 2 * _root_.inner ℝ (φ i) (φ j) + ‖φ j‖ ^ 2 := fun i j => norm_sub_sq_real _ _
-  have h : ‖∑ i, φ i‖ ^ 2 = ∑ i, ∑ j, _root_.inner ℝ (φ i) (φ j) := by
+      ‖φ i‖ ^ 2 - 2 * Inner.inner ℝ (φ i) (φ j) + ‖φ j‖ ^ 2 := fun i j => norm_sub_sq_real _ _
+  have h : ‖∑ i, φ i‖ ^ 2 = ∑ i, ∑ j, Inner.inner ℝ (φ i) (φ j) := by
     rw [← real_inner_self_eq_norm_sq, sum_inner]
     exact sum_congr rfl fun i _ => inner_sum _ _ _
   simp only [e, sum_add_distrib, sum_sub_distrib, ← mul_sum, sum_const, card_univ,
@@ -178,7 +178,7 @@ theorem isExpanderSeq_IN_of_real {b : ℕ} (hb : 0 < b) {N : ℕ → ℕ}
     (hN : Filter.Tendsto N Filter.atTop Filter.atTop) (Γ : ∀ k, RegGraph (N k) b) {γ : ℝ}
     (hγ : ∀ k, HasBound (Γ k).M ℝ γ) {δ₀ : ℝ} (hδ₀ : δ₀ < 1) :
     IsExpanderSeq.{u} (fun X _ => INBound δ₀ X) :=
-  ⟨b, N, Γ, 2 * max γ 0 / (1 - δ₀), hb, hN, fun k X _ hX =>
+  ⟨b, N, Γ, 2 * max γ 0 / (1 - δ₀), hb, hN, fun k _ _ hX =>
     HasBound.of_IN ((Γ k).symmStoch hb).nonneg (le_max_right _ _)
       (RegGraph.mono (hγ k) (le_max_left _ _)) hδ₀ hX⟩
 
@@ -199,7 +199,7 @@ theorem inBound_euclidean (m : ℕ) : INBound 0 (EuclideanSpace ℝ (Fin m)) := 
     simp only [smul_sub, sum_sub_distrib, ← sum_smul, hw.sum, one_smul, ← hbdef, sub_self]
   refine ⟨b, fun z => ?_, fun δ hδ => ⟨m, fun i => y i - b, fun i => ?_, fun i j => ?_, ?_⟩⟩
   · have e : ∀ i, w i * dist z (y i) ^ 2 =
-        w i * ‖z - b‖ ^ 2 - 2 * _root_.inner ℝ (z - b) (w i • (y i - b)) + w i * dist b (y i) ^ 2 := by
+        w i * ‖z - b‖ ^ 2 - 2 * Inner.inner ℝ (z - b) (w i • (y i - b)) + w i * dist b (y i) ^ 2 := by
       intro i
       rw [dist_eq_norm, dist_comm b, dist_eq_norm, inner_smul_right,
         show z - y i = (z - b) - (y i - b) by abel, norm_sub_sq_real]

@@ -496,10 +496,23 @@ import C2Core
 #print axioms C2Core.CAT0.cosCmp_le_cosAngle
 #print axioms C2Core.CAT0.cosAngle_mem
 #print axioms C2Core.CAT0.alexAngle_le
-#print axioms C2Core.CAT0.sharp_of_cosCmp
+#print axioms C2Core.sharp_of_cosCmp
 #print axioms C2Core.CAT0.sharp_of_cosAngle
 #print axioms C2Core.CAT0.flat_triangle_of_angle
 #print axioms C2Core.CAT0.flat_triangle_of_pair
+
+-- AngleMetric
+#print axioms C2Core.tendsto_ray
+#print axioms C2Core.midpoint_config
+#print axioms C2Core.cosCmp_sub_le_alg
+#print axioms C2Core.CAT0.cosAngle_comm
+#print axioms C2Core.CAT0.alexAngle_comm
+#print axioms C2Core.CAT0.cosCmp_sub_le
+#print axioms C2Core.CAT0.tendsto_cosCmp_left
+#print axioms C2Core.CAT0.first_variation
+#print axioms C2Core.CAT0.cosAngle_self
+#print axioms C2Core.CAT0.alexAngle_self
+#print axioms C2Core.CAT0.alexAngle_triangle
 
 -- PathSharp
 #print axioms C2Core.sum_sub_range

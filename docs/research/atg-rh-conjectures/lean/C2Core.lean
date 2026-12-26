@@ -15,6 +15,7 @@ import C2Core.CAT0
 import C2Core.Flat
 import C2Core.FlatTriangle
 import C2Core.Angle
+import C2Core.AngleMetric
 import C2Core.Fill
 import C2Core.CubeFill
 import C2Core.Jung

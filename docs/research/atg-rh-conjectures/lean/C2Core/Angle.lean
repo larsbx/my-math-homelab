@@ -149,10 +149,10 @@ theorem CAT0.alexAngle_le :
     alexAngle γ σ ≤ Real.arccos (cosCmp γ σ (dist x y) (dist x z)) :=
   Real.arccos_le_arccos (CAT0.cosCmp_le_cosAngle hγ hσ hX hxy hxz hxy le_rfl hxz le_rfl)
 
-omit hxz in
+omit hX hxz in
 /-- If shrinking `s` alone keeps the comparison angle of the whole triangle, then `z` is sharp
 against `γ s`: both distances obey the law of cosines with one angle. -/
-theorem CAT0.sharp_of_cosCmp {A B C : ℂ} (hAB : ‖B - A‖ = dist x y) (hBC : ‖C - B‖ = dist y z)
+theorem sharp_of_cosCmp {A B C : ℂ} (hAB : ‖B - A‖ = dist x y) (hBC : ‖C - B‖ = dist y z)
     (hCA : ‖A - C‖ = dist z x) (hxz : 0 < dist x z) {s : ℝ} (hs : 0 < s)
     (h : cosCmp γ σ s (dist x z) = cosCmp γ σ (dist x y) (dist x z)) :
     dist z (γ s) = ‖C - seg A B (dist x y) s‖ := by
@@ -179,7 +179,7 @@ theorem CAT0.sharp_of_cosAngle {A B C : ℂ} (hAB : ‖B - A‖ = dist x y)
     (hBC : ‖C - B‖ = dist y z) (hCA : ‖A - C‖ = dist z x)
     (h : cosAngle γ σ = cosCmp γ σ (dist x y) (dist x z)) {s : ℝ} (hs : 0 < s)
     (hs' : s ≤ dist x y) : dist z (γ s) = ‖C - seg A B (dist x y) s‖ :=
-  CAT0.sharp_of_cosCmp hγ hσ hX hxy hAB hBC hCA hxz hs <| le_antisymm
+  sharp_of_cosCmp hγ hσ hxy hAB hBC hCA hxz hs <| le_antisymm
     ((CAT0.cosCmp_le_cosAngle hγ hσ hX hxy hxz hs hs' hxz le_rfl).trans h.le)
     (CAT0.cosCmp_anti hγ hσ hX hs hs' le_rfl hxz le_rfl le_rfl)
 
@@ -189,8 +189,11 @@ theorem CAT0.flat_triangle_of_angle {A B C : ℂ} (hAB : ‖B - A‖ = dist x y)
     (hBC : ‖C - B‖ = dist y z) (hCA : ‖A - C‖ = dist z x)
     (h : alexAngle γ σ = Real.arccos (cosCmp γ σ (dist x y) (dist x z))) :
     IsFlatTriangle A B C x y z := by
-  have hcos := Real.injOn_arccos (CAT0.cosAngle_mem hγ hσ hX hxy hxz)
-    ⟨neg_one_le_cosCmp hγ hσ hxy le_rfl hxz le_rfl, cosCmp_le_one hγ hσ hxy le_rfl hxz le_rfl⟩ h
+  have hmem := CAT0.cosAngle_mem hγ hσ hX hxy hxz
+  have hcos := congrArg Real.cos h
+  rw [alexAngle, Real.cos_arccos hmem.1 hmem.2, Real.cos_arccos
+    (neg_one_le_cosCmp hγ hσ hxy le_rfl hxz le_rfl)
+    (cosCmp_le_one hγ hσ hxy le_rfl hxz le_rfl)] at hcos
   exact hX.flat_triangle hγ hAB hBC hCA (half_pos hxy) (half_lt_self hxy)
     (CAT0.sharp_of_cosAngle hγ hσ hX hxy hxz hAB hBC hCA hcos (half_pos hxy)
       (half_lt_self hxy).le)
@@ -203,7 +206,7 @@ theorem CAT0.flat_triangle_of_pair {A B C : ℂ} (hAB : ‖B - A‖ = dist x y)
     (h : cosCmp γ σ s t = cosCmp γ σ (dist x y) (dist x z)) :
     IsFlatTriangle A B C x y z :=
   hX.flat_triangle hγ hAB hBC hCA hs hs' <|
-    CAT0.sharp_of_cosCmp hγ hσ hX hxy hAB hBC hCA hxz hs <| le_antisymm
+    sharp_of_cosCmp hγ hσ hxy hAB hBC hCA hxz hs <| le_antisymm
       ((CAT0.cosCmp_anti hγ hσ hX hs le_rfl hs'.le ht ht' le_rfl).trans h.le)
       (CAT0.cosCmp_anti hγ hσ hX hs hs'.le le_rfl hxz le_rfl le_rfl)
 
