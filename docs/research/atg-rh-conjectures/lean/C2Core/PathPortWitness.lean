@@ -23,18 +23,18 @@ def step (hQ : 2 ≤ Q) (p : Fin n × Fin Q) : Fin n × Fin Q :=
     (⟨p.1.val + 1, hr.2⟩, ⟨0, by omega⟩)
   else p
 
-private theorem step_left (hQ : 2 ≤ Q) (u : Fin n) (a : Fin Q)
+theorem step_left (hQ : 2 ≤ Q) (u : Fin n) (a : Fin Q)
     (ha : a.val = 0) (hu : 0 < u.val) :
     step hQ (u, a) = (⟨u.val - 1, by omega⟩, ⟨Q - 1, by omega⟩) := by
   simp [step, ha, hu]
 
-private theorem step_right (hQ : 2 ≤ Q) (u : Fin n) (a : Fin Q)
+theorem step_right (hQ : 2 ≤ Q) (u : Fin n) (a : Fin Q)
     (ha : a.val + 1 = Q) (hu : u.val + 1 < n) :
     step hQ (u, a) = (⟨u.val + 1, hu⟩, ⟨0, by omega⟩) := by
   have hz : a.val ≠ 0 := by omega
   simp [step, hz, ha, hu]
 
-private theorem step_fixed (hQ : 2 ≤ Q) (u : Fin n) (a : Fin Q)
+theorem step_fixed (hQ : 2 ≤ Q) (u : Fin n) (a : Fin Q)
     (hl : ¬ (a.val = 0 ∧ 0 < u.val))
     (hr : ¬ (a.val + 1 = Q ∧ u.val + 1 < n)) :
     step hQ (u, a) = (u, a) := by
@@ -103,14 +103,14 @@ private theorem indicator_step (hQ : 2 ≤ Q) (u v : Fin n) (a : Fin Q) :
           simp [hz, hu, hp, hlast]
         · simp [hz, hlast]
 
-private theorem sum_first_port (hQ : 2 ≤ Q) :
+theorem sum_first_port (hQ : 2 ≤ Q) :
     (∑ a : Fin Q, if a.val = 0 then (1 : ℝ) else 0) = 1 := by
   let z : Fin Q := ⟨0, by omega⟩
   have hz (a : Fin Q) : a.val = 0 ↔ a = z := by
     simp [Fin.ext_iff, z]
   simp only [hz, sum_ite_eq', mem_univ, if_true]
 
-private theorem sum_last_port (hQ : 2 ≤ Q) :
+theorem sum_last_port (hQ : 2 ≤ Q) :
     (∑ a : Fin Q, if a.val + 1 = Q then (1 : ℝ) else 0) = 1 := by
   let z : Fin Q := ⟨Q - 1, by omega⟩
   have hz (a : Fin Q) : a.val + 1 = Q ↔ a = z := by

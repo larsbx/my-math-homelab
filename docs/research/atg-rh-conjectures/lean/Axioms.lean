@@ -472,3 +472,70 @@ import C2Core
 #print axioms C2Core.FixedDegree.concrete_rounded_input_bounds
 #print axioms C2Core.FixedDegree.concrete_rounded_replacement_counterexample
 #print axioms C2Core.FixedDegree.concrete_rounded_zigzag_counterexample
+
+-- FlatTriangle
+#print axioms C2Core.norm_seg_sub_of_mem
+#print axioms C2Core.seg_seg
+#print axioms C2Core.seg_mem
+#print axioms C2Core.exists_seg
+#print axioms C2Core.exists_cevian
+#print axioms C2Core.CAT0.geod_unique
+#print axioms C2Core.CAT0.flat_apex
+#print axioms C2Core.CAT0.flat_cevians
+#print axioms C2Core.CAT0.flat_triangle
+
+-- Angle
+#print axioms C2Core.cosCmp_comm
+#print axioms C2Core.dist_sq_eq_cosCmp
+#print axioms C2Core.Ioo_mem_smallPos
+#print axioms C2Core.cosCmp_le_one
+#print axioms C2Core.neg_one_le_cosCmp
+#print axioms C2Core.CAT0.cosCmp_anti_left
+#print axioms C2Core.CAT0.cosCmp_anti
+#print axioms C2Core.CAT0.tendsto_cosAngle
+#print axioms C2Core.CAT0.cosCmp_le_cosAngle
+#print axioms C2Core.CAT0.cosAngle_mem
+#print axioms C2Core.CAT0.alexAngle_le
+#print axioms C2Core.CAT0.sharp_of_cosCmp
+#print axioms C2Core.CAT0.sharp_of_cosAngle
+#print axioms C2Core.CAT0.flat_triangle_of_angle
+#print axioms C2Core.CAT0.flat_triangle_of_pair
+
+-- PathSharp
+#print axioms C2Core.sum_sub_range
+#print axioms C2Core.sum_cross
+#print axioms C2Core.sum_fin_tail
+#print axioms C2Core.sum_fin_head
+#print axioms C2Core.sum_cut
+#print axioms C2Core.monoWalk_up
+#print axioms C2Core.monoWalk_down
+#print axioms C2Core.arcLoad_le
+#print axioms C2Core.arcLoad_eq_zero
+#print axioms C2Core.arcLoad_up
+#print axioms C2Core.arcLoad_down
+#print axioms C2Core.cut_le
+#print axioms C2Core.monoRouting_load_sharp
+#print axioms C2Core.hasBound_of_path_sharp
+#print axioms C2Core.ReflectingPath.hasBound_sharp
+#print axioms C2Core.ReflectingPath.lower
+#print axioms C2Core.energy_zigzag_of_invariant
+#print axioms C2Core.FixedDegree.drift_witness
+#print axioms C2Core.FixedDegree.drift_mul_matching
+#print axioms C2Core.FixedDegree.sum_drift_matching
+#print axioms C2Core.FixedDegree.energy_zigzag_witness
+#print axioms C2Core.FixedDegree.zigzag_lower_sharp
+#print axioms C2Core.FixedDegree.zigzagRegGraph_lower_sharp
+#print axioms C2Core.FixedDegree.input_bounds_sharp
+#print axioms C2Core.FixedDegree.concrete_sharp
+
+-- IzekiNayatani
+#print axioms C2Core.euclidean_dist_sq
+#print axioms C2Core.varE_euclidean
+#print axioms C2Core.energy_euclidean
+#print axioms C2Core.hasBound_euclidean
+#print axioms C2Core.sum_norm_sub_sq
+#print axioms C2Core.varE_le_of_model
+#print axioms C2Core.HasBound.of_IN
+#print axioms C2Core.isExpanderSeq_IN_of_real
+#print axioms C2Core.isExpanderSeq_IN
+#print axioms C2Core.inBound_euclidean
